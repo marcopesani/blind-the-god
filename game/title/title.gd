@@ -29,3 +29,7 @@ func _on_start_again_pressed() -> void:
 	if _start_again.text == QUESTION:
 		finished.emit(START_AGAIN)
 	_start_again.text = QUESTION
+
+
+func _on_settings_pressed() -> void:
+	settings_wanted.emit()

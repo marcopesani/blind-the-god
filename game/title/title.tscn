@@ -47,7 +47,7 @@ custom_minimum_size = Vector2(760, 0)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 8
-theme_override_constants/separation = 20
+theme_override_constants/separation = 4
 
 [node name="Begin" type="Button" parent="SafeArea/Buttons"]
 custom_minimum_size = Vector2(0, 170)
@@ -60,9 +60,16 @@ layout_mode = 2
 theme_type_variation = &"PlainButton"
 text = "Start again from night I"
 
+[node name="Settings" type="Button" parent="SafeArea/Buttons"]
+custom_minimum_size = Vector2(0, 110)
+layout_mode = 2
+theme_type_variation = &"PlainButton"
+text = "Settings"
+
 [node name="Space" type="Control" parent="SafeArea/Buttons"]
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 
 [connection signal="pressed" from="SafeArea/Buttons/Begin" to="." method="_on_begin_pressed"]
 [connection signal="pressed" from="SafeArea/Buttons/StartAgain" to="." method="_on_start_again_pressed"]
+[connection signal="pressed" from="SafeArea/Buttons/Settings" to="." method="_on_settings_pressed"]

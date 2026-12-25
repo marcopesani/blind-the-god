@@ -50,6 +50,46 @@ corner_radius_bottom_right = 100
 corner_radius_bottom_left = 100
 corner_detail = 16
 
+[sub_resource type="Gradient" id="Gradient_knob"]
+offsets = PackedFloat32Array(0, 0.8, 0.86, 0.94, 1)
+colors = PackedColorArray(0.96, 0.92, 0.82, 1, 0.75, 0.68, 0.54, 1, 0.08, 0.016, 0.02, 1, 0.08, 0.016, 0.02, 1, 0.08, 0.016, 0.02, 0)
+
+[sub_resource type="GradientTexture2D" id="Texture_knob"]
+gradient = SubResource("Gradient_knob")
+width = 84
+height = 84
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_track"]
+content_margin_top = 14.0
+content_margin_bottom = 14.0
+bg_color = Color(0.22, 0.17, 0.13, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.078431375, 0.015686275, 0.019607844, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_filled"]
+content_margin_top = 14.0
+content_margin_bottom = 14.0
+bg_color = Color(0.56, 0.063, 0.082, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.078431375, 0.015686275, 0.019607844, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
 [resource]
 default_font = ExtResource("3_s3y54")
 default_font_size = 48
@@ -68,15 +108,23 @@ CostLabel/base_type = &"Label"
 CostLabel/colors/font_color = Color(1, 0.9529412, 0.8627451, 1)
 CostLabel/fonts/font = ExtResource("2_winxy")
 CostLabel/styles/normal = SubResource("StyleBoxFlat_cost")
+HSlider/icons/grabber = SubResource("Texture_knob")
+HSlider/icons/grabber_disabled = SubResource("Texture_knob")
+HSlider/icons/grabber_highlight = SubResource("Texture_knob")
+HSlider/styles/grabber_area = SubResource("StyleBoxFlat_filled")
+HSlider/styles/grabber_area_highlight = SubResource("StyleBoxFlat_filled")
+HSlider/styles/slider = SubResource("StyleBoxFlat_track")
 HeadingLabel/base_type = &"Label"
 HeadingLabel/font_sizes/font_size = 72
 HeadingLabel/fonts/font = ExtResource("2_winxy")
 Label/colors/font_color = Color(0.9019608, 0.8627451, 0.7647059, 1)
 PlainButton/base_type = &"Button"
-PlainButton/colors/font_color = Color(0.7254902, 0.6627451, 0.54901963, 1)
-PlainButton/colors/font_focus_color = Color(0.7254902, 0.6627451, 0.54901963, 1)
-PlainButton/colors/font_hover_color = Color(0.7254902, 0.6627451, 0.54901963, 1)
+PlainButton/colors/font_color = Color(0.85882354, 0.8, 0.6901961, 1)
+PlainButton/colors/font_focus_color = Color(0.85882354, 0.8, 0.6901961, 1)
+PlainButton/colors/font_hover_color = Color(0.85882354, 0.8, 0.6901961, 1)
 PlainButton/colors/font_pressed_color = Color(0.7254902, 0.6627451, 0.54901963, 1)
+PlainButton/colors/font_outline_color = Color(0.03, 0.02, 0.02, 0.85)
+PlainButton/constants/outline_size = 14
 PlainButton/font_sizes/font_size = 46
 PlainButton/styles/disabled = SubResource("StyleBoxEmpty_61qbn")
 PlainButton/styles/hover = SubResource("StyleBoxEmpty_6fro7")
