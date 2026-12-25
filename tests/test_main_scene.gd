@@ -20,7 +20,7 @@ func test_title_is_inside_the_safe_area() -> void:
 	await wait_process_frames(2)
 	var safe_area: SafeArea = title.get_node("SafeArea")
 	assert_eq(safe_area.size, title.get_viewport_rect().size)
-	for part in ["SafeArea/Title", "SafeArea/Buttons/Begin", "SafeArea/Buttons/StartAgain"]:
+	for part in ["SafeArea/Title", "SafeArea/Buttons/Begin", "SafeArea/Buttons/StartAgain", "SafeArea/Buttons/Settings"]:
 		assert_true(safe_area.get_global_rect().encloses(title.get_node(part).get_global_rect()), part)
 
 
@@ -72,9 +72,27 @@ func test_start_again_asks_first() -> void:
 	assert_eq(SaveFile.new(PATH).read().best, 900)
 
 
+# Given a paused game,
+# when a screen asks for the settings and the player is done,
+# then the panel opens over that screen and leaves it as it was.
+func test_settings_open_over_a_paused_screen() -> void:
+	var main := await _start_game()
+	var screen := main.get_child(0)
+	get_tree().paused = true
+	_press(main, "Settings")
+	var panel: SettingsPanel = main.get_child(-1)
+	assert_true(panel.can_process())
+	panel.get_node("%Done").pressed.emit()
+	get_tree().paused = false
+	await wait_process_frames(2)
+	assert_false(is_instance_valid(panel))
+	assert_eq(main.get_child(0), screen)
+
+
 func _start_game() -> Main:
 	var main: Main = load(ProjectSettings.get_setting("application/run/main_scene")).instantiate()
 	main.save_file = SaveFile.new(PATH)
+	main.settings_file = SaveFile.new(PATH + ".settings")
 	add_child_autofree(main)
 	await wait_until(func() -> bool: return main.get_child(0) is Title, 3)
 	return main
