@@ -55,13 +55,22 @@ With this key, Apple makes the certificate and the profile. You do not need to m
 
 1. Raise `config/version` in `project.godot` and merge it. Players see this number.
    The build number needs no work: it is the number of the workflow run.
-2. On GitHub: Actions > Release > Run workflow, on `main`.
-3. Download the two files from the bottom of the run page. They stay there for 90 days. On a public repository, any
-   signed-in GitHub user can download them.
-4. Upload the `.aab` in Play Console, to a test track first. Upload the `.ipa` with
-   [Transporter](https://apps.apple.com/app/transporter/id1450874784) on a Mac. It then appears in TestFlight.
+2. On `main`, make a tag with this version and push it. Only the owner can. Do not make it on GitHub's Releases page,
+   because the workflow makes the release itself.
 
-To build again after an upload, start a new run. "Re-run jobs" keeps the old build number, and the stores refuse it.
+   ```sh
+   git switch main && git pull
+   git tag v0.1.0 && git push origin v0.1.0
+   ```
+
+3. On GitHub: Actions > Release, open the run and approve it. Look at what changed since the last release first.
+4. The run makes a [release](https://github.com/marcopesani/blind-the-god/releases) with the `.ipa`. Everybody can
+   download it.
+5. Upload the `.ipa` with [Transporter](https://apps.apple.com/app/transporter/id1450874784) on a Mac. It then appears in
+   TestFlight.
+
+When a run fails, use "Re-run failed jobs". For a new build after an upload, raise the version and make a new tag:
+a re-run keeps the old build number, and Apple refuses it. Google Play is postponed, so its job is off.
 
 ## Screenshots
 
