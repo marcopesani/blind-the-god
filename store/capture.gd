@@ -20,6 +20,8 @@ var shots: Dictionary[String, Callable] = {
 func _initialize() -> void:
 	# The engine sets the window to its own size on the first frame.
 	await process_frame
+	# A window that hangs off the screen would get safe area margins.
+	root.position = Vector2i.ZERO
 	for size_name in SIZES:
 		root.size = SIZES[size_name]
 		var folder := "res://build/screenshots/%s" % size_name
