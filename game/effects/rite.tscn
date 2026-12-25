@@ -39,6 +39,7 @@ color = Color(1, 0.812, 0.478, 1)
 color_ramp = ExtResource("4")
 
 [node name="Word" type="Node2D" parent="."]
+position = Vector2(0, -190)
 script = ExtResource("7")
 font = ExtResource("6")
 colour = Color(1, 0.851, 0.541, 1)

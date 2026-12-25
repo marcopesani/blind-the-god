@@ -201,6 +201,7 @@ func _refresh() -> void:
 	_wire.is_in_danger = _is_in_danger()
 	_hud.show_night(night)
 	_hand.show_cards(night)
+	_hand.is_teaching = _should_teach_cards()
 	mood_changed.emit(&"danger" if _is_in_danger() else &"battle")
 
 
@@ -233,11 +234,16 @@ func _lack(card: Card) -> String:
 	return "%s: %d more blood needed." % [Content.card(card.name).title, night.price(card) - night.blood]
 
 
+## A new player has not used a card yet, and can.
+func _should_teach_cards() -> bool:
+	return night.number == 1 and _throws > 0 and _cards_used == 0 and night.deck.hand.any(night.can_afford)
+
+
 ## The one thing that a new player should learn next.
 func coach() -> String:
 	if night.number == 1 and _throws == 0:
 		return "Drag to aim. Let go to throw."
-	if night.number == 1 and _cards_used == 0 and night.deck.hand.any(night.can_afford):
+	if _should_teach_cards():
 		return "Drag a glowing card up to play it."
 	if night.number == 1 and _throws < 4:
 		return "Tap the small eye to swap."
@@ -330,7 +336,10 @@ func _on_hand_dragged(card: Card, at: Vector2) -> void:
 			_say("Let go. " + Content.card(card.name).details)
 		else:
 			_say("Pull it up over the wire." if night.can_afford(card) else _lack(card))
-	_dragged.visible = (is_burning or is_playing) and night.armed != card
+	_hand.is_card_out = is_burning or is_playing
+	_dragged.visible = _hand.is_card_out and night.armed != card
+	if _dragged.visible:
+		_claws.call_magic(is_playing)
 	_dragged.picture = Content.card(card.name).picture
 	_dragged.position = point - Vector2(0, 70)
 	_dragged.scale = Vector2.ONE * (1.4 if is_burning else 2.1)
@@ -340,7 +349,7 @@ func _on_hand_dropped(card: Card, at: Vector2) -> void:
 	var point := _stage.from_canvas(at)
 	var was_aiming := _aiming
 	_aiming = false
-	_dragged.hide()
+	_put_down()
 	if was_aiming:
 		throw_at(_angle)
 	elif _flask.is_under(point):
@@ -353,8 +362,13 @@ func _on_hand_dropped(card: Card, at: Vector2) -> void:
 
 func _on_hand_cancelled() -> void:
 	_aiming = false
-	_dragged.hide()
+	_put_down()
 	if night.armed:
 		_disarm()
+
+
+func _put_down() -> void:
+	_dragged.hide()
+	_claws.call_magic(night.armed != null)
 
 #endregion

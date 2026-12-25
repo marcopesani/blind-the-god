@@ -56,6 +56,13 @@ func go_to(place: Vector2, tilt: float, seconds: float) -> void:
 	_tween.tween_property(self, ^"rotation", tilt, seconds)
 
 
+## Jumps up from where it rests, to be noticed.
+func leap() -> void:
+	var rest := position
+	go_to(rest - Vector2(0, SIZE.y * scale.y * 0.15), rotation, 0.22)
+	_tween.chain().tween_property(self, ^"position", rest, 0.35).set_trans(Tween.TRANS_BOUNCE)
+
+
 ## Rises, fades and frees itself.
 func leave() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE

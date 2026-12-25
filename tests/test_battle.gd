@@ -122,6 +122,48 @@ func test_the_screen_follows_the_turn_of_the_god() -> void:
 	assert_almost_eq(mass.position.y, night.board.drop * Board.ROW_HEIGHT * Stage.EYE, 0.5)
 
 
+# Given a rite that makes cards cheaper and one that adds a candle,
+# when an aimed card on the last candle lands,
+# then both send their light to what they changed.
+func test_rites_that_helped_shine() -> void:
+	var night := Table.night(["rrr", "...H"])
+	var card := Table.give(night, &"mirror")
+	for rite: StringName in [&"needle", &"tallow"]:
+		night.boons[rite] = 1
+	night.blood = night.price(card)
+	night.candles = 1
+	await _open(night)
+	var lights: Array[Vector2] = []
+	_battle.cued.connect(func(cue: Cue) -> void:
+		if cue.name == &"flare":
+			lights.append(cue.targets[0]))
+	_drag(_on_card(card), _on_stage(Vector2(450, 700)))
+	await _until_landed()
+	assert_eq(lights, [Stage.FLASK, Candles.flame_of(night.candles_full - 1)] as Array[Vector2])
+
+
+# Given a card that rises when it is touched,
+# when the finger carries it over the board,
+# then the card itself goes back into the hand and leaves the claws free. Over the hand it is up again.
+func test_a_card_over_the_board_does_not_hide_the_claws() -> void:
+	var night := Table.night(["rrr"])
+	var card := Table.give(night, &"mirror")
+	night.blood = card.cost
+	await _open(night)
+	var hand: Hand = _battle.get_node("SafeArea/Hand")
+	var view := hand.get_views()[night.deck.hand.find(card)]
+	var from := _on_card(card)
+	_touch(from, true)
+	await wait_seconds(0.3)
+	var raised := view.position.y
+	_move(_on_stage(Vector2(450, 700)))
+	await wait_seconds(0.3)
+	assert_gt(view.get_global_rect().position.y, _on_stage(Vector2(0, Stage.ALTAR)).y)
+	_move(from)
+	await wait_seconds(0.3)
+	assert_almost_eq(view.position.y, raised, 1.0)
+
+
 # Given a night with only a heart that is almost dead,
 # when it is torn out,
 # then the night is won and the screen is over.
@@ -183,13 +225,17 @@ func _drag(from: Vector2, to: Vector2, back := Vector2.INF) -> void:
 	var last := from
 	for place: Vector2 in [to, back]:
 		if place.is_finite():
-			var event := InputEventMouseMotion.new()
-			event.position = place
-			event.global_position = place
-			event.button_mask = MOUSE_BUTTON_MASK_LEFT
-			get_viewport().push_input(event, true)
+			_move(place)
 			last = place
 	_touch(last, false)
+
+
+func _move(to: Vector2) -> void:
+	var event := InputEventMouseMotion.new()
+	event.position = to
+	event.global_position = to
+	event.button_mask = MOUSE_BUTTON_MASK_LEFT
+	get_viewport().push_input(event, true)
 
 
 func _touch(at: Vector2, is_down: bool) -> void:

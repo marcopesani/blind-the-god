@@ -7,6 +7,8 @@ signal cued(cue: Cue)
 
 ## Seconds between two eyes of a burst.
 const BURST_STEP := 0.045
+## Light of a rite that has no colour of its own.
+const RITE_GLOW := Color("#ffb040")
 
 ## True from the landing until the god has done its move.
 var is_god_moving := false
@@ -25,7 +27,11 @@ func play_out(night: Night, shot: Shot, landing: Night.Landing, card: Card) -> v
 	if landing.gained:
 		_later(reach, _cue.bind(&"score", [end], landing.gained))
 		mass.push(end)
+	if card and night.power_of(&"needle"):
+		_flare(&"needle", Stage.FLASK)
 	if landing.turn:
+		if night.power_of(&"tallow"):
+			_flare(&"tallow", Candles.flame_of(night.candles_full - 1))
 		var pause := maxf(reach, wave + 0.7 if shot.struck else 0.0) + (0.5 if shot.fallen else 0.25)
 		_play_turn(night, landing.turn, pause)
 	elif not shot.free:
@@ -174,7 +180,8 @@ func _change(eye: Eye, cue_name: StringName, strength := 1) -> void:
 
 func _flare(rite: StringName, to: Vector2) -> void:
 	wire.flare(rite)
-	_cue(&"flare", [wire.place_of(rite)], 1, Color.WHITE, [to])
+	var hue := Magic.NAMES.find(rite)
+	_cue(&"flare", [wire.place_of(rite)], 1, RITE_GLOW if hue < 0 else Content.eye(hue).glow, [to])
 
 
 func _distance(eye: Eye, from: Vector2) -> float:

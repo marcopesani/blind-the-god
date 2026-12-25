@@ -53,6 +53,11 @@ func hold(night: Night) -> void:
 	_loaded.visible = _missile.texture == null
 
 
+## The sigil burns while a card that works at once is held over the board.
+func call_magic(is_calling: bool) -> void:
+	_sigil.visible = is_calling
+
+
 ## The claws are empty until they [method hold] again.
 func release() -> void:
 	_is_empty = true
