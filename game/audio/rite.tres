@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Sound" format=3]
+
+[ext_resource type="Script" path="res://game/audio/sound.gd" id="1_sound"]
+[ext_resource type="AudioStream" path="res://game/audio/sounds/spell.ogg" id="2_spell"]
+[ext_resource type="AudioStream" path="res://game/audio/sounds/clang.ogg" id="3_clang"]
+
+[sub_resource type="Resource" id="also_1"]
+script = ExtResource("1_sound")
+files = Array[AudioStream]([ExtResource("3_clang")])
+volume = 0.4
+pitch = 1.5
+delay = 0.35
+
+[resource]
+script = ExtResource("1_sound")
+files = Array[AudioStream]([ExtResource("2_spell")])
+volume = 0.8
+also = SubResource("also_1")

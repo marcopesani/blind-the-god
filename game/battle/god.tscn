@@ -1,16 +1,70 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://game/art/god.webp" id="1_god"]
-[ext_resource type="Texture2D" path="res://game/art/godiris.webp" id="2_iris"]
+[ext_resource type="Script" path="res://game/battle/god.gd" id="1_god"]
+[ext_resource type="Texture2D" path="res://game/art/ball.webp" id="2_ball"]
+[ext_resource type="Texture2D" path="res://game/art/godiris.webp" id="3_iris"]
+[ext_resource type="Texture2D" path="res://game/art/gloss.webp" id="4_gloss"]
+[ext_resource type="Texture2D" path="res://game/art/god.webp" id="5_face"]
+[ext_resource type="Texture2D" path="res://game/art/godshut.webp" id="6_shut"]
+[ext_resource type="Script" path="res://game/battle/tears.gd" id="7_tears"]
 
 [node name="God" type="Node2D"]
+z_index = -10
 position = Vector2(450, -169)
+script = ExtResource("1_god")
+
+[node name="Dark" type="Polygon2D" parent="."]
+color = Color(0.0705882, 0.0117647, 0.0156863, 1)
+polygon = PackedVector2Array(-198, -108, 198, -108, 198, 108, -198, 108)
+
+[node name="Ball" type="Sprite2D" parent="."]
+modulate = Color(0.847059, 0.690196, 0.580392, 1)
+scale = Vector2(0.677, 0.677)
+texture = ExtResource("2_ball")
 
 [node name="Iris" type="Sprite2D" parent="."]
-scale = Vector2(0.31, 0.31)
-texture = ExtResource("2_iris")
+scale = Vector2(0.311, 0.311)
+texture = ExtResource("3_iris")
+
+[node name="Gloss" type="Sprite2D" parent="."]
+scale = Vector2(1.111, 1.111)
+texture = ExtResource("4_gloss")
+
+[node name="Shade" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(-189, -99, 189, -99, 189, 27, -189, 27)
+vertex_colors = PackedColorArray(0.055, 0.008, 0.012, 0.85, 0.055, 0.008, 0.012, 0.85, 0.055, 0.008, 0.012, 0, 0.055, 0.008, 0.012, 0)
 
 [node name="Face" type="Sprite2D" parent="."]
-position = Vector2(0.5, -47)
+position = Vector2(0.5, -47.3)
 scale = Vector2(0.8333, 0.8333)
-texture = ExtResource("1_god")
+texture = ExtResource("5_face")
+
+[node name="Lid" type="Polygon2D" parent="."]
+texture = ExtResource("6_shut")
+
+[node name="Lash" type="Line2D" parent="."]
+width = 7.0
+default_color = Color(0.101961, 0.0235294, 0.0235294, 1)
+
+[node name="Above" type="Sprite2D" parent="."]
+position = Vector2(0.5, -899)
+scale = Vector2(0.8333, 0.8333)
+texture = ExtResource("5_face")
+flip_v = true
+region_enabled = true
+region_rect = Rect2(0, 0, 1080, 605)
+
+[node name="BrotherLeft" type="Sprite2D" parent="."]
+position = Vector2(-899, -47.3)
+scale = Vector2(0.8333, 0.8333)
+texture = ExtResource("6_shut")
+flip_h = true
+
+[node name="BrotherRight" type="Sprite2D" parent="."]
+position = Vector2(899, -47.3)
+scale = Vector2(0.8333, 0.8333)
+texture = ExtResource("6_shut")
+flip_h = true
+
+[node name="Tears" type="Node2D" parent="."]
+script = ExtResource("7_tears")

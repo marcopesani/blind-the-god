@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="FontVariation" path="res://game/fonts/title.tres" id="1"]
+[ext_resource type="Script" path="res://game/effects/parts/word.gd" id="2"]
+[ext_resource type="Script" path="res://game/effects/effect.gd" id="3"]
+
+[node name="Score" type="Node2D"]
+script = ExtResource("3")
+
+[node name="Word" type="Node2D" parent="."]
+script = ExtResource("2")
+font = ExtResource("1")
+text = "+%d"
+size_min = 60.0
+size_per_strength = 0.08
+size_max = 115.0

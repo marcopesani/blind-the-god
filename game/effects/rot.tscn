@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://game/art/fx_rot.webp" id="1"]
+[ext_resource type="Material" path="res://game/effects/looks/light.tres" id="2"]
+[ext_resource type="Script" path="res://game/effects/parts/film.gd" id="3"]
+[ext_resource type="Texture2D" path="res://game/effects/looks/drop.tres" id="4"]
+[ext_resource type="Gradient" path="res://game/effects/looks/fade.tres" id="5"]
+[ext_resource type="Script" path="res://game/effects/parts/spray.gd" id="6"]
+[ext_resource type="FontVariation" path="res://game/fonts/title.tres" id="7"]
+[ext_resource type="Script" path="res://game/effects/parts/word.gd" id="8"]
+[ext_resource type="Script" path="res://game/effects/effect.gd" id="9"]
+
+[node name="Rot" type="Node2D"]
+script = ExtResource("9")
+
+[node name="FilmRot" type="Sprite2D" parent="."]
+script = ExtResource("3")
+texture = ExtResource("1")
+hframes = 4
+vframes = 4
+material = ExtResource("2")
+where = 3
+seconds = 1.0
+width = 300.0
+width_per_point = 40.0
+
+[node name="Sparks" type="CPUParticles2D" parent="."]
+script = ExtResource("6")
+material = ExtResource("2")
+emitting = false
+amount = 18
+texture = ExtResource("4")
+lifetime = 1.2
+one_shot = true
+explosiveness = 1.0
+lifetime_randomness = 0.4
+particle_flag_align_y = true
+direction = Vector2(0, -1)
+spread = 180.0
+gravity = Vector2(0, 93)
+initial_velocity_min = 70.0
+initial_velocity_max = 510.0
+scale_amount_min = 0.35
+scale_amount_max = 0.85
+color = Color(0.486, 0.91, 0.416, 1)
+color_ramp = ExtResource("5")
+where = 3
+
+[node name="Word" type="Node2D" parent="."]
+script = ExtResource("8")
+font = ExtResource("7")
+cue_colour = true
+size_min = 76.0
+where = 3

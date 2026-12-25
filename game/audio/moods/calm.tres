@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Mood" format=3]
+
+[ext_resource type="Script" path="res://game/audio/mood.gd" id="1_mood"]
+[ext_resource type="AudioStream" path="res://game/audio/music/night.ogg" id="2_night"]
+
+[resource]
+script = ExtResource("1_mood")
+loops = Dictionary[AudioStream, float]({
+ExtResource("2_night"): 0.85
+})

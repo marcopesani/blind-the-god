@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/effects/parts/shake.gd" id="1"]
+[ext_resource type="Script" path="res://game/effects/parts/rumble.gd" id="2"]
+[ext_resource type="FontVariation" path="res://game/fonts/title.tres" id="3"]
+[ext_resource type="Script" path="res://game/effects/parts/word.gd" id="4"]
+[ext_resource type="Script" path="res://game/effects/effect.gd" id="5"]
+
+[node name="GodBarred" type="Node2D"]
+script = ExtResource("5")
+
+[node name="Shake" type="Node2D" parent="."]
+script = ExtResource("1")
+force = 0.4
+
+[node name="Rumble" type="Node2D" parent="."]
+script = ExtResource("2")
+milliseconds = 90
+
+[node name="Word" type="Node2D" parent="."]
+script = ExtResource("4")
+font = ExtResource("3")
+colour = Color(1, 0.353, 0.267, 1)
+size_min = 116.0

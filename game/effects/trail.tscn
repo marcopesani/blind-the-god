@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://game/effects/looks/light.tres" id="1_light"]
+[ext_resource type="Texture2D" path="res://game/effects/looks/glow.tres" id="2_glow"]
+[ext_resource type="Gradient" path="res://game/effects/looks/fade.tres" id="3_fade"]
+
+[node name="Trail" type="CPUParticles2D"]
+z_index = -1
+material = ExtResource("1_light")
+amount = 40
+texture = ExtResource("2_glow")
+lifetime = 0.4
+local_coords = false
+emission_shape = 1
+emission_sphere_radius = 18.0
+direction = Vector2(0, 1)
+spread = 180.0
+gravity = Vector2(0, 70)
+initial_velocity_max = 60.0
+scale_amount_min = 0.15
+scale_amount_max = 0.45
+color_ramp = ExtResource("3_fade")

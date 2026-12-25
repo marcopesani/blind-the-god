@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/effects/parts/flash.gd" id="1"]
+[ext_resource type="FontVariation" path="res://game/fonts/title.tres" id="2"]
+[ext_resource type="Script" path="res://game/effects/parts/word.gd" id="3"]
+[ext_resource type="Script" path="res://game/effects/effect.gd" id="4"]
+
+[node name="PlayDark" type="Node2D"]
+script = ExtResource("4")
+
+[node name="Flash" type="Node2D" parent="."]
+script = ExtResource("1")
+colour = Color(1, 0.706, 0.353, 1)
+seconds = 0.25
+
+[node name="Word" type="Node2D" parent="."]
+script = ExtResource("3")
+font = ExtResource("2")
+colour = Color(1, 0.851, 0.541, 1)
+size_min = 110.0

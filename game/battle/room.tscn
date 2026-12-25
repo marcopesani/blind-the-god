@@ -1,8 +1,26 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://game/art/nave1.webp" id="1_nave"]
+[ext_resource type="Script" path="res://game/battle/room.gd" id="1_room"]
+[ext_resource type="Texture2D" path="res://game/art/nave1.webp" id="2_nave"]
+[ext_resource type="Texture2D" path="res://game/effects/looks/glow.tres" id="3_glow"]
+
+[sub_resource type="Gradient" id="Gradient_fog"]
+offsets = PackedFloat32Array(0, 0.3, 0.7, 1)
+colors = PackedColorArray(0.67, 0.69, 0.63, 0, 0.67, 0.69, 0.63, 0.16, 0.67, 0.69, 0.63, 0.16, 0.67, 0.69, 0.63, 0)
+
+[sub_resource type="Gradient" id="Gradient_gloom"]
+colors = PackedColorArray(0.02, 0.02, 0.016, 0, 0.02, 0.02, 0.016, 0.6)
+
+[sub_resource type="GradientTexture2D" id="Texture_gloom"]
+gradient = SubResource("Gradient_gloom")
+width = 128
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.8)
+fill_to = Vector2(0.5, -0.15)
 
 [node name="Room" type="TextureRect"]
+z_index = -30
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -10,6 +28,37 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("1_nave")
+texture = ExtResource("2_nave")
 expand_mode = 1
 stretch_mode = 6
+script = ExtResource("1_room")
+
+[node name="Fog" type="CPUParticles2D" parent="."]
+position = Vector2(540, 1250)
+amount = 6
+texture = ExtResource("3_glow")
+lifetime = 24.0
+preprocess = 24.0
+emission_shape = 3
+emission_rect_extents = Vector2(700, 160)
+direction = Vector2(1, 0)
+spread = 10.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 8.0
+initial_velocity_max = 26.0
+scale_amount_min = 5.0
+scale_amount_max = 8.0
+color_ramp = SubResource("Gradient_fog")
+
+[node name="Gloom" type="TextureRect" parent="."]
+modulate = Color(1, 1, 1, 0.42)
+z_index = 25
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("Texture_gloom")
+expand_mode = 1
