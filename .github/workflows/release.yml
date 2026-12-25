@@ -107,13 +107,20 @@ jobs:
           path: archive.tar.gz
           if-no-files-found: error
 
+  ios_protection:
+    name: iOS, protection
+    if: inputs.sign || (github.event_name == 'push' && vars.AUTO_RELEASE == 'true')
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/protection.yml
+    secrets: inherit
+
+  # Skipped when ios_protection is skipped or fails. That is the case when nobody asked to sign.
   ios_sign:
     name: iOS, sign
-    needs: ios_archive
+    needs: [ios_archive, ios_protection]
     environment: app-store
-    if: >-
-      (github.ref == 'refs/heads/main' && inputs.sign)
-      || (startsWith(github.ref, 'refs/tags/v') && (inputs.sign || vars.AUTO_RELEASE == 'true'))
     runs-on: macos-26
     timeout-minutes: 15
     env:

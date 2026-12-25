@@ -52,6 +52,45 @@ scenario "signing from another branch stops", !ok && out.include?("can be signed
 ok, out = check_ref("refs/heads/work")
 scenario "a build without signing goes on from any branch", ok, out
 
+# --- The protection on GitHub
+
+SAFE = {
+  "environments/app-store" => { can_admins_bypass: false, protection_rules: [{ type: "required_reviewers" }, { type: "branch_policy" }],
+    deployment_branch_policy: { protected_branches: false, custom_branch_policies: true } },
+  "environments/app-store/deployment-branch-policies" => { branch_policies: [{ name: "main", type: "branch" }, { name: "v*", type: "tag" }] },
+  "rules/branches/main" => [{ type: "deletion" }, { type: "non_fast_forward" }, { type: "pull_request" }],
+  "rulesets" => [{ target: "tag", enforcement: "active" }],
+}
+
+def protection(changes = {}, in_repository: false)
+  Dir.mktmpdir do |folder|
+    SAFE.merge(changes).compact.each { |path, data| File.write("#{folder}/#{path.tr("/", "_")}", data.to_json) }
+    File.write("#{folder}/gh", "#!/bin/sh\ncat \"#{folder}/$(echo \"${2#repos/a/b/}\" | tr / _)\"\n", perm: 0o755)
+    env = { "PATH" => "#{folder}:#{ENV["PATH"]}", "GITHUB_REPOSITORY" => "a/b", "SECRETS_IN_REPOSITORY" => in_repository.to_s }
+    output, status = Open3.capture2e(env, ".github/release/check_protection.sh")
+    [status.success?, output]
+  end
+end
+
+ok, out = protection
+scenario "with every rule in place, the Apple secrets can be used", ok, out
+ok, out = protection({}, in_repository: true)
+scenario "secrets that every branch can read stop the run", !ok && out.include?("repository secrets"), out
+environment = SAFE["environments/app-store"]
+{
+  "a missing environment" => [{ "environments/app-store" => nil }, "does not exist"],
+  "an environment without a reviewer" => [{ "environments/app-store" => environment.merge(protection_rules: []) }, "no required reviewer"],
+  "an environment that administrators can skip" => [{ "environments/app-store" => environment.merge(can_admins_bypass: true) }, "can skip"],
+  "an environment for every branch" => [{ "environments/app-store" => environment.merge(deployment_branch_policy: nil) }, "every branch"],
+  "an environment with one more branch" => [{ "environments/app-store/deployment-branch-policies" =>
+    { branch_policies: SAFE["environments/app-store/deployment-branch-policies"][:branch_policies] + [{ name: "*", type: "branch" }] } }, "nothing else"],
+  "a main without rules" => [{ "rules/branches/main" => [] }, "no active ruleset"],
+  "version tags without rules" => [{ "rulesets" => [{ target: "tag", enforcement: "disabled" }] }, "version tags"],
+}.each do |name, (changes, message)|
+  ok, out = protection(changes)
+  scenario "#{name} stops the run", !ok && out.include?(message), out
+end
+
 # --- What is sent to Apple
 
 def signed?(header)

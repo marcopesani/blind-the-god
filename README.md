@@ -48,7 +48,7 @@ The `android-debug` artifact holds an APK that you can install on a phone.
 
 ## Release it
 
-The Release workflow on GitHub builds the signed files for both stores. The one-time setup, the steps for each
+The Release workflow on GitHub builds the signed files, and a version tag can send the iOS app to TestFlight. The one-time setup, the steps for each
 release and the store texts are in [store/README.md](store/README.md).
 
 `com.example.blindthegod` in the presets is only for test builds. The workflow puts the real ID in its place.

@@ -20,9 +20,6 @@ Never put a secret in a file, an issue or a chat. This repository is public.
 |---|---|
 | `ANDROID_KEYSTORE_BASE64` | The upload key, as text. See below |
 | `ANDROID_KEYSTORE_PASSWORD` | The password you chose for that key |
-| `APP_STORE_CONNECT_KEY` | The whole text of the `.p8` file. See below |
-| `APP_STORE_CONNECT_KEY_ID` | The Key ID next to that key |
-| `APP_STORE_CONNECT_ISSUER_ID` | The Issuer ID above the list of keys |
 
 **Android upload key.** Run this outside the repository folder, on a computer with Java. It asks for a password.
 Keep the file and the password in a password manager.
@@ -36,28 +33,128 @@ base64 < blind-the-god-upload.keystore   # copy the output into ANDROID_KEYSTORE
 The alias must be `upload`. If you lose this key,
 [Google can reset it](https://support.google.com/googleplay/android-developer/answer/9842756).
 
-**App Store Connect key.** Open
-[Users and Access > Integrations](https://appstoreconnect.apple.com/access/integrations/api) and make a
-team key with the **Admin** role. Lower roles cannot use Apple's cloud certificate. The file can be downloaded one time only.
-With this key, Apple makes the certificate and the profile. You do not need to make them.
+The Apple secrets are not here. They belong in the environment `app-store`: see [Protection](#protection-ios) and
+[Signing](#signing-ios).
 
 **App records.** Register the app ID under
 [Identifiers](https://developer.apple.com/account/resources/identifiers/list), then create the app in App Store Connect
 (it asks for that ID, a name and an SKU, which is any code of your own). Create the app in
 [Play Console](https://play.google.com/console) too.
 
-## Each release
+## Release on iOS
 
-1. Raise `config/version` in `project.godot` and merge it. Players see this number.
-   The build number needs no work: it is the number of the workflow run.
-2. On GitHub: Actions > Release > Run workflow, on `main`.
-3. Download the two files from the bottom of the run page. They stay there for 90 days. On a public repository, any
-   signed-in GitHub user can download them.
-4. Upload the `.aab` in Play Console, to a test track first. For iOS, tick "Upload the iOS build to TestFlight" in
-   step 2, once the app exists in App Store Connect. The first upload makes the app ID permanent. Or upload the `.ipa` with
-   [Transporter](https://apps.apple.com/app/transporter/id1450874784) on a Mac. It then appears in TestFlight.
+| Trigger | What happens | Changes at Apple |
+|---|---|---|
+| Push to any branch, pull requests from this repository | CI: tests, debug builds, an unsigned iOS archive, tests of the release scripts | None. CI has no secrets |
+| Pull request from a fork | Nothing | None |
+| Actions > Release > Run workflow | Tests and an unsigned archive. With "sign": also the signed app, as a file on the run page | None |
+| Push of a version tag, `v0.1.0` | The same, and with the variable `AUTO_RELEASE` set to `true`: signed, validated, uploaded to TestFlight | One new build |
+| Actions > TestFlight > Run workflow | Takes one signed app from an earlier Release run. Apple validates it. With "upload": it is uploaded | None, or one new build |
 
-To build again after an upload, start a new run. "Re-run jobs" keeps the old build number, and the stores refuse it.
+Google Play is postponed. The Android job of the Release workflow is as it was, and runs only when it is chosen by hand.
+
+Nothing here sends the game to App Review, changes the draft of a version, or publishes it. Do that by hand in App Store
+Connect.
+
+**The normal release.** Raise `config/version` in `project.godot`, merge it, then push the tag:
+
+```sh
+git switch main && git pull
+git tag v0.2.0 && git push origin v0.2.0
+```
+
+The run stops when the tag and `config/version` differ, when the commit is not on `main`, when a test fails, or when a
+[protection](#protection-ios) is missing. Before it signs and before it uploads, GitHub waits for the approval of the reviewer.
+
+**Numbers.** Players see `config/version`. The build number is the run number and the attempt: `7.1`, and `7.2` after "Re-run all
+jobs". It only grows, as long as `release.yml` keeps its name.
+
+**Who gets a build.** Each uploaded build goes at once to the internal TestFlight groups with automatic distribution. Today that
+is one group with one tester. The upload stops when such groups have more than one tester (`MOST_TESTERS` in
+`.github/release/app_store.rb`), or people from outside the team. Groups without automatic distribution get a build only by hand.
+
+**The same file.** The signed app is saved once. The TestFlight workflow downloads that file, checks its app ID, number, signature and
+certificate, prints its SHA-256, and uploads it. It never signs again.
+
+### When something fails
+
+| What failed | What to do |
+|---|---|
+| Tests, tag or version | Nothing was signed. Fix it on `main`. Delete the tag, and push it again on the new commit |
+| A download (Godot, runner) | "Re-run failed jobs" |
+| Protection | A setting on GitHub is missing. The message names it |
+| Signing | Nothing reached Apple. The message says which file ended or does not fit |
+| Validation by Apple | Nothing was uploaded. Fix the cause, then make a new build |
+| Upload, no answer from Apple | "Re-run failed jobs". It sends the same file with the same number. If Apple has it already, nothing is sent |
+| "The build is not ready (PROCESSING)" | Apple is still working. Wait for its email, then "Re-run failed jobs" |
+| "Apple refused this build" | That number is used up. "Re-run all jobs" makes a new build with a new number |
+| The tag run cannot be saved | Actions > Release on the tag, with "sign". Then Actions > TestFlight on `main`, with the number of that run |
+
+To stop a build that is already in TestFlight, open it in App Store Connect and choose "Expire Build". An upload cannot be deleted.
+
+**Later.** From April 2027, Apple asks for the iOS 27 SDK. The runner `macos-26` has Xcode 26, so `runs-on` has to change before that.
+
+## Signing, iOS
+
+The Release workflow signs with a certificate and a profile that a person made. It has no Apple key while it signs, and does not
+use `-allowProvisioningUpdates`, so it cannot make, renew or delete anything in the Apple account. When a file ends, it stops.
+
+Before, it used Apple's cloud certificate. That needs `-allowProvisioningUpdates`: each run made a new provisioning profile,
+and Apple [makes a new certificate](https://developer.apple.com/help/account/certificates/cloud-managed-certificates/) at the first
+signing in the last 90 days of the old one. That cannot be turned off.
+
+**Files to make once a year** (Account Holder or Admin, on a Mac):
+
+1. In Keychain Access, [make a certificate request](https://developer.apple.com/help/account/certificates/create-a-certificate-signing-request/).
+   The private key stays in the keychain.
+2. In [Certificates](https://developer.apple.com/account/resources/certificates/list), add an **Apple Distribution** certificate with it.
+   Download and open it.
+3. In [Profiles](https://developer.apple.com/account/resources/profiles/list), add an **App Store Connect** profile for the app ID, with that
+   certificate. Download it.
+4. In Keychain Access > My Certificates, export the certificate with its key as a `.p12` file, with a long random password. Keep
+   it in a password manager.
+5. Put the SHA-1 fingerprint of the certificate (Get Info, at the bottom) in `.github/release/certificates.txt`, by pull request.
+6. Add the three secrets to the environment `app-store`:
+
+| Name | Value |
+|---|---|
+| `IOS_CERTIFICATE_P12` | `base64 < certificate.p12` |
+| `IOS_CERTIFICATE_PASSWORD` | The password of that file |
+| `IOS_PROFILE` | `base64 < profile.mobileprovision` |
+
+**What this costs.** The private key now exists as a file, on GitHub and in the password manager. With Apple's cloud certificate it never left Apple.
+Who has it can sign apps as this team, but cannot upload them without the App Store Connect key. If it leaks, revoke the
+certificate: apps in the store keep working, but builds that were not yet sent to App Review can become invalid. Both files end after a year.
+
+## Protection, iOS
+
+Checks inside a workflow stop mistakes. They do not stop a person or a program that can push to this repository, because it can
+change the workflow. Only these settings do. **The workflow cannot turn them on.** Its first job reads them, and signing and uploading
+stay off until all are there.
+
+| Setting | Why |
+|---|---|
+| Environment `app-store` with a **required reviewer**, and "Allow administrators to bypass" off | No job gets a secret before a person approves it |
+| In it, deployment branches and tags: only the branch `main` and the tags `v*` | A workflow on another branch cannot use it |
+| All Apple secrets **in that environment**, and deleted from the repository secrets | A repository secret can be read by a workflow on any branch |
+| Ruleset for `main`: pull request and passed checks needed, no force push, no deletion | What the reviewer approves was visible in a pull request |
+| Ruleset for the tags `v*`: only administrators create, change or delete them | Nobody else can start a release |
+
+What stays open: the check cannot see who may bypass a ruleset, or who the reviewer is. A program that acts with the GitHub account of the
+reviewer counts as the reviewer. Before you approve, look at the commit and at the changes in `.github/`.
+
+Secrets in the environment, next to the three for signing:
+
+| Name | Value |
+|---|---|
+| `APP_STORE_CONNECT_KEY` | The whole text of the `.p8` file of a team key, from [Users and Access > Integrations](https://appstoreconnect.apple.com/access/integrations/api) |
+| `APP_STORE_CONNECT_KEY_ID` | The Key ID next to that key |
+| `APP_STORE_CONNECT_ISSUER_ID` | The Issuer ID above the list of keys |
+
+The key only validates, uploads and reads. It does not need the Admin role any more: the **App Manager** role can upload builds.
+
+**To test the locks:** `ruby .github/release/test_gates.rb`, and on a Mac `ruby .github/release/test_signing.rb`. Both use fake
+files and a fake Apple. CI runs them on each push.
 
 ## Screenshots
 

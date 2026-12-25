@@ -1,0 +1,23 @@
+name: Protection
+
+# Runs before each job that uses an Apple secret. It names no environment on purpose: see check_protection.sh.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: .github/release/check_protection.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # Only true or false reaches the script, never a value.
+          SECRETS_IN_REPOSITORY: ${{ secrets.APP_STORE_CONNECT_KEY != '' || secrets.IOS_CERTIFICATE_P12 != '' }}
