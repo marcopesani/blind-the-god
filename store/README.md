@@ -151,7 +151,9 @@ Secrets in the environment, next to the three for signing:
 | `APP_STORE_CONNECT_KEY_ID` | The Key ID next to that key |
 | `APP_STORE_CONNECT_ISSUER_ID` | The Issuer ID above the list of keys |
 
-The key only validates, uploads and reads. It does not need the Admin role any more: the **App Manager** role can upload builds.
+The key only validates, uploads and reads, so it does not need the Admin role any more. Apple
+[lists](https://developer.apple.com/help/account/access/roles/) App Manager and Developer as roles that can upload builds. A key with
+one of them was not tested here: the workflow also reads the TestFlight groups.
 
 **To test the locks:** `ruby .github/release/test_gates.rb`, and on a Mac `ruby .github/release/test_signing.rb`. Both use fake
 files and a fake Apple. CI runs them on each push.
