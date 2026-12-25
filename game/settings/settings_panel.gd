@@ -6,6 +6,9 @@ signal closed
 ## A sound to hear how loud it is.
 signal cued(cue: Cue)
 
+const PRIVACY := "https://github.com/marcopesani/blind-the-god/blob/main/PRIVACY.md"
+const LICENSES := preload("res://game/settings/licenses.tscn")
+
 ## Set before the panel opens.
 var settings: Settings
 
@@ -40,3 +43,14 @@ func _on_shakes_toggled(is_on: bool) -> void:
 func _on_done_pressed() -> void:
 	settings.save()
 	closed.emit()
+
+
+func _on_privacy_pressed() -> void:
+	OS.shell_open(PRIVACY)
+
+
+func _on_licenses_pressed() -> void:
+	var licenses: Licenses = LICENSES.instantiate()
+	add_child(licenses)
+	await licenses.closed
+	licenses.queue_free()
