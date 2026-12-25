@@ -70,6 +70,7 @@ jobs:
           APP_STORE_CONNECT_KEY: ${{ secrets.APP_STORE_CONNECT_KEY }}
           APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
           APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          TESTFLIGHT_TESTER: ${{ secrets.TESTFLIGHT_TESTER }}
           VERSION: ${{ steps.app.outputs.version }}
           UPLOAD: ${{ inputs.upload }}
         run: .github/release/send_ipa.sh build/ipa/BlindTheGod.ipa "$VERSION" "$BUILD"

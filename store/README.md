@@ -69,9 +69,13 @@ The run stops when the tag and `config/version` differ, when the commit is not o
 **Numbers.** Players see `config/version`. The build number is the run number and the attempt: `7.1`, and `7.2` after "Re-run all
 jobs". It only grows, as long as `release.yml` keeps its name.
 
-**Who gets a build.** Each uploaded build goes at once to the internal TestFlight groups with automatic distribution. Today that
-is one group with one tester. The upload stops when such groups have more than one tester (`MOST_TESTERS` in
-`.github/release/app_store.rb`), or people from outside the team. Groups without automatic distribution get a build only by hand.
+**Who gets a build.** Each uploaded build goes at once to the internal TestFlight groups with automatic distribution. The
+upload stops unless every such group has exactly one tester, with the email in the secret `TESTFLIGHT_TESTER`. It also stops when a group has people
+from outside the team, or when an answer from Apple is incomplete or has a second page. Groups without automatic distribution get a build only by hand.
+
+The workflow looks three times: before the validation, just before the upload, and after it. **It cannot lock the groups.** Somebody with
+access to App Store Connect can add a tester between two looks, or later, and that tester can then install the builds that are already there. When
+the last look fails, the build is already at Apple: open it in App Store Connect and choose "Expire Build".
 
 **The same file.** The signed app is saved once. The TestFlight workflow downloads that file, checks its app ID, number, signature and
 certificate, prints its SHA-256, and uploads it. It never signs again.
@@ -87,6 +91,7 @@ certificate, prints its SHA-256, and uploads it. It never signs again.
 | Validation by Apple | Nothing was uploaded. Fix the cause, then make a new build |
 | Upload, no answer from Apple | "Re-run failed jobs". It sends the same file with the same number. If Apple has it already, nothing is sent |
 | "The build is not ready (PROCESSING)" | Apple is still working. Wait for its email, then "Re-run failed jobs" |
+| "Someone else than the approved tester" | Correct the group in App Store Connect, or the secret. If the build was uploaded already, expire it |
 | "Apple refused this build" | That number is used up. "Re-run all jobs" makes a new build with a new number |
 | The tag run cannot be saved | Actions > Release on the tag, with "sign". Then Actions > TestFlight on `main`, with the number of that run |
 
@@ -129,24 +134,37 @@ certificate: apps in the store keep working, but builds that were not yet sent t
 ## Protection, iOS
 
 Checks inside a workflow stop mistakes. They do not stop a person or a program that can push to this repository, because it can
-change the workflow. Only these settings do. **The workflow cannot turn them on.** Its first job reads them, and signing and uploading
-stay off until all are there.
+change the workflow, and the check with it. Only the settings on GitHub do. **The workflow cannot turn them on.** Its first job reads them, and
+signing and uploading stay off when one is missing, weaker than here, or not readable.
 
-| Setting | Why |
+| Setting | Exact value |
 |---|---|
-| Environment `app-store` with a **required reviewer**, and "Allow administrators to bypass" off | No job gets a secret before a person approves it |
-| In it, deployment branches and tags: only the branch `main` and the tags `v*` | A workflow on another branch cannot use it |
-| All Apple secrets **in that environment**, and deleted from the repository secrets | A repository secret can be read by a workflow on any branch |
-| Ruleset for `main`: pull request and passed checks needed, no force push, no deletion | What the reviewer approves was visible in a pull request |
-| Ruleset for the tags `v*`: only administrators create, change or delete them | Nobody else can start a release |
+| Environment `app-store`, required reviewers | Only the owner of the repository. "Prevent self-review" off, or the only reviewer cannot approve |
+| Environment `app-store`, administrators | "Allow administrators to bypass configured protection rules" off |
+| Environment `app-store`, deployment branches and tags | "Selected branches and tags": the branch `main` and the tag `v*`, nothing else |
+| Apple secrets | Only in that environment. None in the repository |
+| One active ruleset for branches, on `main`, without exclusions | Require a pull request (0 approvals when the owner works alone). Require the checks `test`, `android` and `ios`, each with the source GitHub Actions. Block force pushes. Restrict deletions. Bypass list empty |
+| One active ruleset for tags, on `v*`, without exclusions | Restrict creations, updates and deletions. Bypass list: only the role "Repository admin" |
 
-What stays open: the check does not see who may bypass a ruleset, which tags it covers, or who the reviewer is. A program that acts with the GitHub account of the
-reviewer counts as the reviewer. Before you approve, look at the commit and at the changes in `.github/`.
+**After you make or change a ruleset**, run Release with "sign" once. It stops, and prints the ID and the time of the last change. Read
+the bypass list on GitHub, then add that line to `.github/release/rulesets.txt` by pull request. GitHub
+[shows the bypass list](https://docs.github.com/en/rest/repos/rules#get-a-repository-ruleset) only to those who can edit the ruleset, so the
+workflow cannot check it.
+
+What stays open:
+
+- The approval is the real lock. The settings can change after the check, and an administrator can change all of them.
+- A program that acts as the owner may use the bypass for administrators, so the tag ruleset does not stop it. It still needs the approval.
+- GitHub [accepts an approval](https://docs.github.com/en/rest/actions/workflow-runs#review-pending-deployments-for-a-workflow-run) from a program that acts
+  as the reviewer, when its token has "Deployments: write", or the scope `repo` for older tokens. Do not give either to an automation.
+- The documentation does not say if a change of only the bypass list also changes the time of a ruleset.
+- Before you approve, look at the commit and at the changes in `.github/`.
 
 Secrets in the environment, next to the three for signing:
 
 | Name | Value |
 |---|---|
+| `TESTFLIGHT_TESTER` | The email of the only person who may get builds, as App Store Connect shows it in the TestFlight group |
 | `APP_STORE_CONNECT_KEY` | The whole text of the `.p8` file of a team key, from [Users and Access > Integrations](https://appstoreconnect.apple.com/access/integrations/api) |
 | `APP_STORE_CONNECT_KEY_ID` | The Key ID next to that key |
 | `APP_STORE_CONNECT_ISSUER_ID` | The Issuer ID above the list of keys |
