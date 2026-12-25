@@ -4,6 +4,10 @@ extends Node2D
 
 const LIDS := preload("res://game/art/lids.webp")
 const GLOSS := preload("res://game/art/gloss.webp")
+## What [method _draw_lid] gives at [constant RESTING], as one picture. Most lids rest, and a picture is
+## much less work for a phone than shapes and lines.
+const RESTING_LID := preload("res://game/art/lid_resting.webp")
+const RESTING_LID_HALF := 52.0
 const RADIUS := EyeView.RADIUS
 const PIECES := 12
 const RESTING := 0.125
@@ -32,7 +36,13 @@ func blink() -> void:
 func _draw() -> void:
 	if is_sewn:
 		_draw_stitches()
-		return
+	elif shut == RESTING:
+		draw_texture_rect(RESTING_LID, Rect2(-RESTING_LID_HALF, -RESTING_LID_HALF, RESTING_LID_HALF * 2, RESTING_LID_HALF * 2), false)
+	else:
+		_draw_lid()
+
+
+func _draw_lid() -> void:
 	draw_texture_rect(GLOSS, Rect2(-RADIUS, -RADIUS, RADIUS * 2, RADIUS * 2), false)
 	var edge := PackedVector2Array()
 	for i in PIECES + 1:
