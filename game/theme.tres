@@ -37,6 +37,19 @@ modulate_color = Color(0.8, 0.8, 0.8, 1)
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_5i2qd"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cost"]
+bg_color = Color(0.5568628, 0.0627451, 0.08235294, 1)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(0.078431375, 0.015686275, 0.019607844, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 100
+corner_radius_bottom_right = 100
+corner_radius_bottom_left = 100
+corner_detail = 16
+
 [resource]
 default_font = ExtResource("3_s3y54")
 default_font_size = 48
@@ -51,6 +64,13 @@ Button/styles/focus = SubResource("StyleBoxEmpty_7pujt")
 Button/styles/hover = SubResource("StyleBoxTexture_2jisk")
 Button/styles/normal = SubResource("StyleBoxTexture_2jisk")
 Button/styles/pressed = SubResource("StyleBoxTexture_0bvhu")
+CostLabel/base_type = &"Label"
+CostLabel/colors/font_color = Color(1, 0.9529412, 0.8627451, 1)
+CostLabel/fonts/font = ExtResource("2_winxy")
+CostLabel/styles/normal = SubResource("StyleBoxFlat_cost")
+HeadingLabel/base_type = &"Label"
+HeadingLabel/font_sizes/font_size = 72
+HeadingLabel/fonts/font = ExtResource("2_winxy")
 Label/colors/font_color = Color(0.9019608, 0.8627451, 0.7647059, 1)
 PlainButton/base_type = &"Button"
 PlainButton/colors/font_color = Color(0.7254902, 0.6627451, 0.54901963, 1)

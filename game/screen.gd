@@ -10,3 +10,6 @@ signal cued(cue: Cue)
 ## The music should change: calm, battle or danger.
 @warning_ignore("unused_signal")
 signal mood_changed(mood: StringName)
+
+## The eye stays shut, and this screen is shown on its lids.
+@export var is_on_lids := false
