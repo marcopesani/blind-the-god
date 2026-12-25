@@ -29,6 +29,30 @@ content_margin_bottom = 40.0
 texture = ExtResource("1_h5lvh")
 modulate_color = Color(0.8, 0.8, 0.8, 1)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_h5lvh"]
+bg_color = Color(0.8509804, 0.52156866, 0.2901961, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+shadow_color = Color(1, 0.5, 0.2, 0.55)
+shadow_size = 26
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_winxy"]
+bg_color = Color(0.14117648, 0.101960786, 0.078431375, 1)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(0.41960785, 0.3529412, 0.25490198, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0.050980393, 0.03529412, 0.02745098, 1)
+shadow_size = 2
+shadow_offset = Vector2(8, 8)
+
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_61qbn"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_6fro7"]
@@ -104,6 +128,8 @@ Button/styles/focus = SubResource("StyleBoxEmpty_7pujt")
 Button/styles/hover = SubResource("StyleBoxTexture_2jisk")
 Button/styles/normal = SubResource("StyleBoxTexture_2jisk")
 Button/styles/pressed = SubResource("StyleBoxTexture_0bvhu")
+CardGlow/base_type = &"Panel"
+CardGlow/styles/panel = SubResource("StyleBoxFlat_h5lvh")
 CostLabel/base_type = &"Label"
 CostLabel/colors/font_color = Color(1, 0.9529412, 0.8627451, 1)
 CostLabel/fonts/font = ExtResource("2_winxy")
@@ -118,6 +144,12 @@ HeadingLabel/base_type = &"Label"
 HeadingLabel/font_sizes/font_size = 72
 HeadingLabel/fonts/font = ExtResource("2_winxy")
 Label/colors/font_color = Color(0.9019608, 0.8627451, 0.7647059, 1)
+OutlinedLabel/base_type = &"Label"
+OutlinedLabel/colors/font_outline_color = Color(0.078431375, 0.015686275, 0.019607844, 1)
+OutlinedLabel/constants/line_spacing = -6
+OutlinedLabel/constants/outline_size = 14
+PilePanel/base_type = &"Panel"
+PilePanel/styles/panel = SubResource("StyleBoxFlat_winxy")
 PlainButton/base_type = &"Button"
 PlainButton/colors/font_color = Color(0.85882354, 0.8, 0.6901961, 1)
 PlainButton/colors/font_focus_color = Color(0.85882354, 0.8, 0.6901961, 1)
@@ -130,6 +162,11 @@ PlainButton/styles/disabled = SubResource("StyleBoxEmpty_61qbn")
 PlainButton/styles/hover = SubResource("StyleBoxEmpty_6fro7")
 PlainButton/styles/normal = SubResource("StyleBoxEmpty_gxinq")
 PlainButton/styles/pressed = SubResource("StyleBoxEmpty_5i2qd")
+StageLabel/base_type = &"Label"
+StageLabel/colors/font_color = Color(0.95686275, 0.91764706, 0.8156863, 1)
+StageLabel/colors/font_outline_color = Color(0.078431375, 0.015686275, 0.019607844, 1)
+StageLabel/constants/outline_size = 14
+StageLabel/fonts/font = ExtResource("2_winxy")
 TitleLabel/base_type = &"Label"
 TitleLabel/font_sizes/font_size = 150
 TitleLabel/fonts/font = ExtResource("2_winxy")

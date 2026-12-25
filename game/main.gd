@@ -7,6 +7,7 @@ const DECK := preload("res://game/deck/deck_screen.tscn")
 const REWARD := preload("res://game/reward/reward.tscn")
 const SETTINGS := preload("res://game/settings/settings_panel.tscn")
 const BATTLE := preload("res://game/battle/battle.tscn")
+const TAKEN := preload("res://game/taken/taken.tscn")
 
 ## Where the progress is kept.
 var save_file := SaveFile.new("user://progress.save")
@@ -35,6 +36,9 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if _progress and what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_GO_BACK_REQUEST, NOTIFICATION_WM_CLOSE_REQUEST]:
 		_save()
+	# A battle opens its pause menu, and the settings close themselves.
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and _screen is not Battle and not has_node(^"SettingsPanel"):
+		get_tree().quit()
 
 
 func _save() -> void:
@@ -53,6 +57,7 @@ func _climb() -> void:
 		if _progress.night.outcome == Night.Outcome.NONE:
 			var battle: Battle = BATTLE.instantiate()
 			battle.night = _progress.night
+			battle.night_changed.connect(_save)
 			await _open(battle)
 		if _progress.night.outcome == Night.Outcome.NONE:
 			_save()
@@ -62,6 +67,11 @@ func _climb() -> void:
 			reward.offer = _progress.offer()
 			reward.owned = _progress.run.cards
 			_progress.climb(await _open(reward))
+		else:
+			var taken: Taken = TAKEN.instantiate()
+			taken.night = _progress.night
+			taken.best = _progress.best
+			await _open(taken)
 		_progress.end_night()
 		_save()
 

@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/deck/card_tile.gd" id="1_tile"]
-[ext_resource type="Script" path="res://game/cards/card_picture.gd" id="2_picture"]
+[ext_resource type="Script" path="res://game/card/card_picture.gd" id="2_picture"]
 
 [node name="CardTile" type="Button"]
 custom_minimum_size = Vector2(180, 226)

@@ -93,7 +93,7 @@ func test_start_again_asks_first() -> void:
 
 
 # Given a paused game,
-# when a screen asks for the settings and the player is done,
+# when a screen asks for the settings and the player goes back with the button of the phone,
 # then the panel opens over that screen and leaves it as it was.
 func test_settings_open_over_a_paused_screen() -> void:
 	var main := await _start_game()
@@ -102,11 +102,30 @@ func test_settings_open_over_a_paused_screen() -> void:
 	_press(main, "Settings")
 	var panel: SettingsPanel = main.get_child(-1)
 	assert_true(panel.can_process())
-	panel.get_node("%Done").pressed.emit()
+	main.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST)
 	get_tree().paused = false
 	await wait_process_frames(2)
 	assert_false(is_instance_valid(panel))
 	assert_eq(main.get_child(0), screen)
+
+
+# Given a night that is lost,
+# when the battle ends and the player rises again,
+# then "You were taken" comes first, and then the same night from its start.
+func test_a_lost_night_is_played_again() -> void:
+	var progress := Progress.new()
+	progress.run.night = 2
+	progress.start_night(progress.run.deck)
+	progress.night.outcome = Night.Outcome.TAKEN
+	SaveFile.new(PATH).write(progress.to_data())
+	var main := await _start_game()
+	_press(main, "Begin")
+	await wait_until(func() -> bool: return main.get_child(0) is Taken, 3)
+	assert_true(main.get_child(0) is Taken)
+	_press(main, "Again")
+	await _start_night(main)
+	var night := (await _wait_for_battle(main)).night
+	assert_eq([night.number, night.outcome], [2, Night.Outcome.NONE])
 
 
 func _start_game() -> Main:

@@ -1,0 +1,101 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/card/card_view.gd" id="card"]
+[ext_resource type="Shader" path="res://game/card/card_picture.gdshader" id="shader"]
+[ext_resource type="Texture2D" path="res://game/art/frame.webp" id="frame"]
+[ext_resource type="FontVariation" path="res://game/fonts/title.tres" id="title"]
+[ext_resource type="Script" path="res://game/card/blood_drop.gd" id="drop"]
+
+[sub_resource type="ShaderMaterial" id="picture"]
+shader = ExtResource("shader")
+
+[node name="CardView" type="Control"]
+custom_minimum_size = Vector2(320, 520)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 320.0
+offset_bottom = 520.0
+pivot_offset = Vector2(160, 260)
+script = ExtResource("card")
+
+[node name="Glow" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 314.0
+offset_bottom = 514.0
+mouse_filter = 2
+theme_type_variation = &"CardGlow"
+
+[node name="Back" type="ColorRect" parent="."]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 310.0
+offset_bottom = 510.0
+mouse_filter = 2
+color = Color(0.09, 0.047, 0.039, 1)
+
+[node name="Picture" type="TextureRect" parent="."]
+material = SubResource("picture")
+layout_mode = 0
+offset_left = 26.0
+offset_top = 82.0
+offset_right = 295.0
+offset_bottom = 351.0
+mouse_filter = 2
+expand_mode = 1
+
+[node name="Frame" type="TextureRect" parent="."]
+layout_mode = 0
+offset_right = 320.0
+offset_bottom = 520.0
+mouse_filter = 2
+texture = ExtResource("frame")
+expand_mode = 1
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 0
+offset_left = 74.0
+offset_top = 16.0
+offset_right = 298.0
+offset_bottom = 74.0
+theme_override_colors/font_color = Color(0.141, 0.047, 0.043, 1)
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 48
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Words" type="Label" parent="."]
+layout_mode = 0
+offset_left = 30.0
+offset_top = 352.0
+offset_right = 290.0
+offset_bottom = 490.0
+theme_override_colors/font_color = Color(0.937, 0.894, 0.784, 1)
+theme_override_constants/line_spacing = -8
+theme_override_font_sizes/font_size = 38
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Drop" type="Control" parent="."]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 38.0
+offset_right = 28.0
+offset_bottom = 38.0
+mouse_filter = 2
+script = ExtResource("drop")
+
+[node name="Cost" type="Label" parent="Drop"]
+layout_mode = 0
+offset_left = -48.0
+offset_top = -48.0
+offset_right = 48.0
+offset_bottom = 48.0
+theme_override_colors/font_color = Color(1, 0.953, 0.863, 1)
+theme_override_fonts/font = ExtResource("title")
+theme_override_font_sizes/font_size = 60
+horizontal_alignment = 1
+vertical_alignment = 1

@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/battle/pause.gd" id="pause"]
+
+[node name="Pause" type="ColorRect"]
+process_mode = 3
+z_index = 30
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.01, 0.01, 0.85)
+script = ExtResource("pause")
+
+[node name="Rows" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 40
+
+[node name="Title" type="Label" parent="Rows"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "It waits"
+horizontal_alignment = 1
+
+[node name="Resume" type="Button" parent="Rows"]
+custom_minimum_size = Vector2(760, 150)
+layout_mode = 2
+focus_mode = 0
+text = "Go on"
+
+[node name="Settings" type="Button" parent="Rows"]
+custom_minimum_size = Vector2(760, 150)
+layout_mode = 2
+focus_mode = 0
+text = "Settings"
+
+[node name="Leave" type="Button" parent="Rows"]
+custom_minimum_size = Vector2(760, 150)
+layout_mode = 2
+focus_mode = 0
+text = "Leave the night"
+
+[connection signal="pressed" from="Rows/Leave" to="." method="_on_leave_pressed"]
+[connection signal="pressed" from="Rows/Resume" to="." method="close"]
+[connection signal="pressed" from="Rows/Settings" to="." method="_on_settings_pressed"]
