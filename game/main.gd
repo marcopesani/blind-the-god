@@ -3,6 +3,7 @@ extends Control
 ## The order of the screens, and when the game is saved. Nothing else.
 
 const TITLE := preload("res://game/title/title.tscn")
+const DECK := preload("res://game/deck/deck_screen.tscn")
 const BATTLE := preload("res://game/battle/battle.tscn")
 
 ## Where the progress is kept.
@@ -40,7 +41,9 @@ func _save() -> void:
 func _climb() -> void:
 	while true:
 		if not _progress.night:
-			_progress.start_night(_progress.run.deck.slice(-Run.DECK))
+			var builder: DeckScreen = DECK.instantiate()
+			builder.run = _progress.run
+			_progress.start_night(await _open(builder))
 			_save()
 		if _progress.night.outcome == Night.Outcome.NONE:
 			var battle: Battle = BATTLE.instantiate()
@@ -64,6 +67,9 @@ func _open(screen: Screen) -> Variant:
 	screen.cued.connect(_audio.play)
 	screen.mood_changed.connect(_audio.set_mood)
 	add_child(screen)
-	move_child(screen, 0)
-	_lids.open()
+	if screen.is_on_lids:
+		move_child(screen, _lids.get_index() + 1)
+	else:
+		move_child(screen, 0)
+		_lids.open()
 	return await screen.finished

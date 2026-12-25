@@ -26,10 +26,11 @@ func test_title_is_inside_the_safe_area() -> void:
 
 # Given the game has just started,
 # when the player presses Begin,
-# then the title makes way for the first night.
+# then the first night starts with the deck that the player has.
 func test_begin_opens_the_first_night() -> void:
 	var main := await _start_game()
 	_press(main, "Begin")
+	await _start_night(main)
 	assert_eq((await _wait_for_battle(main)).night.number, 1)
 
 
@@ -39,6 +40,7 @@ func test_begin_opens_the_first_night() -> void:
 func test_a_night_goes_on_after_the_phone_closed_the_game() -> void:
 	var main := await _start_game()
 	_press(main, "Begin")
+	await _start_night(main)
 	var night := (await _wait_for_battle(main)).night
 	night.land(night.plan(1.2))
 	night.land(night.plan(1.9))
@@ -65,6 +67,7 @@ func test_start_again_asks_first() -> void:
 	await wait_seconds(0.7)
 	assert_true(main.get_child(0) is Title)
 	_press(main, "StartAgain")
+	await _start_night(main)
 	assert_eq((await _wait_for_battle(main)).night.number, 1)
 	assert_eq(SaveFile.new(PATH).read().best, 900)
 
@@ -83,6 +86,11 @@ func _button(main: Main, button_name: String) -> Button:
 
 func _press(main: Main, button_name: String) -> void:
 	_button(main, button_name).pressed.emit()
+
+
+func _start_night(main: Main) -> void:
+	await wait_until(func() -> bool: return main.find_child("DeckScreen", true, false) != null, 3)
+	_press(main, "Start")
 
 
 func _wait_for_battle(main: Main) -> Battle:
