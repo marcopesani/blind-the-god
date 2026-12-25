@@ -85,10 +85,10 @@ func _open(screen: Screen) -> Variant:
 	screen.cued.connect(_audio.play)
 	screen.mood_changed.connect(_audio.set_mood)
 	screen.settings_wanted.connect(_change_settings)
-	add_child(screen)
 	if screen.is_on_lids:
-		move_child(screen, _lids.get_index() + 1)
+		_lids.add_child(screen)
 	else:
+		add_child(screen)
 		move_child(screen, 0)
 		_lids.open()
 	return await screen.finished

@@ -20,6 +20,7 @@ game/      what you see, hear and touch
 - **Main** opens one `Screen` at a time and waits for its `finished` signal, which carries the player's
   choice. The whole order of the game is in `main.gd`. Screens do not know each other.
 - **A screen gets its data before it opens**, for example `battle.night`. Nothing is global.
+- **A screen on the lids** (`is_on_lids`) is shown on the closed eye: the deck and the reward.
 - **Cues.** When something happens, the screen emits `cued` with a `Cue`: a name, places, a strength,
   a colour and a text. `Audio` plays the sound with that name, and in a battle `Effects` shows the scene with that name.
   A cue without a file does nothing. A cue is sent at the moment when it happens, so listeners need no timers.
@@ -46,7 +47,7 @@ game/      what you see, hear and touch
 
 | New | Files |
 |---|---|
-| Card | `rules/cards/<name>.gd` (cost, kind, what it does) and `content/cards/<name>.tres` |
+| Card | `rules/cards/<name>.gd` (cost, kind, what it does) and `content/cards/<name>.tres`, with a `sample` burst or `counted` numbers for the figure on the reward screen |
 | Colour | `rules/magics/<name>.gd`, `content/eyes/<name>.tres`, its name in `Magic.NAMES`, and the nights that have it in `Layout.hues_of` |
 | Move of the god | One case in `God.act`, the nights that have it in `God.moves_of`, and `content/moves/<name>.tres` |
 | Place | `content/places/<next number>.tres` |
@@ -92,3 +93,6 @@ the altar 5, effects 10, hand and other controls 15, glass of the screen 20, big
 | `burn` | A card burns on the flask | |
 | `ready` | The blood is now enough for one more card | |
 | `cleared`, `taken` | The night is won or lost | |
+
+The other screens send `toll` when a night is announced, `pick` when a card is touched, and `take` when the
+reward is taken.
