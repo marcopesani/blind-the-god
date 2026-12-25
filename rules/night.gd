@@ -14,6 +14,10 @@ const BURN_BLOOD := 3
 ## Flattest throw, in radians from either side.
 const AIM_MARGIN := 0.17
 
+## The fields that [method to_data] keeps, besides the board and the deck.
+const SAVED: Array[StringName] = [&"score", &"candles", &"candles_full", &"blood", &"boons", &"barred",
+		&"intent", &"loaded", &"next", &"outcome"]
+
 var number: int
 var score: int
 var board: Board
@@ -56,6 +60,25 @@ func _init(night: int, cards: Array[StringName], chance: Dice, start_score := 0)
 	board = Layout.build(night, dice)
 	deck = Deck.new(cards, chance)
 	_reload(dice)
+
+
+## Goes on with a night from [method to_data]. A field that an older version did not save keeps its first value.
+static func from_data(data: Dictionary, chance: Dice) -> Night:
+	var night := Night.new(data.number, [], Dice.new(0))
+	night._chance = chance
+	night.board = Board.from_data(data.board)
+	night.deck = Deck.from_data(data.deck, chance)
+	for field in SAVED:
+		night.set(field, data.get(field, night.get(field)))
+	return night
+
+
+## Everything but [member armed], which costs nothing until the throw.
+func to_data() -> Dictionary:
+	var data := { number = number, board = board.to_data(), deck = deck.to_data() }
+	for field in SAVED:
+		data[field] = get(field)
+	return data
 
 
 #region Throwing

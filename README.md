@@ -12,6 +12,7 @@ Open `project.godot` in Godot 4.8 and press F5. The mouse works as a finger.
 | Folder | What goes in it |
 |---|---|
 | `rules/` | Game rules with no drawing, sound or input |
+| `save/` | What the game remembers between two starts, and its file |
 | `content/` | Words and pictures of the cards, colours, places and nights |
 | `game/` | Scenes, drawing, sound and input. It calls `rules/`, never the other way round |
 | `icon/` | App icons for Android, and the dark and tinted ones for iOS. The main icon is `icon.png` |

@@ -18,6 +18,16 @@ func _init(at: Vector2i, colour: int, is_sewn := false) -> void:
 	sewn = is_sewn
 
 
+static func from_data(data: Dictionary) -> Eye:
+	var eye := Eye.new(data.cell, data.hue, data.sewn)
+	eye.life = data.life
+	return eye
+
+
+func to_data() -> Dictionary:
+	return { cell = cell, hue = hue, sewn = sewn, life = life }
+
+
 func is_heart() -> bool:
 	return life > 0
 

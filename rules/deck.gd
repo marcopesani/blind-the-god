@@ -20,6 +20,19 @@ func _init(names: Array[StringName], chance: Dice) -> void:
 	draw(HAND)
 
 
+static func from_data(data: Dictionary, chance: Dice) -> Deck:
+	var deck := Deck.new([], chance)
+	deck.pile.assign(data.pile.map(Card.named))
+	deck.hand.assign(data.hand.map(Card.named))
+	deck.resting.assign(data.resting.map(Card.named))
+	return deck
+
+
+func to_data() -> Dictionary:
+	var name_of := func(card: Card) -> StringName: return card.name
+	return { pile = pile.map(name_of), hand = hand.map(name_of), resting = resting.map(name_of) }
+
+
 ## Takes cards while the hand has room and the pile has cards.
 func draw(count := 1) -> void:
 	for i in mini(count, mini(HAND - hand.size(), pile.size())):

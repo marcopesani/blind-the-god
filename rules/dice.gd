@@ -4,17 +4,18 @@ extends RefCounted
 
 const MASK := 0xFFFFFFFF
 
-var _state: int
+## A new [Dice] with this state rolls the same from here on.
+var state: int
 
 
 func _init(rng_seed: int) -> void:
-	_state = rng_seed & MASK
+	state = rng_seed & MASK
 
 
 ## From 0 up to, but never, 1.
 func roll() -> float:
-	_state = (_state + 0x6D2B79F5) & MASK
-	var t := ((_state ^ _state >> 15) * (1 | _state)) & MASK
+	state = (state + 0x6D2B79F5) & MASK
+	var t := ((state ^ state >> 15) * (1 | state)) & MASK
 	t = (t + (((t ^ t >> 7) * (61 | t)) & MASK) & MASK) ^ t
 	return (t ^ t >> 14) / 4294967296.0
 

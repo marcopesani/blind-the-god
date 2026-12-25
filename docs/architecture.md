@@ -2,6 +2,7 @@
 
 ```
 rules/     what happens          no drawing, no sound, no input, knows nothing below
+save/      what is remembered    one file on the phone, knows only the rules
 content/   words and pictures    data files with the same names as in the rules
 game/      what you see, hear and touch
   main.gd    the order of the screens
@@ -12,7 +13,7 @@ game/      what you see, hear and touch
   art/       pictures
 ```
 
-`game/` may use `content/` and `rules/`. `content/` and `rules/` never use `game/` code.
+`game/` may use `save/`, `content/` and `rules/`. None of these uses `game/` code.
 
 ## How the parts talk
 
@@ -25,6 +26,16 @@ game/      what you see, hear and touch
 - **Moods.** A screen emits `mood_changed` with `calm`, `battle` or `danger`, and `Audio` changes the music.
 - **The battle stage** has its own units: one eye is always 100 wide (`Stage.EYE`). The stage is scaled to
   fit the phone, so scenes and effects inside it use fixed sizes.
+
+## Saving
+
+- **`Progress`** holds the climb (`Run`), the night that is being played and the best score. `Main` writes it
+  after each step and when the phone hides or closes the game.
+- What comes after a restart is read from `Progress` alone: a night with no outcome goes on, a won night
+  goes to its reward, and with no night the next one is prepared.
+- A new field in `Night` or `Run` that must survive a restart needs its name in the `SAVED` list of its
+  class. An older file does not have it, so the field keeps its first value. Do not rename a saved field.
+- **`SaveFile`** keeps the last two saves, each with a seal, so a damaged file costs one step at most.
 
 ## How to add
 
