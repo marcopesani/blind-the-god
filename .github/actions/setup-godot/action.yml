@@ -1,0 +1,44 @@
+name: Set up Godot
+description: Put the Godot editor on the PATH as "godot", with export templates if asked.
+
+inputs:
+  templates:
+    description: Export template files to install, separated by spaces.
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      working-directory: ${{ runner.temp }}
+      env:
+        VERSION: "4.8"
+        TEMPLATES: ${{ inputs.templates }}
+      run: |
+        release="https://github.com/godotengine/godot-builds/releases/download/$VERSION-stable"
+        if [ "$RUNNER_OS" = macOS ]; then
+          build=macos.arm64
+          binary=Godot.app/Contents/MacOS/Godot
+          data="$HOME/Library/Application Support/Godot"
+        else
+          build=linux.x86_64
+          binary="Godot_v$VERSION-stable_linux.x86_64"
+          data="$HOME/.local/share/godot"
+        fi
+
+        curl -fsSL --retry 3 -o godot.zip "$release/Godot_v$VERSION-stable_$build.zip"
+        unzip -q godot.zip -d godot-editor
+        mkdir bin
+        printf '#!/bin/sh\nexec "%s" "$@"\n' "$PWD/godot-editor/$binary" > bin/godot
+        chmod +x bin/godot
+        echo "$PWD/bin" >> "$GITHUB_PATH"
+
+        if [ -n "$TEMPLATES" ]; then
+          curl -fsSL --retry 3 -o templates.zip "$release/Godot_v$VERSION-stable_export_templates.tpz"
+          target="$data/export_templates/$VERSION.stable"
+          mkdir -p "$target"
+          for file in version.txt $TEMPLATES; do
+            unzip -qj templates.zip "templates/$file" -d "$target"
+          done
+          rm templates.zip
+        fi

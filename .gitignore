@@ -1,0 +1,18 @@
+# Godot cache. Export credentials (keystore passwords) also live here.
+.godot/
+*.translation
+
+# Android Gradle project, made by --install-android-build-template
+/android/
+
+# Export output
+/build/
+
+# Signing files: never commit these
+*.keystore
+*.jks
+*.p8
+*.p12
+*.mobileprovision
+
+.DS_Store

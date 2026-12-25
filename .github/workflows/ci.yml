@@ -1,0 +1,64 @@
+name: CI
+
+on: push
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup-godot
+      - run: godot --headless --import
+      - run: godot --headless -s addons/gut/gut_cmdln.gd
+
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup-godot
+        with:
+          templates: android_debug.apk android_release.apk android_source.zip
+      - run: echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+      - run: mkdir -p build/android
+      - name: Export the APK for test phones
+        run: godot --headless --export-debug "Android"
+      - name: Export the bundle for Google Play (debug signed)
+        run: godot --headless --install-android-build-template --export-debug "Google Play"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-debug
+          path: |
+            build/android/*.apk
+            build/android/*.aab
+          if-no-files-found: error
+
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup-godot
+        with:
+          templates: ios.zip
+      - run: mkdir -p build/ios
+      - name: Export the Xcode project (with a fake team ID, nothing is signed)
+        run: |
+          sed -i '' 's/app_store_team_id=""/app_store_team_id="ABCDE12XYZ"/' export_presets.cfg
+          godot --headless --export-debug "iOS"
+      - name: Compile for a real device, without signing
+        run: >
+          xcodebuild build
+          -project build/ios/BlindTheGod.xcodeproj
+          -scheme BlindTheGod
+          -configuration Debug
+          -destination generic/platform=iOS
+          CODE_SIGNING_ALLOWED=NO
