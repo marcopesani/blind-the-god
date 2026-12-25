@@ -55,8 +55,7 @@ scenario "a build without signing goes on from any branch", ok, out
 # --- The protection on GitHub
 
 SAFE = {
-  "environments/app-store" => { can_admins_bypass: false, protection_rules: [{ type: "required_reviewers" }, { type: "branch_policy" }],
-    deployment_branch_policy: { protected_branches: false, custom_branch_policies: true } },
+  "environments/app-store" => { name: "app-store", can_admins_bypass: false, protection_rules: [{ type: "required_reviewers" }, { type: "branch_policy" }] },
   "environments/app-store/deployment-branch-policies" => { branch_policies: [{ name: "main", type: "branch" }, { name: "v*", type: "tag" }] },
   "rules/branches/main" => [{ type: "deletion" }, { type: "non_fast_forward" }, { type: "pull_request" }],
   "rulesets" => [{ target: "tag", enforcement: "active" }],
@@ -81,7 +80,7 @@ environment = SAFE["environments/app-store"]
   "a missing environment" => [{ "environments/app-store" => nil }, "does not exist"],
   "an environment without a reviewer" => [{ "environments/app-store" => environment.merge(protection_rules: []) }, "no required reviewer"],
   "an environment that administrators can skip" => [{ "environments/app-store" => environment.merge(can_admins_bypass: true) }, "can skip"],
-  "an environment for every branch" => [{ "environments/app-store" => environment.merge(deployment_branch_policy: nil) }, "every branch"],
+  "an environment for every branch" => [{ "environments/app-store/deployment-branch-policies" => { branch_policies: [] } }, "nothing else"],
   "an environment with one more branch" => [{ "environments/app-store/deployment-branch-policies" =>
     { branch_policies: SAFE["environments/app-store/deployment-branch-policies"][:branch_policies] + [{ name: "*", type: "branch" }] } }, "nothing else"],
   "a main without rules" => [{ "rules/branches/main" => [] }, "no active ruleset"],
