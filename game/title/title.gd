@@ -6,9 +6,9 @@ extends Screen
 const START_AGAIN := &"start_again"
 
 ## The middle of the eye, in parts of the picture.
-const EYE := Vector2(0.5055, 0.548)
+const EYE := Vector2(0.5055, 0.5515)
 ## How far the eye turns, in parts of the picture, and how far away a thing must be for that, in canvas units.
-const GAZE := Vector2(0.03, 0.006)
+const GAZE := Vector2(0.022, 0.004)
 const GAZE_REACH := 500.0
 
 ## Set before the screen opens.

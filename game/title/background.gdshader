@@ -8,7 +8,7 @@ uniform vec2 opening = vec2(0.139, 0.041);
 uniform vec2 gaze = vec2(0.0);
 
 void fragment() {
-	float inside = 1.0 - smoothstep(0.55, 1.0, length((UV - eye) / opening));
+	float inside = 1.0 - smoothstep(0.8, 1.15, length((UV - eye) / opening));
 	COLOR = texture(TEXTURE, UV - gaze * inside);
 	float flame = smoothstep(0.55, 0.9, COLOR.r) * smoothstep(0.7, 0.8, UV.y);
 	float own = floor(UV.x * 40.0);
