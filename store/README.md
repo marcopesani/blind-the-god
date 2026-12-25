@@ -110,3 +110,21 @@ gambling, no contact between players.
 **Google testing rule.** A personal developer account created after 13 November 2023 must first run a
 [closed test](https://support.google.com/googleplay/android-developer/answer/14151465): at least 12 testers for
 14 days in a row. Only then can it ask for access to production.
+
+## AI-made art and sound
+
+The art, music and sounds were made with AI models through OpenRouter. This is a reading of the official terms on
+25 December 2026, not legal advice. OpenRouter's [terms](https://openrouter.ai/terms) (5.1) leave the rights in the
+output to the terms of each model.
+
+| Model | Files | What the terms say |
+|---|---|---|
+| Nano Banana 3 (Google) | The first 18 pictures, icon, title, splash and store images | [Google Cloud](https://cloud.google.com/terms/service-terms) claims no ownership of the output |
+| Seed Audio 1.5 (BytePlus) | `night.ogg`, `danger.ogg` and the first 12 sounds | [BytePlus](https://docs.byteplus.com/en/docs/legal/AI-Services-terms) (2.1): "you own the Output". You must follow the laws on labels for AI content (1.4) |
+| Not recorded | `game/art/fx_*.webp` (7 effects), `battle.ogg`, the later 12 sounds, the pictures after the first 18 (with `cards.webp`) | Not known until the model is known |
+
+No ban on commercial use of the output was found for the two known models, and no sentence that expressly allows it.
+
+**What the stores ask.** Google Play's [AI policy](https://support.google.com/googleplay/android-developer/answer/14094294)
+is not meant for apps that only show AI-made content and cannot create it. No rule that asks to declare AI-made art was
+found in Apple's [review guidelines](https://developer.apple.com/app-store/review/guidelines/). Check the forms again when you fill them in.
