@@ -20,6 +20,11 @@ Never put a secret in a file, an issue or a chat. This repository is public.
 |---|---|
 | `ANDROID_KEYSTORE_BASE64` | The upload key, as text. See below |
 | `ANDROID_KEYSTORE_PASSWORD` | The password you chose for that key |
+
+**Secrets of the environment `app-store`** (Settings > Environments, not the Secrets tab)
+
+| Name | Value |
+|---|---|
 | `APP_STORE_CONNECT_KEY` | The whole text of the `.p8` file. See below |
 | `APP_STORE_CONNECT_KEY_ID` | The Key ID next to that key |
 | `APP_STORE_CONNECT_ISSUER_ID` | The Issuer ID above the list of keys |

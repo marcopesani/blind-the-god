@@ -54,6 +54,8 @@ jobs:
 
   ios:
     if: inputs.platform != 'android'
+    # Holds the Apple key. The owner approves each run, and only main and version tags can use it.
+    environment: app-store
     runs-on: macos-26
     timeout-minutes: 30
     env:
