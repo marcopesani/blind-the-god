@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://game/art/fx_blood.webp" id="1"]
+[ext_resource type="Script" path="res://game/effects/parts/film.gd" id="2"]
+[ext_resource type="Script" path="res://game/effects/parts/debris.gd" id="3"]
+[ext_resource type="Script" path="res://game/effects/parts/smear.gd" id="4"]
+[ext_resource type="Script" path="res://game/effects/parts/shake.gd" id="5"]
+[ext_resource type="FontVariation" path="res://game/fonts/title.tres" id="6"]
+[ext_resource type="Script" path="res://game/effects/parts/word.gd" id="7"]
+[ext_resource type="Script" path="res://game/effects/effect.gd" id="8"]
+
+[node name="HeartHit" type="Node2D"]
+script = ExtResource("8")
+
+[node name="FilmBlood" type="Sprite2D" parent="."]
+script = ExtResource("2")
+texture = ExtResource("1")
+hframes = 4
+vframes = 4
+seconds = 0.55
+width = 300.0
+fades = true
+
+[node name="Debris" type="Node2D" parent="."]
+script = ExtResource("3")
+pieces_min = 4
+pieces_max = 4
+size = 1.0
+
+[node name="Smear" type="Node2D" parent="."]
+script = ExtResource("4")
+count = 1
+
+[node name="Shake" type="Node2D" parent="."]
+script = ExtResource("5")
+force = 0.35
+
+[node name="Word" type="Node2D" parent="."]
+script = ExtResource("7")
+font = ExtResource("6")
+text = "-%d"
+colour = Color(1, 0.416, 0.322, 1)
+size_min = 98.0

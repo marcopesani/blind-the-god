@@ -14,6 +14,7 @@ func _ready() -> void:
 	if not night:
 		night = Night.new(1, Run.FIRST_CARDS, Dice.new(1))
 	cued.connect(_effects.play)
+	cued.connect($Stage/Mass/God.play)
 	$Room.texture = Content.place(night.number).picture
 	resized.connect(_fit)
 	_fit()

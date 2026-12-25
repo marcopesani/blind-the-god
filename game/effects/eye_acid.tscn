@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://game/art/fx_acid.webp" id="1"]
+[ext_resource type="Material" path="res://game/effects/looks/light.tres" id="2"]
+[ext_resource type="Script" path="res://game/effects/parts/film.gd" id="3"]
+[ext_resource type="Script" path="res://game/effects/parts/drip.gd" id="4"]
+[ext_resource type="Script" path="res://game/effects/effect.gd" id="5"]
+
+[node name="EyeAcid" type="Node2D"]
+script = ExtResource("5")
+
+[node name="FilmAcid" type="Sprite2D" parent="."]
+script = ExtResource("3")
+texture = ExtResource("1")
+hframes = 4
+vframes = 4
+material = ExtResource("2")
+seconds = 0.8
+width = 190.0
+random_turn = false
+
+[node name="Drip" type="Line2D" parent="."]
+script = ExtResource("4")
+default_color = Color(0.365, 0.42, 0.0706, 0.6)
+begin_cap_mode = 2
+end_cap_mode = 2
+length_min = 60.0
+length_max = 140.0
+width_min = 2.7
+width_max = 7.0

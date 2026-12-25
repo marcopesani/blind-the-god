@@ -20,10 +20,12 @@ game/      what you see, hear and touch
 - **Main** opens one `Screen` at a time and waits for its `finished` signal, which carries the player's
   choice. The whole order of the game is in `main.gd`. Screens do not know each other.
 - **A screen gets its data before it opens**, for example `battle.night`. Nothing is global.
-- **Cues.** When something happens, the screen emits `cued` with a `Cue`: a name, places, a strength and
-  a colour. `Audio` plays the sound with that name, and in a battle `Effects` shows the scene with that name.
+- **Cues.** When something happens, the screen emits `cued` with a `Cue`: a name, places, a strength,
+  a colour and a text. `Audio` plays the sound with that name, and in a battle `Effects` shows the scene with that name.
   A cue without a file does nothing. A cue is sent at the moment when it happens, so listeners need no timers.
 - **Moods.** A screen emits `mood_changed` with `calm`, `battle` or `danger`, and `Audio` changes the music.
+- **Music and sounds** have an audio bus each, `Music` and `Sound`. Settings change only the buses.
+  `Effects.calm` stops shakes, flashes, slow motion and blood on the glass, and `Rumble.is_on` allows vibration.
 - **The battle stage** has its own units: one eye is always 100 wide (`Stage.EYE`). The stage is scaled to
   fit the phone, so scenes and effects inside it use fixed sizes.
 
@@ -46,11 +48,18 @@ game/      what you see, hear and touch
 | Move of the god | One case in `God.act`, the nights that have it in `God.moves_of`, and `content/moves/<name>.tres` |
 | Place | `content/places/<next number>.tres` |
 | News of a night | `content/nights/<night>.tres` |
-| Visual effect | `game/effects/<cue name>.tscn`, with a script that extends `Effect` |
-| Sound | `game/audio/<cue name>.ogg` |
+| Visual effect | `game/effects/<cue name>.tscn`: an `Effect` with parts from `game/effects/parts/` as its children |
+| Part of an effect | `game/effects/parts/<name>.gd`: a node with `where` and `play(cue, effects)` that frees itself |
+| Sound | `game/audio/<cue name>.tres`, a `Sound` with files from `game/audio/sounds/` |
+| Mood | `game/audio/moods/<name>.tres`, a `Mood` with loops from `game/audio/music/` |
 | Screen | A folder in `game/` with a scene that extends `Screen`, and one line in `main.gd` |
 
 `tests/test_content.gd` fails if something in the rules has no words.
+
+## Layers of the battle
+
+The `z_index` of each layer, from back to front: room -30, blood on the wall -20, god -10, eyes 0, flesh on
+the altar 5, effects 10, hand and other controls 15, glass of the screen 20, big words 25, lids 100.
 
 ## Cues of the battle
 

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Sound" format=3]
+
+[ext_resource type="Script" path="res://game/audio/sound.gd" id="1_sound"]
+[ext_resource type="AudioStream" path="res://game/audio/sounds/lean.ogg" id="2_lean"]
+[ext_resource type="AudioStream" path="res://game/audio/sounds/splash.ogg" id="3_splash"]
+
+[sub_resource type="Resource" id="also_1"]
+script = ExtResource("1_sound")
+files = Array[AudioStream]([ExtResource("3_splash")])
+volume = 0.6
+
+[resource]
+script = ExtResource("1_sound")
+files = Array[AudioStream]([ExtResource("2_lean")])
+volume = 0.95
+also = SubResource("also_1")

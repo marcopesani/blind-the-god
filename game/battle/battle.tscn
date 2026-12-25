@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://game/battle/stage.gd" id="3_stage"]
 [ext_resource type="PackedScene" path="res://game/battle/god.tscn" id="4_god"]
 [ext_resource type="Script" path="res://game/battle/mass.gd" id="5_mass"]
-[ext_resource type="Script" path="res://game/effects/effects.gd" id="6_effects"]
+[ext_resource type="PackedScene" path="res://game/effects/effects.tscn" id="6_effects"]
 
 [node name="Battle" type="Control"]
 layout_mode = 3
@@ -27,5 +27,4 @@ script = ExtResource("5_mass")
 
 [node name="God" parent="Stage/Mass" instance=ExtResource("4_god")]
 
-[node name="Effects" type="Node2D" parent="Stage"]
-script = ExtResource("6_effects")
+[node name="Effects" parent="Stage" instance=ExtResource("6_effects")]

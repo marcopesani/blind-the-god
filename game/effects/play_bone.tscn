@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="FontVariation" path="res://game/fonts/title.tres" id="1"]
+[ext_resource type="Script" path="res://game/effects/parts/word.gd" id="2"]
+[ext_resource type="Script" path="res://game/effects/effect.gd" id="3"]
+
+[node name="PlayBone" type="Node2D"]
+script = ExtResource("3")
+
+[node name="Word" type="Node2D" parent="."]
+script = ExtResource("2")
+font = ExtResource("1")
+colour = Color(1, 0.851, 0.541, 1)
+size_min = 110.0

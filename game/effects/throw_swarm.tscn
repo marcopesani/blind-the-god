@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/effects/parts/flies.gd" id="1"]
+[ext_resource type="Script" path="res://game/effects/effect.gd" id="2"]
+
+[node name="ThrowSwarm" type="Node2D"]
+script = ExtResource("2")
+
+[node name="Flies" type="Node2D" parent="."]
+script = ExtResource("1")
