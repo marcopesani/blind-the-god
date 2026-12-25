@@ -21,8 +21,10 @@
 [ext_resource type="Script" path="res://game/battle/hand.gd" id="hand"]
 [ext_resource type="PackedScene" path="res://game/battle/pause.tscn" id="pause"]
 [ext_resource type="Texture2D" path="res://game/art/lidfull.webp" id="back"]
-
 [ext_resource type="Texture2D" path="res://game/art/sigil.webp" id="sigil"]
+[ext_resource type="Texture2D" path="res://game/battle/glow.tres" id="glow"]
+[ext_resource type="Texture2D" path="res://game/effects/looks/drop.tres" id="drop"]
+[ext_resource type="Gradient" path="res://game/effects/looks/fade.tres" id="fade"]
 
 [sub_resource type="CanvasItemMaterial" id="light"]
 blend_mode = 1
@@ -62,8 +64,27 @@ script = ExtResource("wire")
 [node name="Altar" type="Node2D" parent="Stage"]
 script = ExtResource("altar")
 
-[node name="Candles" type="Node2D" parent="Stage"]
+[node name="Candles" type="Node2D" parent="Stage" node_paths=PackedStringArray("embers")]
 script = ExtResource("candles")
+embers = NodePath("Embers")
+
+[node name="Embers" type="CPUParticles2D" parent="Stage/Candles"]
+position = Vector2(0, -40)
+material = SubResource("light")
+amount = 14
+texture = ExtResource("drop")
+lifetime = 2.6
+lifetime_randomness = 0.4
+emission_shape = 4
+direction = Vector2(0, -1)
+spread = 25.0
+gravity = Vector2(0, -36)
+initial_velocity_min = 70.0
+initial_velocity_max = 160.0
+scale_amount_min = 0.15
+scale_amount_max = 0.3
+color = Color(1, 0.616, 0.271, 1)
+color_ramp = ExtResource("fade")
 
 [node name="Claws" type="Node2D" parent="Stage"]
 script = ExtResource("claws")
@@ -102,6 +123,13 @@ script = ExtResource("thrown")
 [node name="Dragged" type="Node2D" parent="Stage"]
 visible = false
 script = ExtResource("medal")
+
+[node name="Glow" type="Sprite2D" parent="Stage/Dragged"]
+show_behind_parent = true
+material = SubResource("light")
+modulate = Color(1, 0.69, 0.25, 1)
+scale = Vector2(1.6, 1.6)
+texture = ExtResource("glow")
 
 [node name="Effects" parent="Stage" instance=ExtResource("effects")]
 

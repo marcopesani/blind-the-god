@@ -6,6 +6,8 @@ const SECONDS := 1.3
 const OUTLINE := Color("140405")
 ## Room that the words keep to the walls.
 const MARGIN := 20.0
+## Words stay below the score and the god's next move.
+const TOP := 100.0
 ## Over the blood on the glass.
 const LAYER := 15
 
@@ -39,6 +41,15 @@ func play(cue: Cue, _effects: Effects) -> void:
 		_half = Stage.WIDTH / 2 - MARGIN
 	z_index = LAYER
 	position.x = clampf(position.x, _half + MARGIN, Stage.WIDTH - _half - MARGIN)
+	position.y = maxf(position.y, TOP)
+	for other: Word in get_tree().get_nodes_in_group(&"words"):
+		if other._covers(self):
+			position.y = other.position.y + _size
+	add_to_group(&"words")
+
+
+func _covers(other: Word) -> bool:
+	return absf(other.position.x - position.x) < _half + other._half and absf(other.position.y - position.y) < maxi(_size, other._size) * 0.8
 
 
 func _process(delta: float) -> void:
@@ -46,7 +57,7 @@ func _process(delta: float) -> void:
 	var done := _age / SECONDS
 	if done >= 1:
 		queue_free()
-	position.y -= 100 * delta / SECONDS
+	position.y = maxf(TOP, position.y - 100 * delta / SECONDS)
 	scale = Vector2.ONE * (1 + 0.5 * maxf(0, 1 - done * 9))
 	modulate.a = minf(1, (1 - done) * 2.5)
 

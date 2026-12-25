@@ -40,6 +40,21 @@ func test_unknown_cue_shows_nothing() -> void:
 	assert_eq(_effects.get_node("Front").get_child_count(), 0)
 
 
+# Given two magics that burst in the same place,
+# when their names jump out,
+# then one stands below the other and both can be read.
+func test_words_do_not_cover_each_other() -> void:
+	var heights: Array[float] = []
+	for magic: StringName in [&"fire", &"frost"]:
+		var cue := Cue.new(magic, [HERE])
+		cue.text = "Wildfire"
+		_effects.play(cue)
+	for word: Word in get_tree().get_nodes_in_group(&"words"):
+		heights.append(word.position.y)
+	assert_eq(heights.size(), 2)
+	assert_gt(absf(heights[0] - heights[1]), 60.0)
+
+
 # Given a long battle,
 # when more eyes burst than the altar can hold,
 # then the oldest flesh goes away.

@@ -13,17 +13,27 @@ const VISIBLE_PART := 0.64
 const TILT := deg_to_rad(3)
 const SECONDS := 0.2
 const BIGGEST_CARD := 300.0
+const LESSON_EVERY := 2.0
 
 ## The player aims, so the cards make room.
 var is_quiet := false
 ## The night is over.
 var is_away := false
+## The finger has carried the held card out of the hand, so the card itself goes back and hides nothing.
+var is_card_out := false:
+	set(value):
+		if value != is_card_out:
+			is_card_out = value
+			_arrange()
+## A new player should learn to play a card: the first one that is ready leaps now and then.
+var is_teaching := false
 
 var _views: Dictionary[Card, CardView] = {}
 var _held: CardView
 var _pressed_at: Vector2
 var _has_moved := false
 var _shift := 0.0
+var _lesson := 0.0
 
 @onready var _pile: Control = $Pile
 @onready var _count: Label = $Pile/Count
@@ -34,6 +44,12 @@ func _process(delta: float) -> void:
 	_shift = lerpf(_shift, goal, minf(1, delta * 12))
 	position.y = _shift
 	modulate.a = 1 - 0.3 * minf(1, _shift / 60)
+	_lesson = _lesson + delta if is_teaching and not _held else 0.0
+	if _lesson > LESSON_EVERY:
+		_lesson = 0
+		var pupil := get_views().find_custom(func(view: CardView) -> bool: return view.is_ready)
+		if pupil >= 0:
+			get_views()[pupil].leap()
 
 
 ## Sizes the cards for this much room.
@@ -86,7 +102,7 @@ func _arrange() -> void:
 		view.scale = Vector2.ONE * card_scale
 		var place := Vector2(size.x / 2 + from_middle * width * 1.045 - width / 2, size.y - get_resting_height() + sink)
 		var tilt := 0.0 if view.is_chosen else from_middle * TILT
-		if view == _held:
+		if view == _held and not is_card_out:
 			place.y -= width * 1.2
 			tilt = 0.0
 			view.scale *= 1.13
@@ -126,6 +142,7 @@ func _on_card_input(event: InputEvent, view: CardView) -> void:
 
 func _hold(view: CardView) -> void:
 	_held = view
+	is_card_out = false
 	if view:
 		view.move_to_front()
 	_arrange()

@@ -4,6 +4,10 @@
 [ext_resource type="Script" path="res://game/safe_area.gd" id="2_safe"]
 [ext_resource type="Texture2D" path="res://game/title/background.webp" id="3_background"]
 [ext_resource type="Texture2D" path="res://game/title/title.webp" id="4_title"]
+[ext_resource type="Shader" path="res://game/title/background.gdshader" id="5_shader"]
+
+[sub_resource type="ShaderMaterial" id="living"]
+shader = ExtResource("5_shader")
 
 [node name="Title" type="Control"]
 layout_mode = 3
@@ -15,6 +19,7 @@ grow_vertical = 2
 script = ExtResource("1_title")
 
 [node name="Background" type="TextureRect" parent="."]
+material = SubResource("living")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

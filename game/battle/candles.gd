@@ -7,6 +7,8 @@ const SIZES: Array[Vector2] = [Vector2(42, 110), Vector2(50, 75.5), Vector2(52, 
 const FLAMES := preload("res://game/art/flames.webp")
 const GLOW := preload("res://game/battle/glow.tres")
 
+@export var embers: CPUParticles2D
+
 var _lit := 0
 var _count := 0
 var _age := 0.0
@@ -20,6 +22,9 @@ static func flame_of(candle: int) -> Vector2:
 func light(lit: int, count: int) -> void:
 	_lit = lit
 	_count = count
+	embers.emitting = lit > 0
+	if lit:
+		embers.emission_points = PackedVector2Array(range(lit).map(flame_of))
 
 
 func _process(delta: float) -> void:

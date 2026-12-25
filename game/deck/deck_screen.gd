@@ -10,7 +10,7 @@ var run: Run
 
 
 func _ready() -> void:
-	%Night.text = "Night " + Content.roman(run.night)
+	%Number.text = Content.roman(run.night)
 	var news := Content.news(run.night)
 	%News.text = "\n".join(news.lines)
 	for icon in news.icons:

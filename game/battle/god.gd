@@ -16,6 +16,8 @@ const LID_PIECES := 16
 const BLINK_EVERY := 7.3
 const BLINK_SECONDS := 0.3
 const PAIN_LOSS := 0.8
+## How much of the eye the lid covers in a second when the god dies.
+const SHUTTING := 3.0
 
 ## What it looks at, in stage units.
 var look_at_point := Board.CANNON * Stage.EYE
@@ -48,7 +50,7 @@ func _process(delta: float) -> void:
 	_pain = maxf(0, _pain - delta * PAIN_LOSS)
 	_looks_at = _looks_at.lerp(look_at_point, minf(1, delta * 14))
 	_look()
-	_move_lid(_opening())
+	_move_lid(_opening(delta))
 
 
 func _look() -> void:
@@ -60,9 +62,9 @@ func _look() -> void:
 	_iris.position = way.normalized() * far * GAZE
 
 
-func _opening() -> float:
+func _opening(delta: float) -> float:
 	if _is_shut:
-		return maxf(0, _open - 0.05)
+		return maxf(0, _open - delta * SHUTTING)
 	var blink := fmod(_time, BLINK_EVERY) / BLINK_SECONDS
 	return 1 - sin(blink * PI) if blink < 1 else 1 - _pain * 0.7
 
