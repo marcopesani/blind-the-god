@@ -1,0 +1,127 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/settings/settings_panel.gd" id="1_panel"]
+[ext_resource type="Script" path="res://game/safe_area.gd" id="2_safe"]
+[ext_resource type="Script" path="res://game/settings/on_off.gd" id="3_on_off"]
+
+[node name="SettingsPanel" type="Control"]
+z_index = 110
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_panel")
+
+[node name="Dark" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.047, 0.012, 0.016, 0.93)
+
+[node name="SafeArea" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2_safe")
+
+[node name="Column" type="VBoxContainer" parent="SafeArea"]
+custom_minimum_size = Vector2(860, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 60
+alignment = 1
+
+[node name="Heading" type="Label" parent="SafeArea/Column"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Settings"
+horizontal_alignment = 1
+
+[node name="Rows" type="GridContainer" parent="SafeArea/Column"]
+layout_mode = 2
+theme_override_constants/h_separation = 50
+theme_override_constants/v_separation = 40
+columns = 2
+
+[node name="MusicName" type="Label" parent="SafeArea/Column/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 56
+text = "Music"
+
+[node name="Music" type="HSlider" parent="SafeArea/Column/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 130)
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.05
+
+[node name="SoundName" type="Label" parent="SafeArea/Column/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 56
+text = "Sound"
+
+[node name="Sound" type="HSlider" parent="SafeArea/Column/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 130)
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.05
+
+[node name="VibrationName" type="Label" parent="SafeArea/Column/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 56
+text = "Vibration"
+
+[node name="Vibration" type="Button" parent="SafeArea/Column/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 130)
+layout_mode = 2
+size_flags_horizontal = 10
+theme_type_variation = &"PlainButton"
+theme_override_colors/font_pressed_color = Color(0.9019608, 0.8627451, 0.7647059, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.9019608, 0.8627451, 0.7647059, 1)
+theme_override_font_sizes/font_size = 64
+toggle_mode = true
+alignment = 2
+script = ExtResource("3_on_off")
+
+[node name="ShakesName" type="Label" parent="SafeArea/Column/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 56
+text = "Shakes and flashes"
+
+[node name="Shakes" type="Button" parent="SafeArea/Column/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 130)
+layout_mode = 2
+size_flags_horizontal = 10
+theme_type_variation = &"PlainButton"
+theme_override_colors/font_pressed_color = Color(0.9019608, 0.8627451, 0.7647059, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.9019608, 0.8627451, 0.7647059, 1)
+theme_override_font_sizes/font_size = 64
+toggle_mode = true
+alignment = 2
+script = ExtResource("3_on_off")
+
+[node name="Done" type="Button" parent="SafeArea/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(760, 170)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Done"
+
+[connection signal="value_changed" from="SafeArea/Column/Rows/Music" to="." method="_on_music_changed"]
+[connection signal="value_changed" from="SafeArea/Column/Rows/Sound" to="." method="_on_sound_changed"]
+[connection signal="drag_ended" from="SafeArea/Column/Rows/Sound" to="." method="_on_sound_drag_ended"]
+[connection signal="toggled" from="SafeArea/Column/Rows/Vibration" to="." method="_on_vibration_toggled"]
+[connection signal="toggled" from="SafeArea/Column/Rows/Shakes" to="." method="_on_shakes_toggled"]
+[connection signal="pressed" from="SafeArea/Column/Done" to="." method="_on_done_pressed"]

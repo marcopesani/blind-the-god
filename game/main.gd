@@ -4,12 +4,15 @@ extends Control
 
 const TITLE := preload("res://game/title/title.tscn")
 const DECK := preload("res://game/deck/deck_screen.tscn")
+const SETTINGS := preload("res://game/settings/settings_panel.tscn")
 const BATTLE := preload("res://game/battle/battle.tscn")
 const TAKEN := preload("res://game/taken/taken.tscn")
 
 ## Where the progress is kept.
 var save_file := SaveFile.new("user://progress.save")
+var settings_file := SaveFile.new("user://settings.save")
 
+var _settings: Settings
 var _progress: Progress
 var _screen: Screen
 
@@ -18,6 +21,7 @@ var _screen: Screen
 
 
 func _ready() -> void:
+	_settings = Settings.new(settings_file)
 	_progress = Progress.from_data(save_file.read())
 	while true:
 		var title: Title = TITLE.instantiate()
@@ -74,6 +78,7 @@ func _open(screen: Screen) -> Variant:
 	_screen = screen
 	screen.cued.connect(_audio.play)
 	screen.mood_changed.connect(_audio.set_mood)
+	screen.settings_wanted.connect(_change_settings)
 	add_child(screen)
 	if screen.is_on_lids:
 		move_child(screen, _lids.get_index() + 1)
@@ -81,3 +86,12 @@ func _open(screen: Screen) -> Variant:
 		move_child(screen, 0)
 		_lids.open()
 	return await screen.finished
+
+
+func _change_settings() -> void:
+	var panel: SettingsPanel = SETTINGS.instantiate()
+	panel.settings = _settings
+	panel.cued.connect(_audio.play)
+	add_child(panel)
+	await panel.closed
+	panel.queue_free()

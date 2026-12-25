@@ -39,6 +39,9 @@ game/      what you see, hear and touch
   class. An older file does not have it, so the field keeps its first value. Do not rename a saved field.
 - **`SaveFile`** keeps the last two saves, each with a seal, so a damaged file costs one step at most.
 
+- **`Settings`** has its own file. It holds no values itself: it reads and changes them where they work
+  (audio buses, `Rumble.is_on`, `Effects.calm`). A screen opens the panel with `settings_wanted`.
+
 ## How to add
 
 | New | Files |
@@ -52,6 +55,7 @@ game/      what you see, hear and touch
 | Part of an effect | `game/effects/parts/<name>.gd`: a node with `where` and `play(cue, effects)` that frees itself |
 | Sound | `game/audio/<cue name>.tres`, a `Sound` with files from `game/audio/sounds/` |
 | Mood | `game/audio/moods/<name>.tres`, a `Mood` with loops from `game/audio/music/` |
+| Setting | A property in `game/settings/settings.gd`, its name in `SAVED`, and a row in `settings_panel.tscn` |
 | Screen | A folder in `game/` with a scene that extends `Screen`, and one line in `main.gd` |
 
 `tests/test_content.gd` fails if something in the rules has no words.
@@ -59,7 +63,7 @@ game/      what you see, hear and touch
 ## Layers of the battle
 
 The `z_index` of each layer, from back to front: room -30, blood on the wall -20, god -10, eyes 0, flesh on
-the altar 5, effects 10, hand and other controls 15, glass of the screen 20, big words 25, lids 100.
+the altar 5, effects 10, hand and other controls 15, glass of the screen 20, big words 25, pause menu 30, lids 100, settings 110.
 
 ## Cues of the battle
 

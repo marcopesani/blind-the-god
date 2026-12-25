@@ -10,7 +10,7 @@ signal cued(cue: Cue)
 ## The music should change: calm, battle or danger.
 @warning_ignore("unused_signal")
 signal mood_changed(mood: StringName)
-## The player wants to change the settings. The screen stays as it is underneath.
+## The player wants to change the settings. They open over this screen.
 @warning_ignore("unused_signal")
 signal settings_wanted
 
