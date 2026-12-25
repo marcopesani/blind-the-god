@@ -1,0 +1,11 @@
+name: Tool help
+on: push
+permissions: {}
+jobs:
+  help:
+    runs-on: macos-26
+    timeout-minutes: 5
+    steps:
+      - run: xcrun altool --help 2>&1 || true
+      - run: xcodebuild -help 2>&1 | sed -n '/Available keys for -exportOptionsPlist/,$p'
+      - run: ruby -v; xcrun altool --version || true
