@@ -21,16 +21,20 @@ need() {
 
 [ "$SECRETS_IN_REPOSITORY" = false ] || report "Apple secrets are still repository secrets, so every branch can read them"
 
-environment=$(ask environments/app-store)
-need "The environment app-store does not exist" "$environment" '.name == "app-store"'
-need "The owner of the repository must be the only required reviewer of the environment app-store" "$environment" \
-	'[.protection_rules[] | select(.type == "required_reviewers") | .reviewers[] | "\(.type) \(.reviewer.login)"] == ["User \($owner)"]'
-need "Administrators can skip the rules of the environment app-store" "$environment" '.can_admins_bypass == false'
-need "The environment app-store is not limited to chosen branches and tags" "$environment" \
-	'.deployment_branch_policy.custom_branch_policies == true'
-need "The environment app-store must allow the branch main and the tags v*, and nothing else" \
-	"$(ask environments/app-store/deployment-branch-policies)" \
-	'.total_count == 2 and ([.branch_policies[] | "\(.type) \(.name)"] | sort) == ["branch main", "tag v*"]'
+# One environment for the signature and one for the upload: GitHub stores an approval with the name of its environment,
+# and nothing else tells the two apart. It also keeps the Apple key away from the signing job.
+for name in app-store-sign app-store; do
+	environment=$(ask "environments/$name")
+	need "The environment $name does not exist" "$environment" ".name == \"$name\""
+	need "The owner of the repository must be the only required reviewer of the environment $name" "$environment" \
+		'[.protection_rules[] | select(.type == "required_reviewers") | .reviewers[] | "\(.type) \(.reviewer.login)"] == ["User \($owner)"]'
+	need "Administrators can skip the rules of the environment $name" "$environment" '.can_admins_bypass == false'
+	need "The environment $name is not limited to chosen branches and tags" "$environment" \
+		'.deployment_branch_policy.custom_branch_policies == true'
+	need "The environment $name must allow the branch main and the tags v*, and nothing else" \
+		"$(ask "environments/$name/deployment-branch-policies")" \
+		'.total_count == 2 and ([.branch_policies[] | "\(.type) \(.name)"] | sort) == ["branch main", "tag v*"]'
+done
 
 rulesets=$(ask 'rulesets?per_page=100')
 need "There are more rulesets than this check can read" "$rulesets" 'length < 100'

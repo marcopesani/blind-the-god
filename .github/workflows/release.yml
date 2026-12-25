@@ -120,7 +120,7 @@ jobs:
   ios_sign:
     name: iOS, sign
     needs: [ios_archive, ios_protection]
-    environment: app-store
+    environment: app-store-sign
     runs-on: macos-26
     timeout-minutes: 15
     env:

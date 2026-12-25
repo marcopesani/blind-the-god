@@ -33,7 +33,7 @@ base64 < blind-the-god-upload.keystore   # copy the output into ANDROID_KEYSTORE
 The alias must be `upload`. If you lose this key,
 [Google can reset it](https://support.google.com/googleplay/android-developer/answer/9842756).
 
-The Apple secrets are not here. They belong in the environment `app-store`: see [Protection](#protection-ios) and
+The Apple secrets are not here. They belong in two environments: see [Protection](#protection-ios) and
 [Signing](#signing-ios).
 
 **App records.** Register the app ID under
@@ -82,8 +82,12 @@ certificate, prints its SHA-256, and uploads it. It never signs again.
 
 **Which run it accepts.** The name `main` or `v0.1.0` does not prove that a run can be trusted. Before the approval, `check_source.sh` asks GitHub, and stops
 unless all of this is true: the run is from `release.yml` in this repository, by a version tag or by hand; its number fits the build; its commit is on `main`; it
-started after the last change of the environment and the rulesets; the owner approved the environment `app-store` in it; and its signing passed. So a
+started after the last change of the environments and the rulesets; it has exactly one file with that number, made while a successful signing job of the same commit was
+running; and the owner approved the environment `app-store-sign` as many times as a signing job ran. An approval of the upload does not count. So a
 build from before the protections, or from an older workflow without the approval, is never uploaded. After a change of a protection, make a new build.
+
+GitHub does not store the attempt or the time of an approval, so the workflow compares only the number of approvals with the number of signings. The link between the file and
+its signing job uses the times that GitHub stores.
 
 ### When something fails
 
@@ -97,6 +101,7 @@ build from before the protections, or from an older workflow without the approva
 | Upload, no answer from Apple | "Re-run failed jobs". It sends the same file with the same number. If Apple has it already, nothing is sent |
 | "The build is not ready (PROCESSING)" | Apple is still working. Wait for its email, then "Re-run failed jobs" |
 | "Someone else than the approved tester" | Correct the group in App Store Connect, or the secret. If the build was uploaded already, expire it |
+| "Apple's answer about this build is not clear" | Look at the build in App Store Connect. Nothing was sent, or, after an upload, the build is there but its state is unknown |
 | "Apple refused this build" | That number is used up. "Re-run all jobs" makes a new build with a new number |
 | The tag run cannot be saved | Actions > Release on the tag, with "sign". Then Actions > TestFlight on `main`, with the number of that run |
 
@@ -124,7 +129,7 @@ signing in the last 90 days of the old one. That cannot be turned off.
 4. In Keychain Access > My Certificates, export the certificate with its key as a `.p12` file, with a long random password. Keep
    it in a password manager.
 5. Put the SHA-1 fingerprint of the certificate (Get Info, at the bottom) in `.github/release/certificates.txt`, by pull request.
-6. Add the three secrets to the environment `app-store`:
+6. Add the three secrets to the environment `app-store-sign`:
 
 | Name | Value |
 |---|---|
@@ -144,10 +149,11 @@ signing and uploading stay off when one is missing, weaker than here, or not rea
 
 | Setting | Exact value |
 |---|---|
-| Environment `app-store`, required reviewers | Only the owner of the repository. "Prevent self-review" off, or the only reviewer cannot approve |
-| Environment `app-store`, administrators | "Allow administrators to bypass configured protection rules" off |
-| Environment `app-store`, deployment branches and tags | "Selected branches and tags": the branch `main` and the tag `v*`, nothing else |
-| Apple secrets | Only in that environment. None in the repository |
+| Two environments, `app-store-sign` and `app-store` | The first for the signature, the second for the upload. The next three lines are for both |
+| Required reviewers | Only the owner of the repository. "Prevent self-review" off, or the only reviewer cannot approve |
+| Administrators | "Allow administrators to bypass configured protection rules" off |
+| Deployment branches and tags | "Selected branches and tags": the branch `main` and the tag `v*`, nothing else |
+| Apple secrets | The signing files only in `app-store-sign`, the App Store Connect key only in `app-store`. None in the repository |
 | One active ruleset for branches, on `main`, without exclusions | Require a pull request with 1 approval, dismiss old approvals after a push, and require approval of the last push. Require the checks `test`, `android` and `ios`, each with the source GitHub Actions. Block force pushes. Restrict deletions. Bypass list empty |
 | One active ruleset for tags, on `v*`, without exclusions | Restrict creations, updates and deletions. Bypass list: only the role "Repository admin" |
 
@@ -179,7 +185,7 @@ What stays open:
 - The documentation does not say if a change of only the bypass list also changes the time of a ruleset.
 - Before you approve, look at the commit and at the changes in `.github/`.
 
-Secrets in the environment, next to the three for signing:
+Secrets in the environment `app-store`:
 
 | Name | Value |
 |---|---|

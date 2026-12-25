@@ -54,10 +54,17 @@ def find_app
     fail_with("App Store Connect has no app with the ID #{ENV.fetch("APP_ID")}")
 end
 
+# All the states in Apple's documentation of Build.Attributes.
+STATES = %w[PROCESSING FAILED INVALID VALID]
+
+# Nil only when Apple's complete answer has no build at all: then the number is free.
 def state_of(app, version, number)
-  builds = list("builds", "filter[app]" => app["id"], "filter[version]" => number,
-    "filter[preReleaseVersion.version]" => version)
-  builds.first&.dig("attributes", "processingState")
+  builds = list("builds", "filter[app]" => app["id"], "filter[version]" => number, "filter[preReleaseVersion.version]" => version)
+  return if builds.empty?
+  fail_with "Apple shows #{builds.size} builds with this number" if builds.size > 1
+  found, state = builds.first["attributes"].to_h.values_at("version", "processingState")
+  fail_with "Apple's answer about this build is not clear" unless found == number && STATES.include?(state)
+  state
 end
 
 def only_approved_tester?(group)
