@@ -14,6 +14,7 @@ Open `project.godot` in Godot 4.8 and press F5. The mouse works as a finger.
 | `rules/` | Game rules with no drawing, sound or input |
 | `game/` | Scenes, drawing, sound and input. It calls `rules/`, never the other way round |
 | `icon/` | App icons for Android, and the dark and tinted ones for iOS. The main icon is `icon.png` |
+| `store/` | Store texts, images and release steps. It is not exported with the game |
 | `tests/` | Tests, run with [GUT](https://github.com/bitwes/Gut) |
 | `addons/` | Third-party code. GUT 9.7.1 is the only one. It is not exported with the game |
 
@@ -41,14 +42,9 @@ Godot's guides list the exact SDK packages:
 GitHub Actions runs the tests and builds all three presets on each push.
 The `android-debug` artifact holds an APK that you can install on a phone.
 
-## Before the first store release
+## Release it
 
-- Replace `com.example.blindthegod` in all three presets. It cannot change after the first
-  upload, and Google Play refuses `com.example`.
-- Set the Apple team ID in the iOS preset.
-- Create a release keystore and keep it out of this repository. Pass it to Godot with
-  `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `GODOT_ANDROID_KEYSTORE_RELEASE_USER` and
-  `GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD`.
+The Release workflow on GitHub builds the signed files for both stores. The one-time setup, the steps for each
+release and the store texts are in [store/README.md](store/README.md).
 
-For each release, raise `application/config/version` in `project.godot`, and `version/code`
-in the Google Play preset.
+`com.example.blindthegod` in the presets is only for test builds. The workflow puts the real ID in its place.
