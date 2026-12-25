@@ -3,6 +3,7 @@ extends Node2D
 ## Shows the effect with the name of each cue: the scene game/effects/<name>.tscn, with an [Effect] at its root.
 ## A cue without a scene shows nothing. Lives inside the [Stage].
 
+const FOLDER := "res://game/effects/"
 ## How many blots and streaks stay on the wall, and pieces of flesh on the altar. The oldest leave first.
 const MOST_REMAINS := 70
 ## How far the strongest shake moves the screen, and how much of its force is lost in a second.
@@ -12,6 +13,8 @@ const SHAKE_LOSS := 1.8
 ## No shakes, flashes, slow motion or blood on the glass. It starts with what the player asked the phone for.
 static var calm := DisplayServer.accessibility_should_reduce_animation() == 1
 
+## Loaded before the battle, so that the first use of an effect does not stop the game for a moment.
+var _scenes: Dictionary[StringName, PackedScene] = {}
 var _force := 0.0
 var _time := 0.0
 
@@ -19,6 +22,12 @@ var _time := 0.0
 @onready var _altar: Node2D = $Altar
 @onready var _front: Node2D = $Front
 @onready var _glass: Glass = $Glass
+
+
+func _ready() -> void:
+	for file in ResourceLoader.list_directory(FOLDER):
+		if file.get_extension() == "tscn":
+			_scenes[file.get_basename()] = load(FOLDER + file)
 
 
 func _process(delta: float) -> void:
@@ -34,10 +43,9 @@ func _exit_tree() -> void:
 
 
 func play(cue: Cue) -> void:
-	var path := "res://game/effects/%s.tscn" % cue.name
-	if not ResourceLoader.exists(path):
+	if not _scenes.has(cue.name):
 		return
-	var effect: Effect = load(path).instantiate()
+	var effect: Effect = _scenes[cue.name].instantiate()
 	_front.add_child(effect)
 	effect.play(cue, self)
 
