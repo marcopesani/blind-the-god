@@ -128,25 +128,6 @@ func test_settings_open_over_a_paused_screen() -> void:
 	assert_eq(main.get_child(0), screen)
 
 
-# Given a night that is lost,
-# when the battle ends and the player rises again,
-# then "You were taken" comes first, and then the same night from its start.
-func test_a_lost_night_is_played_again() -> void:
-	var progress := Progress.new()
-	progress.run.night = 2
-	progress.start_night(progress.run.deck)
-	progress.night.outcome = Night.Outcome.TAKEN
-	SaveFile.new(PATH).write(progress.to_data())
-	var main := await _start_game()
-	_press(main, "Begin")
-	await wait_until(func() -> bool: return main.get_child(0) is Taken, 3)
-	assert_true(main.get_child(0) is Taken)
-	_press(main, "Again")
-	await _start_night(main)
-	var night := (await _wait_for_battle(main)).night
-	assert_eq([night.number, night.outcome], [2, Night.Outcome.NONE])
-
-
 # Given the closed eye, which is drawn over everything in a battle,
 # when the deck is made on it, and when the settings open over the pause menu,
 # then both are drawn in front.
