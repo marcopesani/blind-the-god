@@ -1,0 +1,155 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/effects/parts/slow_motion.gd" id="1"]
+[ext_resource type="Texture2D" path="res://game/art/fx_blood.webp" id="2"]
+[ext_resource type="Script" path="res://game/effects/parts/film.gd" id="3"]
+[ext_resource type="Texture2D" path="res://game/effects/looks/drop.tres" id="4"]
+[ext_resource type="Gradient" path="res://game/effects/looks/fade.tres" id="5"]
+[ext_resource type="Script" path="res://game/effects/parts/spray.gd" id="6"]
+[ext_resource type="Script" path="res://game/effects/parts/debris.gd" id="7"]
+[ext_resource type="Script" path="res://game/effects/parts/smear.gd" id="8"]
+[ext_resource type="Script" path="res://game/effects/parts/flash.gd" id="9"]
+[ext_resource type="Script" path="res://game/effects/parts/shake.gd" id="10"]
+[ext_resource type="Script" path="res://game/effects/parts/rumble.gd" id="11"]
+[ext_resource type="Script" path="res://game/effects/parts/drip.gd" id="12"]
+[ext_resource type="FontVariation" path="res://game/fonts/title.tres" id="13"]
+[ext_resource type="Script" path="res://game/effects/parts/word.gd" id="14"]
+[ext_resource type="Script" path="res://game/effects/effect.gd" id="15"]
+
+[node name="HeartTorn" type="Node2D"]
+script = ExtResource("15")
+
+[node name="SlowMotion" type="Node2D" parent="."]
+script = ExtResource("1")
+
+[node name="FilmBlood" type="Sprite2D" parent="."]
+script = ExtResource("3")
+texture = ExtResource("2")
+hframes = 4
+vframes = 4
+seconds = 0.7
+width = 500.0
+fades = true
+
+[node name="FilmBlood2" type="Sprite2D" parent="."]
+script = ExtResource("3")
+texture = ExtResource("2")
+hframes = 4
+vframes = 4
+seconds = 0.7
+width = 640.0
+fades = true
+
+[node name="FilmBlood3" type="Sprite2D" parent="."]
+script = ExtResource("3")
+texture = ExtResource("2")
+hframes = 4
+vframes = 4
+seconds = 0.7
+width = 780.0
+fades = true
+
+[node name="Drops" type="CPUParticles2D" parent="."]
+script = ExtResource("6")
+emitting = false
+amount = 24
+texture = ExtResource("4")
+lifetime = 0.9
+one_shot = true
+explosiveness = 1.0
+lifetime_randomness = 0.4
+particle_flag_align_y = true
+direction = Vector2(0, -1)
+spread = 170.0
+gravity = Vector2(0, 1820)
+initial_velocity_min = 140.0
+initial_velocity_max = 740.0
+scale_amount_min = 0.35
+scale_amount_max = 1.5
+color = Color(0.49, 0.051, 0.0667, 1)
+color_ramp = ExtResource("5")
+
+[node name="Debris" type="Node2D" parent="."]
+script = ExtResource("7")
+pieces_min = 16
+pieces_max = 16
+size = 1.7
+
+[node name="Smear" type="Node2D" parent="."]
+script = ExtResource("8")
+count = 8
+
+[node name="Flash" type="Node2D" parent="."]
+script = ExtResource("9")
+colour = Color(1, 0.102, 0.0627, 1)
+seconds = 0.18
+
+[node name="Shake" type="Node2D" parent="."]
+script = ExtResource("10")
+force = 1.0
+
+[node name="Rumble" type="Node2D" parent="."]
+script = ExtResource("11")
+milliseconds = 190
+
+[node name="Drip" type="Line2D" parent="."]
+script = ExtResource("12")
+default_color = Color(0.427, 0.0392, 0.0549, 0.6)
+begin_cap_mode = 2
+end_cap_mode = 2
+spread = 90.0
+length_min = 200.0
+length_max = 700.0
+width_min = 6.5
+width_max = 17.0
+
+[node name="Drip2" type="Line2D" parent="."]
+script = ExtResource("12")
+default_color = Color(0.427, 0.0392, 0.0549, 0.6)
+begin_cap_mode = 2
+end_cap_mode = 2
+spread = 90.0
+length_min = 200.0
+length_max = 700.0
+width_min = 6.5
+width_max = 17.0
+
+[node name="Drip3" type="Line2D" parent="."]
+script = ExtResource("12")
+default_color = Color(0.427, 0.0392, 0.0549, 0.6)
+begin_cap_mode = 2
+end_cap_mode = 2
+spread = 90.0
+length_min = 200.0
+length_max = 700.0
+width_min = 6.5
+width_max = 17.0
+
+[node name="Drip4" type="Line2D" parent="."]
+script = ExtResource("12")
+default_color = Color(0.427, 0.0392, 0.0549, 0.6)
+begin_cap_mode = 2
+end_cap_mode = 2
+spread = 90.0
+length_min = 200.0
+length_max = 700.0
+width_min = 6.5
+width_max = 17.0
+
+[node name="Drip5" type="Line2D" parent="."]
+script = ExtResource("12")
+default_color = Color(0.427, 0.0392, 0.0549, 0.6)
+begin_cap_mode = 2
+end_cap_mode = 2
+spread = 90.0
+length_min = 200.0
+length_max = 700.0
+width_min = 6.5
+width_max = 17.0
+
+[node name="Word" type="Node2D" parent="."]
+script = ExtResource("14")
+font = ExtResource("13")
+text = "Heart torn out"
+colour = Color(1, 0.353, 0.267, 1)
+size_min = 116.0

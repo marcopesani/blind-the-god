@@ -11,6 +11,8 @@ var targets: PackedVector2Array
 ## How much of it there was. For one eye of a burst: its place in the order, from 0.
 var strength: float
 var colour: Color
+## Words that jump out there.
+var text := ""
 
 
 func _init(cue_name: StringName, at: PackedVector2Array = [], how_much := 1.0, tint := Color.WHITE,

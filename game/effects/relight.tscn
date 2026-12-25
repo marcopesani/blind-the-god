@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://game/art/fx_fire.webp" id="1"]
+[ext_resource type="Material" path="res://game/effects/looks/light.tres" id="2"]
+[ext_resource type="Script" path="res://game/effects/parts/film.gd" id="3"]
+[ext_resource type="Script" path="res://game/effects/effect.gd" id="4"]
+
+[node name="Relight" type="Node2D"]
+script = ExtResource("4")
+
+[node name="FilmFire" type="Sprite2D" parent="."]
+script = ExtResource("3")
+texture = ExtResource("1")
+hframes = 4
+vframes = 4
+material = ExtResource("2")
+seconds = 0.7
+width = 150.0

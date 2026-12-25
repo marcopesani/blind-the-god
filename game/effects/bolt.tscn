@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://game/effects/looks/light.tres" id="1"]
+[ext_resource type="Script" path="res://game/effects/parts/lightning.gd" id="2"]
+[ext_resource type="Texture2D" path="res://game/art/fx_bolt.webp" id="3"]
+[ext_resource type="Script" path="res://game/effects/parts/film.gd" id="4"]
+[ext_resource type="Script" path="res://game/effects/parts/flash.gd" id="5"]
+[ext_resource type="Script" path="res://game/effects/parts/shake.gd" id="6"]
+[ext_resource type="FontVariation" path="res://game/fonts/title.tres" id="7"]
+[ext_resource type="Script" path="res://game/effects/parts/word.gd" id="8"]
+[ext_resource type="Script" path="res://game/effects/effect.gd" id="9"]
+
+[node name="Bolt" type="Node2D"]
+script = ExtResource("9")
+
+[node name="Lightning" type="Node2D" parent="."]
+script = ExtResource("2")
+material = ExtResource("1")
+
+[node name="FilmBolt" type="Sprite2D" parent="."]
+script = ExtResource("4")
+texture = ExtResource("3")
+hframes = 4
+vframes = 4
+material = ExtResource("1")
+seconds = 0.6
+width = 260.0
+
+[node name="FilmBolt2" type="Sprite2D" parent="."]
+script = ExtResource("4")
+texture = ExtResource("3")
+hframes = 4
+vframes = 4
+material = ExtResource("1")
+where = 2
+seconds = 0.6
+width = 260.0
+
+[node name="Flash" type="Node2D" parent="."]
+script = ExtResource("5")
+colour = Color(0.902, 0.863, 1, 1)
+seconds = 0.55
+
+[node name="Shake" type="Node2D" parent="."]
+script = ExtResource("6")
+force = 0.4
+
+[node name="Word" type="Node2D" parent="."]
+script = ExtResource("8")
+font = ExtResource("7")
+cue_colour = true
+size_min = 76.0
+where = 3

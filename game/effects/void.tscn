@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://game/art/fx_void.webp" id="1"]
+[ext_resource type="Material" path="res://game/effects/looks/light.tres" id="2"]
+[ext_resource type="Script" path="res://game/effects/parts/film.gd" id="3"]
+[ext_resource type="Script" path="res://game/effects/parts/flash.gd" id="4"]
+[ext_resource type="Script" path="res://game/effects/parts/shake.gd" id="5"]
+[ext_resource type="FontVariation" path="res://game/fonts/title.tres" id="6"]
+[ext_resource type="Script" path="res://game/effects/parts/word.gd" id="7"]
+[ext_resource type="Script" path="res://game/effects/effect.gd" id="8"]
+
+[node name="Void" type="Node2D"]
+script = ExtResource("8")
+
+[node name="FilmVoid" type="Sprite2D" parent="."]
+script = ExtResource("3")
+texture = ExtResource("1")
+hframes = 4
+vframes = 4
+material = ExtResource("2")
+seconds = 1.15
+width = 520.0
+random_turn = false
+
+[node name="Flash" type="Node2D" parent="."]
+script = ExtResource("4")
+colour = Color(0.541, 0.235, 1, 1)
+seconds = 0.25
+
+[node name="Shake" type="Node2D" parent="."]
+script = ExtResource("5")
+force = 0.5
+
+[node name="Word" type="Node2D" parent="."]
+script = ExtResource("7")
+font = ExtResource("6")
+cue_colour = true
+size_min = 76.0
+where = 3
