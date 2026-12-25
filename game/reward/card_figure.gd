@@ -17,6 +17,9 @@ const BONE := Color("#e6dcc3")
 const DIM := Color("#b9a98c")
 const BRIGHT := Color("#ffd98a")
 
+## Kept here, because a texture that nobody holds is gone before it is drawn.
+static var _eyes: Array = range(Magic.NAMES.size()).map(Content.eye)
+
 var card: Card:
 	set(value):
 		card = value
@@ -101,7 +104,7 @@ func _draw_board(room: Rect2, caption: String, cells: Array[Vector2i], known: Ar
 		night.board.add(Eye.new(sample[0], _hue_in_sample(card, 0)))
 	var unit := minf(room.size.x / (COLUMNS + 0.5), (room.size.y - CAPTION_ROOM) / ((ROWS - 1) * Board.ROW_HEIGHT + 1.1))
 	var left := room.position.x + (room.size.x - (COLUMNS + 0.5) * unit) / 2 - FIRST_COLUMN * unit
-	var glow := Content.eye(maxi(0, Magic.NAMES.find(card.name))).glow
+	var glow: Color = _eyes[maxi(0, Magic.NAMES.find(card.name))].glow
 	for eye: Eye in night.board.eyes.values():
 		var at := Vector2(left, unit * 0.05) + night.board.centre(eye.cell) * unit
 		var is_reached := eye.cell in cells
@@ -119,7 +122,7 @@ func _draw_eye(eye: Eye, at: Vector2, radius: float, strength: float) -> void:
 		var picture := Rect2(Vector2.ZERO, Vector2(0.5, 1) * HEARTS.get_size())
 		draw_texture_rect_region(HEARTS, Rect2(at, Vector2.ZERO).grow(radius * 1.4), picture)
 		return
-	var face := Content.eye(eye.hue)
+	var face: EyeFace = _eyes[eye.hue]
 	draw_texture_rect(BALL, Rect2(at, Vector2.ZERO).grow(radius), false, Color(face.white, strength))
 	var iris: AtlasTexture = face.iris
 	draw_texture_rect_region(iris.atlas, Rect2(at, Vector2.ZERO).grow(radius * 0.72), iris.region, Color(1, 1, 1, strength))

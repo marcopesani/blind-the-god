@@ -54,6 +54,26 @@ func test_a_night_goes_on_after_the_phone_closed_the_game() -> void:
 	assert_eq(restored.candles, night.candles)
 
 
+# Given a won night whose reward was not taken when the phone closed the game,
+# when the game opens again and the player takes a card,
+# then it is one of the same three, and night II waits with it in the deck.
+func test_a_reward_waits_after_a_restart() -> void:
+	var progress := Progress.new()
+	progress.start_night(progress.run.cards)
+	progress.night.outcome = Night.Outcome.CLEARED
+	var offer := progress.offer()
+	SaveFile.new(PATH).write(progress.to_data())
+	var main := await _start_game()
+	_press(main, "Begin")
+	await wait_until(func() -> bool: return main.find_child("Reward", true, false) != null, 3)
+	_press(main, "Take")
+	await wait_until(func() -> bool: return main.find_child("DeckScreen", true, false) != null, 3)
+	var saved := Progress.from_data(SaveFile.new(PATH).read())
+	assert_eq(saved.run.night, 2)
+	assert_has(offer, saved.run.fresh)
+	assert_has(saved.run.deck, saved.run.fresh)
+
+
 # Given a climb at night V,
 # when the player taps "Start again" once, and then a second time,
 # then the first tap only asks, and the second brings back night I. The best score stays.

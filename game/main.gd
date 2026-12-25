@@ -4,6 +4,7 @@ extends Control
 
 const TITLE := preload("res://game/title/title.tscn")
 const DECK := preload("res://game/deck/deck_screen.tscn")
+const REWARD := preload("res://game/reward/reward.tscn")
 const SETTINGS := preload("res://game/settings/settings_panel.tscn")
 const BATTLE := preload("res://game/battle/battle.tscn")
 
@@ -57,7 +58,10 @@ func _climb() -> void:
 			_save()
 			return
 		if _progress.night.outcome == Night.Outcome.CLEARED:
-			_progress.climb(_progress.offer()[0])
+			var reward: Reward = REWARD.instantiate()
+			reward.offer = _progress.offer()
+			reward.owned = _progress.run.cards
+			_progress.climb(await _open(reward))
 		_progress.end_night()
 		_save()
 

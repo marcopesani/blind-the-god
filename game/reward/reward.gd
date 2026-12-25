@@ -2,7 +2,7 @@ class_name Reward
 extends Screen
 ## After a won night: one new card out of three. Its result is the name of the card.
 
-const CARD := preload("res://game/cards/card_view.tscn")
+const CARD := preload("res://game/card/card_view.tscn")
 const DEAL_SECONDS := 0.45
 const TAKE_SECONDS := 0.6
 const REST := Color(1, 1, 1, 0.62)
@@ -55,7 +55,7 @@ func _choose(view: CardView) -> void:
 		var move := create_tween().set_parallel()
 		move.tween_property(other, ^"scale", Vector2.ONE * (1.05 if is_chosen else 0.94), 0.2)
 		move.tween_property(other, ^"modulate", Color.WHITE if is_chosen else REST, 0.2)
-		other.is_chosen = is_chosen
+		other.show_state(other.card.cost, other.card.cost, is_chosen)
 	%About.text = Content.card(view.card.name).details
 	%Figure.card = view.card
 	var count := owned.count(view.card.name)
