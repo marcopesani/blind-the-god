@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardFace" format=3]
+
+[ext_resource type="Texture2D" path="res://game/art/cards.webp" id="1_p0mt0"]
+[ext_resource type="Script" path="res://content/card_face.gd" id="2_36wpy"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hsxeo"]
+atlas = ExtResource("1_p0mt0")
+region = Rect2(270, 782, 228, 228)
+filter_clip = true
+
+[resource]
+script = ExtResource("2_36wpy")
+title = "Old bone"
+words = "Swap your hand for new cards."
+details = "Put your hand away and draw three cards."
+picture = SubResource("AtlasTexture_hsxeo")

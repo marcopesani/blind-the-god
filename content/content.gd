@@ -1,0 +1,39 @@
+class_name Content
+## What the player reads and sees for each thing in the rules. One file for each, with the same name
+## as in the rules. The rules never look in here.
+
+## Nights that each place lasts. Then the next one comes, and after the last the first.
+const NIGHTS_IN_PLACE := 3
+
+
+static func card(name: StringName) -> CardFace:
+	return load("res://content/cards/%s.tres" % name)
+
+
+## The eye of a colour from [Magic].
+static func eye(hue: int) -> EyeFace:
+	return load("res://content/eyes/%s.tres" % Magic.NAMES[hue])
+
+
+## A move of the god, or "barred".
+static func move(name: StringName) -> MoveFace:
+	return load("res://content/moves/%s.tres" % name)
+
+
+## What to say before this night. Nights without news of their own get one of the whispers.
+static func news(night: int) -> NightNews:
+	var path := "res://content/nights/%d.tres" % night
+	if ResourceLoader.exists(path):
+		return load(path)
+	var whispers: NightNews = load("res://content/nights/whispers.tres")
+	var whisper := NightNews.new()
+	whisper.lines = [whispers.lines[night % whispers.lines.size()]]
+	whisper.icons = whispers.icons
+	return whisper
+
+
+## Places are numbered from 1.
+static func place(night: int) -> Place:
+	var count := ResourceLoader.list_directory("res://content/places/").size()
+	@warning_ignore("integer_division")
+	return load("res://content/places/%d.tres" % ((night - 1) / NIGHTS_IN_PLACE % count + 1))

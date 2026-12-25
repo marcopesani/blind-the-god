@@ -12,10 +12,13 @@ Open `project.godot` in Godot 4.8 and press F5. The mouse works as a finger.
 | Folder | What goes in it |
 |---|---|
 | `rules/` | Game rules with no drawing, sound or input |
+| `content/` | Words and pictures of the cards, colours, places and nights |
 | `game/` | Scenes, drawing, sound and input. It calls `rules/`, never the other way round |
 | `icon/` | App icons for Android, and the dark and tinted ones for iOS. The main icon is `icon.png` |
 | `tests/` | Tests, run with [GUT](https://github.com/bitwes/Gut) |
 | `addons/` | Third-party code. GUT 9.7.1 is the only one. It is not exported with the game |
+
+How the parts fit together, and how to add a card, an effect or a screen: [docs/architecture.md](docs/architecture.md).
 
 ## Test it
 

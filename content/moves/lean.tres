@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MoveFace" format=3]
+
+[ext_resource type="Texture2D" path="res://game/art/icons.webp" id="1_v506l"]
+[ext_resource type="Script" path="res://content/move_face.gd" id="2_mxxr4"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kt7uo"]
+atlas = ExtResource("1_v506l")
+region = Rect2(384, 384, 128, 128)
+filter_clip = true
+
+[resource]
+script = ExtResource("2_mxxr4")
+warning = "it leans closer"
+cry = "It leans in"
+icon = SubResource("AtlasTexture_kt7uo")

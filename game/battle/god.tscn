@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://game/art/god.webp" id="1_god"]
+[ext_resource type="Texture2D" path="res://game/art/godiris.webp" id="2_iris"]
+
+[node name="God" type="Node2D"]
+position = Vector2(450, -169)
+
+[node name="Iris" type="Sprite2D" parent="."]
+scale = Vector2(0.31, 0.31)
+texture = ExtResource("2_iris")
+
+[node name="Face" type="Sprite2D" parent="."]
+position = Vector2(0.5, -47)
+scale = Vector2(0.8333, 0.8333)
+texture = ExtResource("1_god")

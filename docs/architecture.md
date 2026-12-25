@@ -1,0 +1,68 @@
+# Architecture
+
+```
+rules/     what happens          no drawing, no sound, no input, knows nothing below
+content/   words and pictures    data files with the same names as in the rules
+game/      what you see, hear and touch
+  main.gd    the order of the screens
+  title/     one folder for each screen
+  battle/
+  effects/   one scene for each visual effect
+  audio/     one file for each sound, and the music
+  art/       pictures
+```
+
+`game/` may use `content/` and `rules/`. `content/` and `rules/` never use `game/` code.
+
+## How the parts talk
+
+- **Main** opens one `Screen` at a time and waits for its `finished` signal, which carries the player's
+  choice. The whole order of the game is in `main.gd`. Screens do not know each other.
+- **A screen gets its data before it opens**, for example `battle.night`. Nothing is global.
+- **Cues.** When something happens, the screen emits `cued` with a `Cue`: a name, places, a strength and
+  a colour. `Audio` plays the sound with that name, and in a battle `Effects` shows the scene with that name.
+  A cue without a file does nothing. A cue is sent at the moment when it happens, so listeners need no timers.
+- **Moods.** A screen emits `mood_changed` with `calm`, `battle` or `danger`, and `Audio` changes the music.
+- **The battle stage** has its own units: one eye is always 100 wide (`Stage.EYE`). The stage is scaled to
+  fit the phone, so scenes and effects inside it use fixed sizes.
+
+## How to add
+
+| New | Files |
+|---|---|
+| Card | `rules/cards/<name>.gd` (cost, kind, what it does) and `content/cards/<name>.tres` |
+| Colour | `rules/magics/<name>.gd`, `content/eyes/<name>.tres`, its name in `Magic.NAMES`, and the nights that have it in `Layout.hues_of` |
+| Move of the god | One case in `God.act`, the nights that have it in `God.moves_of`, and `content/moves/<name>.tres` |
+| Place | `content/places/<next number>.tres` |
+| News of a night | `content/nights/<night>.tres` |
+| Visual effect | `game/effects/<cue name>.tscn`, with a script that extends `Effect` |
+| Sound | `game/audio/<cue name>.ogg` |
+| Screen | A folder in `game/` with a scene that extends `Screen`, and one line in `main.gd` |
+
+`tests/test_content.gd` fails if something in the rules has no words.
+
+## Cues of the battle
+
+`points[0]` is where it happens, in stage units.
+
+| Name | When | More |
+|---|---|---|
+| `night` | The night starts | |
+| `throw` | An eye or an aimed card leaves the claws. With a card, `throw_<card>` instead | |
+| `stick` | A thrown eye stays on the mass. With an aimed card that is not an eye, `land_<card>` instead | |
+| `fire`, `acid`, `frost`, `bolt`, `rot`, `void` | A group bursts | `points`: the cells, the thrown eye first. `targets`: what it reached, in order. `strength`: the power of its rite |
+| `eye_match`, `eye_fire`, `eye_nail`, ... | One eye dies, with what killed it | `strength`: its place in the order. `colour`: its iris |
+| `opened`, `turned` | An eye loses its stitches, or becomes rot | |
+| `heart_hit`, `heart_torn` | A heart is hit, or dies | `strength`: how many hits |
+| `fall` | Eyes are cut loose | `points`: all of them |
+| `splat` | A falling eye lands on the altar | `colour` |
+| `blood` | Blood flies to the flask | `targets[0]`: the flask. `strength`: how much |
+| `score` | Points are won | `strength`: how many |
+| `snuff`, `relight` | A candle goes out, or burns again | |
+| `god_lean`, `god_grow`, `god_sew`, `god_drink`, `god_lunge`, `god_barred` | The god moves | |
+| `grown`, `sewn` | The god grew or sewed one eye | |
+| `pick`, `arm`, `swap` | A card is touched, an aimed card is in the claws, the eyes change places | |
+| `play_<card>`, `rite` | A card works at once. A rite also hangs itself on the wire | `rite`: `colour` |
+| `burn` | A card burns on the flask | |
+| `ready` | The blood is now enough for one more card | |
+| `cleared`, `taken` | The night is won or lost | |

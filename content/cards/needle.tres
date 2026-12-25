@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardFace" format=3]
+
+[ext_resource type="Texture2D" path="res://game/art/cards.webp" id="1_o71ib"]
+[ext_resource type="Script" path="res://content/card_face.gd" id="2_w40o7"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jyq37"]
+atlas = ExtResource("1_o71ib")
+region = Rect2(14, 526, 228, 228)
+filter_clip = true
+
+[resource]
+script = ExtResource("2_w40o7")
+title = "Sharp tools"
+words = "Cards cost two less."
+details = "All night: every card costs two less blood."
+picture = SubResource("AtlasTexture_jyq37")

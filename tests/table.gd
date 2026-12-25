@@ -56,7 +56,7 @@ static func aim_at(on: Night, column: int, row: int) -> Shot:
 
 ## Puts this card in the hand.
 static func give(to: Night, card_name: StringName) -> Card:
-	var card := Card.new(card_name)
+	var card := Card.named(card_name)
 	to.deck.hand.append(card)
 	return card
 

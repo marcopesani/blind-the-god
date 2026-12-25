@@ -10,4 +10,6 @@ Start from two scripts:
 - `night.gd`: one night. `plan()` says all that a throw would do and changes nothing, so the aim guide
   can call it on every frame. `land()` plays that plan out.
 
+Each card is a script in `cards/`, and what each colour does is a script in `magics/`.
+
 All chance comes from `dice.gd`. The same seed and the same moves always give the same game.

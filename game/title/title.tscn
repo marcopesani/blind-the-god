@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/title/title.gd" id="1_title"]
+[ext_resource type="Script" path="res://game/safe_area.gd" id="2_safe"]
+[ext_resource type="Texture2D" path="res://game/title/background.webp" id="3_background"]
+[ext_resource type="Texture2D" path="res://game/title/title.webp" id="4_title"]
+
+[node name="Title" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_title")
+
+[node name="Background" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("3_background")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="SafeArea" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2_safe")
+
+[node name="Title" type="TextureRect" parent="SafeArea"]
+custom_minimum_size = Vector2(0, 720)
+layout_mode = 2
+size_flags_vertical = 0
+texture = ExtResource("4_title")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Buttons" type="VBoxContainer" parent="SafeArea"]
+custom_minimum_size = Vector2(760, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 8
+theme_override_constants/separation = 20
+
+[node name="Begin" type="Button" parent="SafeArea/Buttons"]
+custom_minimum_size = Vector2(0, 170)
+layout_mode = 2
+text = "Begin"
+
+[node name="Space" type="Control" parent="SafeArea/Buttons"]
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+
+[connection signal="pressed" from="SafeArea/Buttons/Begin" to="." method="_on_begin_pressed"]

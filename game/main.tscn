@@ -1,8 +1,8 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://game/safe_area.gd" id="1_safe"]
-[ext_resource type="Texture2D" path="res://game/title/background.webp" id="2_background"]
-[ext_resource type="Texture2D" path="res://game/title/title.webp" id="3_title"]
+[ext_resource type="Script" path="res://game/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://game/audio/audio.gd" id="2_audio"]
+[ext_resource type="Script" path="res://game/lids.gd" id="3_lids"]
 
 [node name="Main" type="Control"]
 layout_mode = 3
@@ -11,31 +11,16 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("1_main")
 
-[node name="Background" type="TextureRect" parent="."]
+[node name="Lids" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-texture = ExtResource("2_background")
-expand_mode = 1
-stretch_mode = 6
+script = ExtResource("3_lids")
 
-[node name="SafeArea" type="MarginContainer" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-script = ExtResource("1_safe")
-
-[node name="Title" type="TextureRect" parent="SafeArea"]
-custom_minimum_size = Vector2(0, 720)
-layout_mode = 2
-size_flags_vertical = 0
-texture = ExtResource("3_title")
-expand_mode = 1
-stretch_mode = 5
+[node name="Audio" type="Node" parent="."]
+script = ExtResource("2_audio")

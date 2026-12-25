@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardFace" format=3]
+
+[ext_resource type="Texture2D" path="res://game/art/nail_hot.webp" id="1_m6xyg"]
+[ext_resource type="Texture2D" path="res://game/art/cards.webp" id="2_nymmx"]
+[ext_resource type="Script" path="res://content/card_face.gd" id="3_m4vxq"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gahwe"]
+atlas = ExtResource("2_nymmx")
+region = Rect2(526, 526, 228, 228)
+filter_clip = true
+
+[resource]
+script = ExtResource("3_m4vxq")
+title = "Nail"
+words = "Goes through a whole line."
+details = "Goes through a whole line and hits every heart in it."
+picture = SubResource("AtlasTexture_gahwe")
+missile = ExtResource("1_m6xyg")

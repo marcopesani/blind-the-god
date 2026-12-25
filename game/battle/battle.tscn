@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/battle/battle.gd" id="1_battle"]
+[ext_resource type="PackedScene" path="res://game/battle/room.tscn" id="2_room"]
+[ext_resource type="Script" path="res://game/battle/stage.gd" id="3_stage"]
+[ext_resource type="PackedScene" path="res://game/battle/god.tscn" id="4_god"]
+[ext_resource type="Script" path="res://game/battle/mass.gd" id="5_mass"]
+[ext_resource type="Script" path="res://game/effects/effects.gd" id="6_effects"]
+
+[node name="Battle" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_battle")
+
+[node name="Room" parent="." instance=ExtResource("2_room")]
+layout_mode = 1
+
+[node name="Stage" type="Node2D" parent="."]
+script = ExtResource("3_stage")
+
+[node name="Mass" type="Node2D" parent="Stage"]
+script = ExtResource("5_mass")
+
+[node name="God" parent="Stage/Mass" instance=ExtResource("4_god")]
+
+[node name="Effects" type="Node2D" parent="Stage"]
+script = ExtResource("6_effects")

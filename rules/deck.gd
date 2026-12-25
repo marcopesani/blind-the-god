@@ -15,7 +15,7 @@ var _chance: Dice
 func _init(names: Array[StringName], chance: Dice) -> void:
 	_chance = chance
 	for card_name in names:
-		pile.append(Card.new(card_name))
+		pile.append(Card.named(card_name))
 	_chance.shuffle(pile)
 	draw(HAND)
 

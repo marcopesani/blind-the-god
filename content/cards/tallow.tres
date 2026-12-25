@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardFace" format=3]
+
+[ext_resource type="Texture2D" path="res://game/art/cards.webp" id="1_eo7jb"]
+[ext_resource type="Script" path="res://content/card_face.gd" id="2_3taf6"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lnshb"]
+atlas = ExtResource("1_eo7jb")
+region = Rect2(782, 270, 228, 228)
+filter_clip = true
+
+[resource]
+script = ExtResource("2_3taf6")
+title = "New candle"
+words = "One more candle."
+details = "All night: one more throw before it moves."
+picture = SubResource("AtlasTexture_lnshb")
