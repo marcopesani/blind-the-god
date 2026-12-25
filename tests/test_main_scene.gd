@@ -54,6 +54,26 @@ func test_a_night_goes_on_after_the_phone_closed_the_game() -> void:
 	assert_eq(restored.candles, night.candles)
 
 
+# Given a won night whose reward was not taken when the phone closed the game,
+# when the game opens again and the player takes a card,
+# then it is one of the same three, and night II waits with it in the deck.
+func test_a_reward_waits_after_a_restart() -> void:
+	var progress := Progress.new()
+	progress.start_night(progress.run.cards)
+	progress.night.outcome = Night.Outcome.CLEARED
+	var offer := progress.offer()
+	SaveFile.new(PATH).write(progress.to_data())
+	var main := await _start_game()
+	_press(main, "Begin")
+	await wait_until(func() -> bool: return main.find_child("Reward", true, false) != null, 3)
+	_press(main, "Take")
+	await wait_until(func() -> bool: return main.find_child("DeckScreen", true, false) != null, 3)
+	var saved := Progress.from_data(SaveFile.new(PATH).read())
+	assert_eq(saved.run.night, 2)
+	assert_has(offer, saved.run.fresh)
+	assert_has(saved.run.deck, saved.run.fresh)
+
+
 # Given a climb at night V,
 # when the player taps "Start again" once, and then a second time,
 # then the first tap only asks, and the second brings back night I. The best score stays.
@@ -92,7 +112,7 @@ func test_a_lost_night_is_played_again() -> void:
 
 
 # Given a paused game,
-# when a screen asks for the settings and the player is done,
+# when a screen asks for the settings and the player goes back with the button of the phone,
 # then the panel opens over that screen and leaves it as it was.
 func test_settings_open_over_a_paused_screen() -> void:
 	var main := await _start_game()
@@ -101,11 +121,37 @@ func test_settings_open_over_a_paused_screen() -> void:
 	_press(main, "Settings")
 	var panel: SettingsPanel = main.get_child(-1)
 	assert_true(panel.can_process())
-	panel.get_node("%Done").pressed.emit()
+	main.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST)
 	get_tree().paused = false
 	await wait_process_frames(2)
 	assert_false(is_instance_valid(panel))
 	assert_eq(main.get_child(0), screen)
+
+
+# Given the closed eye, which is drawn over everything in a battle,
+# when the deck is made on it, and when the settings open over the pause menu,
+# then both are drawn in front.
+func test_nothing_hides_the_deck_and_the_settings() -> void:
+	var main := await _start_game()
+	_press(main, "Begin")
+	await wait_until(func() -> bool: return main.find_child("DeckScreen", true, false) != null, 3)
+	assert_true(_is_in_front(main.find_child("DeckScreen", true, false), main.get_node("Lids")))
+	await _start_night(main)
+	var battle := await _wait_for_battle(main)
+	battle.settings_wanted.emit()
+	assert_true(_is_in_front(main.get_node("SettingsPanel"), battle.get_node("Pause")))
+
+
+## Whether it is drawn later: on a higher layer, or on the same one and later in the tree.
+func _is_in_front(front: CanvasItem, back: CanvasItem) -> bool:
+	if _layer(front) == _layer(back):
+		return front.is_greater_than(back)
+	return _layer(front) > _layer(back)
+
+
+func _layer(item: CanvasItem) -> int:
+	var above := item.get_parent() as CanvasItem
+	return item.z_index + (_layer(above) if above and item.z_as_relative else 0)
 
 
 func _start_game() -> Main:

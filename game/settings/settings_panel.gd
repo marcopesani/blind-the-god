@@ -20,6 +20,11 @@ func _ready() -> void:
 	%Shakes.button_pressed = not settings.calm
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		_on_done_pressed()
+
+
 func _on_music_changed(value: float) -> void:
 	settings.music = value
 

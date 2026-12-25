@@ -14,3 +14,6 @@ title = "Open vein"
 words = "Take six blood."
 details = "Take six blood now."
 picture = SubResource("AtlasTexture_tthr4")
+counted = "More blood at once"
+before = "0"
+after = "+6"

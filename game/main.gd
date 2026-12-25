@@ -4,6 +4,7 @@ extends Control
 
 const TITLE := preload("res://game/title/title.tscn")
 const DECK := preload("res://game/deck/deck_screen.tscn")
+const REWARD := preload("res://game/reward/reward.tscn")
 const SETTINGS := preload("res://game/settings/settings_panel.tscn")
 const BATTLE := preload("res://game/battle/battle.tscn")
 const TAKEN := preload("res://game/taken/taken.tscn")
@@ -35,7 +36,8 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if _progress and what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_GO_BACK_REQUEST, NOTIFICATION_WM_CLOSE_REQUEST]:
 		_save()
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST and _screen is not Battle:      # a battle opens its pause menu
+	# A battle opens its pause menu, and the settings close themselves.
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and _screen is not Battle and not has_node(^"SettingsPanel"):
 		get_tree().quit()
 
 
@@ -55,12 +57,16 @@ func _climb() -> void:
 		if _progress.night.outcome == Night.Outcome.NONE:
 			var battle: Battle = BATTLE.instantiate()
 			battle.night = _progress.night
+			battle.night_changed.connect(_save)
 			await _open(battle)
 		if _progress.night.outcome == Night.Outcome.NONE:
 			_save()
 			return
 		if _progress.night.outcome == Night.Outcome.CLEARED:
-			_progress.climb(_progress.offer()[0])
+			var reward: Reward = REWARD.instantiate()
+			reward.offer = _progress.offer()
+			reward.owned = _progress.run.cards
+			_progress.climb(await _open(reward))
 		else:
 			var taken: Taken = TAKEN.instantiate()
 			taken.night = _progress.night
@@ -79,10 +85,10 @@ func _open(screen: Screen) -> Variant:
 	screen.cued.connect(_audio.play)
 	screen.mood_changed.connect(_audio.set_mood)
 	screen.settings_wanted.connect(_change_settings)
-	add_child(screen)
 	if screen.is_on_lids:
-		move_child(screen, _lids.get_index() + 1)
+		_lids.add_child(screen)
 	else:
+		add_child(screen)
 		move_child(screen, 0)
 		_lids.open()
 	return await screen.finished

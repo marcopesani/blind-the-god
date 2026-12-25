@@ -25,3 +25,4 @@ words = "Matches every colour it touches."
 details = "Matches every colour it touches."
 picture = SubResource("AtlasTexture_p638t")
 eye = SubResource("Resource_sp3vf")
+sample = Array[Vector2i]([Vector2i(4, 2), Vector2i(3, 2), Vector2i(2, 2), Vector2i(5, 2), Vector2i(6, 2)])

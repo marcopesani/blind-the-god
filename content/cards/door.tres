@@ -14,3 +14,6 @@ title = "Iron door"
 words = "It misses its next turn."
 details = "It misses its next turn. Works once a night."
 picture = SubResource("AtlasTexture_kr4la")
+counted = "Turns it misses"
+before = "0"
+after = "1"

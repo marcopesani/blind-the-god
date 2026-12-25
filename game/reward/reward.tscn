@@ -1,0 +1,97 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/reward/reward.gd" id="1_screen"]
+[ext_resource type="Script" path="res://game/safe_area.gd" id="2_safe"]
+[ext_resource type="Script" path="res://game/reward/card_figure.gd" id="3_figure"]
+
+[sub_resource type="Gradient" id="Gradient_dark"]
+colors = PackedColorArray(0.047, 0.012, 0.016, 0.8, 0.047, 0.012, 0.016, 0.45)
+
+[sub_resource type="GradientTexture2D" id="Texture_dark"]
+gradient = SubResource("Gradient_dark")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="Reward" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_screen")
+is_on_lids = true
+
+[node name="Dark" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+texture = SubResource("Texture_dark")
+expand_mode = 1
+
+[node name="SafeArea" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2_safe")
+
+[node name="Edge" type="MarginContainer" parent="SafeArea"]
+layout_mode = 2
+theme_override_constants/margin_left = 45
+theme_override_constants/margin_top = 40
+theme_override_constants/margin_right = 45
+theme_override_constants/margin_bottom = 50
+
+[node name="Column" type="VBoxContainer" parent="SafeArea/Edge"]
+custom_minimum_size = Vector2(990, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 28
+alignment = 1
+
+[node name="Heading" type="Label" parent="SafeArea/Edge/Column"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Take one card"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Choices" type="HBoxContainer" parent="SafeArea/Edge/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 560)
+layout_mode = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="About" type="Label" parent="SafeArea/Edge/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 170)
+theme_override_font_sizes/font_size = 54
+vertical_alignment = 1
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Figure" type="Control" parent="SafeArea/Edge/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(940, 350)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+script = ExtResource("3_figure")
+
+[node name="Take" type="Button" parent="SafeArea/Edge/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(760, 170)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Take it"
+
+[connection signal="pressed" from="SafeArea/Edge/Column/Take" to="." method="_on_take_pressed"]

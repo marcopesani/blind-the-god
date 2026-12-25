@@ -14,3 +14,6 @@ title = "New candle"
 words = "One more candle."
 details = "All night: one more throw before it moves."
 picture = SubResource("AtlasTexture_lnshb")
+counted = "Throws before it moves"
+before = "5"
+after = "6"
