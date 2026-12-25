@@ -46,19 +46,17 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.github/actions/setup-godot
-        with:
-          templates: ios.zip
-      - run: mkdir -p build/ios
-      - name: Export the Xcode project (with a fake team ID, nothing is signed)
+      - name: Fill in fake release values (nothing is signed)
+        env:
+          APP_ID: dev.ci.blindthegod
+          BUILD_NUMBER: ${{ github.run_number }}
+          APPLE_TEAM_ID: ABCDE12XYZ
+        run: .github/release/set_options.sh
+      - uses: ./.github/actions/archive-ios
+      - name: Check that the app carries those values
         run: |
-          sed -i '' 's/app_store_team_id=""/app_store_team_id="ABCDE12XYZ"/' export_presets.cfg
-          godot --headless --export-debug "iOS"
-      - name: Compile for a real device, without signing
-        run: >
-          xcodebuild build
-          -project build/ios/BlindTheGod.xcodeproj
-          -scheme BlindTheGod
-          -configuration Debug
-          -destination generic/platform=iOS
-          CODE_SIGNING_ALLOWED=NO
+          plist=build/ios/BlindTheGod.xcarchive/Products/Applications/BlindTheGod.app/Info.plist
+          plutil -p "$plist"
+          test "$(plutil -extract CFBundleIdentifier raw "$plist")" = dev.ci.blindthegod
+          test "$(plutil -extract CFBundleVersion raw "$plist")" = ${{ github.run_number }}
+          test "$(plutil -extract CFBundleDisplayName raw "$plist")" = "Blind the God"

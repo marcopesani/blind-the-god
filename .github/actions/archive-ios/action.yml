@@ -1,0 +1,23 @@
+name: Archive the iOS app
+description: Export the Xcode project and archive it, unsigned, at build/ios/BlindTheGod.xcarchive.
+
+runs:
+  using: composite
+  steps:
+    - uses: ./.github/actions/setup-godot
+      with:
+        templates: ios.zip
+    - shell: bash
+      run: |
+        mkdir -p build/ios
+        godot --headless --export-release "iOS"
+    # Signing here would create a new development certificate on each run.
+    - shell: bash
+      run: >
+        xcodebuild archive
+        -project build/ios/BlindTheGod.xcodeproj
+        -scheme BlindTheGod
+        -configuration Release
+        -destination generic/platform=iOS
+        -archivePath build/ios/BlindTheGod.xcarchive
+        CODE_SIGNING_ALLOWED=NO
