@@ -3,10 +3,13 @@ extends Node
 ## Plays the sound of each cue, game/audio/<cue>.tres, and the music of each mood, game/audio/moods/<mood>.tres.
 ## A cue without a file is silent. Music and sounds have a bus each, and the sounds echo in a stone hall.
 
+const FOLDER := "res://game/audio/"
 const VOICES := 24
 const FADE_SECONDS := 2.2
 const MOST_STEPS := 12.0
 
+## Loaded at the start, so that the first use of a sound does not stop the game for a moment.
+var _sounds: Dictionary[StringName, Sound] = {}
 var _loops: Dictionary[AudioStream, AudioStreamPlayer] = {}
 ## When each cue may be heard again, in milliseconds.
 var _rests: Dictionary[StringName, int] = {}
@@ -15,12 +18,17 @@ var _fade: Tween
 @onready var _voices := _make_voices()
 
 
+func _ready() -> void:
+	for file in ResourceLoader.list_directory(FOLDER):
+		if file.get_extension() == "tres":
+			_sounds[file.get_basename()] = load(FOLDER + file)
+
+
 func play(cue: Cue) -> void:
-	var path := "res://game/audio/%s.tres" % cue.name
 	var now := Time.get_ticks_msec()
-	if now < _rests.get(cue.name, 0) or not ResourceLoader.exists(path):
+	if now < _rests.get(cue.name, 0) or not _sounds.has(cue.name):
 		return
-	var sound: Sound = load(path)
+	var sound := _sounds[cue.name]
 	_rests[cue.name] = now + roundi(sound.rest * 1000)
 	while sound:
 		_start(sound, cue.strength)
@@ -28,7 +36,7 @@ func play(cue: Cue) -> void:
 
 
 func set_mood(name: StringName) -> void:
-	var mood: Mood = load("res://game/audio/moods/%s.tres" % name)
+	var mood: Mood = load(FOLDER + "moods/%s.tres" % name)
 	for loop in mood.loops:
 		if not _loops.has(loop):
 			_loops[loop] = _make_loop(loop)
