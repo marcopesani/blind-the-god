@@ -119,9 +119,30 @@ layout_mode = 2
 size_flags_horizontal = 4
 text = "Done"
 
+[node name="Links" type="HBoxContainer" parent="SafeArea/Column"]
+layout_mode = 2
+theme_override_constants/separation = 60
+alignment = 1
+
+[node name="Privacy" type="Button" parent="SafeArea/Column/Links"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 130)
+layout_mode = 2
+theme_type_variation = &"PlainButton"
+text = "Privacy policy"
+
+[node name="Licenses" type="Button" parent="SafeArea/Column/Links"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 130)
+layout_mode = 2
+theme_type_variation = &"PlainButton"
+text = "Licenses"
+
 [connection signal="value_changed" from="SafeArea/Column/Rows/Music" to="." method="_on_music_changed"]
 [connection signal="value_changed" from="SafeArea/Column/Rows/Sound" to="." method="_on_sound_changed"]
 [connection signal="drag_ended" from="SafeArea/Column/Rows/Sound" to="." method="_on_sound_drag_ended"]
 [connection signal="toggled" from="SafeArea/Column/Rows/Vibration" to="." method="_on_vibration_toggled"]
 [connection signal="toggled" from="SafeArea/Column/Rows/Shakes" to="." method="_on_shakes_toggled"]
 [connection signal="pressed" from="SafeArea/Column/Done" to="." method="_on_done_pressed"]
+[connection signal="pressed" from="SafeArea/Column/Links/Privacy" to="." method="_on_privacy_pressed"]
+[connection signal="pressed" from="SafeArea/Column/Links/Licenses" to="." method="_on_licenses_pressed"]
