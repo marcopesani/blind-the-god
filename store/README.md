@@ -140,7 +140,7 @@ stay off until all are there.
 | Ruleset for `main`: pull request and passed checks needed, no force push, no deletion | What the reviewer approves was visible in a pull request |
 | Ruleset for the tags `v*`: only administrators create, change or delete them | Nobody else can start a release |
 
-What stays open: the check cannot see who may bypass a ruleset, or who the reviewer is. A program that acts with the GitHub account of the
+What stays open: the check does not see who may bypass a ruleset, which tags it covers, or who the reviewer is. A program that acts with the GitHub account of the
 reviewer counts as the reviewer. Before you approve, look at the commit and at the changes in `.github/`.
 
 Secrets in the environment, next to the three for signing:

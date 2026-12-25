@@ -57,7 +57,7 @@ scenario "a build without signing goes on from any branch", ok, out
 SAFE = {
   "environments/app-store" => { name: "app-store", can_admins_bypass: false, protection_rules: [{ type: "required_reviewers" }, { type: "branch_policy" }] },
   "environments/app-store/deployment-branch-policies" => { branch_policies: [{ name: "main", type: "branch" }, { name: "v*", type: "tag" }] },
-  "rules/branches/main" => [{ type: "deletion" }, { type: "non_fast_forward" }, { type: "pull_request" }],
+  "rules/branches/main" => [{ type: "deletion" }, { type: "non_fast_forward" }, { type: "pull_request" }, { type: "required_status_checks" }],
   "rulesets" => [{ target: "tag", enforcement: "active" }],
 }
 
