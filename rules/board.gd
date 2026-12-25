@@ -23,6 +23,18 @@ class Flight:
 	var cell := NOWHERE
 
 
+static func from_data(data: Dictionary) -> Board:
+	var board := Board.new()
+	board.drop = data.drop
+	for eye: Dictionary in data.eyes:
+		board.add(Eye.from_data(eye))
+	return board
+
+
+func to_data() -> Dictionary:
+	return { drop = drop, eyes = eyes.values().map(func(eye: Eye) -> Dictionary: return eye.to_data()) }
+
+
 static func width(row: int) -> int:
 	return COLS - row % 2
 

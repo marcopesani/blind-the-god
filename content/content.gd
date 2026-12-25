@@ -37,3 +37,15 @@ static func place(night: int) -> Place:
 	var count := ResourceLoader.list_directory("res://content/places/").size()
 	@warning_ignore("integer_division")
 	return load("res://content/places/%d.tres" % ((night - 1) / NIGHTS_IN_PLACE % count + 1))
+
+
+static func roman(number: int) -> String:
+	const SIGNS: Dictionary[int, String] = {
+		100: "C", 90: "XC", 50: "L", 40: "XL", 10: "X", 9: "IX", 5: "V", 4: "IV", 1: "I",
+	}
+	var written := ""
+	for value in SIGNS:
+		@warning_ignore("integer_division")
+		written += SIGNS[value].repeat(number / value)
+		number %= value
+	return written

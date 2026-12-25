@@ -1,15 +1,26 @@
 extends GutTest
 
+const PATH := "user://test_main.save"
 
-# Given the title screen,
-# when it opens,
-# then its title and its button are inside the safe area.
+
+func before_each() -> void:
+	for ending in ["", ".new", ".old"]:
+		if FileAccess.file_exists(PATH + ending):
+			DirAccess.remove_absolute(PATH + ending)
+
+
+# Given a player in the middle of a climb,
+# when the title opens,
+# then its title and its buttons are inside the safe area.
 func test_title_is_inside_the_safe_area() -> void:
-	var title: Screen = add_child_autofree(load("res://game/title/title.tscn").instantiate())
+	var title: Title = load("res://game/title/title.tscn").instantiate()
+	title.progress = Progress.new()
+	title.progress.run.night = 8
+	add_child_autofree(title)
 	await wait_process_frames(2)
 	var safe_area: SafeArea = title.get_node("SafeArea")
 	assert_eq(safe_area.size, title.get_viewport_rect().size)
-	for part in ["SafeArea/Title", "SafeArea/Buttons/Begin"]:
+	for part in ["SafeArea/Title", "SafeArea/Buttons/Begin", "SafeArea/Buttons/StartAgain"]:
 		assert_true(safe_area.get_global_rect().encloses(title.get_node(part).get_global_rect()), part)
 
 
@@ -17,8 +28,63 @@ func test_title_is_inside_the_safe_area() -> void:
 # when the player presses Begin,
 # then the title makes way for the first night.
 func test_begin_opens_the_first_night() -> void:
-	var main: Main = add_child_autofree(load(ProjectSettings.get_setting("application/run/main_scene")).instantiate())
-	await wait_process_frames(2)
-	main.find_child("Begin", true, false).pressed.emit()
+	var main := await _start_game()
+	_press(main, "Begin")
+	assert_eq((await _wait_for_battle(main)).night.number, 1)
+
+
+# Given a night in which eyes were thrown,
+# when the phone closes the game and it is opened again,
+# then the player can go on with the same board.
+func test_a_night_goes_on_after_the_phone_closed_the_game() -> void:
+	var main := await _start_game()
+	_press(main, "Begin")
+	var night := (await _wait_for_battle(main)).night
+	night.land(night.plan(1.2))
+	night.land(night.plan(1.9))
+	main.notification(NOTIFICATION_APPLICATION_PAUSED)
+	main.queue_free()
+	var again := await _start_game()
+	assert_eq(_button(again, "Begin").text, "Continue night I")
+	_press(again, "Begin")
+	var restored := (await _wait_for_battle(again)).night
+	assert_eq(Table.rows(restored), Table.rows(night))
+	assert_eq(restored.candles, night.candles)
+
+
+# Given a climb at night V,
+# when the player taps "Start again" once, and then a second time,
+# then the first tap only asks, and the second brings back night I. The best score stays.
+func test_start_again_asks_first() -> void:
+	var progress := Progress.new()
+	progress.run.night = 5
+	progress.best = 900
+	SaveFile.new(PATH).write(progress.to_data())
+	var main := await _start_game()
+	_press(main, "StartAgain")
+	await wait_seconds(0.7)
+	assert_true(main.get_child(0) is Title)
+	_press(main, "StartAgain")
+	assert_eq((await _wait_for_battle(main)).night.number, 1)
+	assert_eq(SaveFile.new(PATH).read().best, 900)
+
+
+func _start_game() -> Main:
+	var main: Main = load(ProjectSettings.get_setting("application/run/main_scene")).instantiate()
+	main.save_file = SaveFile.new(PATH)
+	add_child_autofree(main)
+	await wait_until(func() -> bool: return main.get_child(0) is Title, 3)
+	return main
+
+
+func _button(main: Main, button_name: String) -> Button:
+	return main.find_child(button_name, true, false)
+
+
+func _press(main: Main, button_name: String) -> void:
+	_button(main, button_name).pressed.emit()
+
+
+func _wait_for_battle(main: Main) -> Battle:
 	await wait_until(func() -> bool: return main.get_child(0) is Battle, 3)
-	assert_eq((main.get_child(0) as Battle).night.number, 1)
+	return main.get_child(0)

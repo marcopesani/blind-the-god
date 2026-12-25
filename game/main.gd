@@ -1,10 +1,14 @@
 class_name Main
 extends Control
-## The order of the screens, and nothing else.
+## The order of the screens, and when the game is saved. Nothing else.
 
 const TITLE := preload("res://game/title/title.tscn")
 const BATTLE := preload("res://game/battle/battle.tscn")
 
+## Where the progress is kept.
+var save_file := SaveFile.new("user://progress.save")
+
+var _progress: Progress
 var _screen: Screen
 
 @onready var _audio: Audio = $Audio
@@ -12,20 +16,43 @@ var _screen: Screen
 
 
 func _ready() -> void:
-	await _open(TITLE.instantiate())
-	var run := Run.new()
-	var chance := Dice.new(randi())
+	_progress = Progress.from_data(save_file.read())
 	while true:
-		await _play_night(run, chance)
+		var title: Title = TITLE.instantiate()
+		title.progress = _progress
+		if await _open(title) == Title.START_AGAIN:
+			_progress.start_again()
+		await _climb()
 
 
-## A lost night is played again. The deck and the reward screens go before and after the battle.
-func _play_night(run: Run, chance: Dice) -> void:
-	var battle: Battle = BATTLE.instantiate()
-	battle.night = run.start_night(run.cards.slice(-Run.DECK), chance)
-	await _open(battle)
-	if battle.night.outcome == Night.Outcome.CLEARED:
-		run.climb(battle.night, run.offer(chance)[0])
+## A phone can close the game at any time after it is out of sight.
+func _notification(what: int) -> void:
+	if _progress and what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_GO_BACK_REQUEST, NOTIFICATION_WM_CLOSE_REQUEST]:
+		_save()
+
+
+func _save() -> void:
+	save_file.write(_progress.to_data())
+
+
+## One night after the other, until the player leaves one before its end. What comes next is always read
+## from the progress, so a game that was closed goes on at the same place.
+func _climb() -> void:
+	while true:
+		if not _progress.night:
+			_progress.start_night(_progress.run.deck.slice(-Run.DECK))
+			_save()
+		if _progress.night.outcome == Night.Outcome.NONE:
+			var battle: Battle = BATTLE.instantiate()
+			battle.night = _progress.night
+			await _open(battle)
+		if _progress.night.outcome == Night.Outcome.NONE:
+			_save()
+			return
+		if _progress.night.outcome == Night.Outcome.CLEARED:
+			_progress.climb(_progress.offer()[0])
+		_progress.end_night()
+		_save()
 
 
 ## Closes the eye, changes the screen behind it, and waits for what the player chooses there.

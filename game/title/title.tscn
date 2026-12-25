@@ -54,8 +54,15 @@ custom_minimum_size = Vector2(0, 170)
 layout_mode = 2
 text = "Begin"
 
+[node name="StartAgain" type="Button" parent="SafeArea/Buttons"]
+custom_minimum_size = Vector2(0, 110)
+layout_mode = 2
+theme_type_variation = &"PlainButton"
+text = "Start again from night I"
+
 [node name="Space" type="Control" parent="SafeArea/Buttons"]
-custom_minimum_size = Vector2(0, 80)
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 
 [connection signal="pressed" from="SafeArea/Buttons/Begin" to="." method="_on_begin_pressed"]
+[connection signal="pressed" from="SafeArea/Buttons/StartAgain" to="." method="_on_start_again_pressed"]
