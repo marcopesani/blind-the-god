@@ -15,6 +15,11 @@ static func eye(hue: int) -> EyeFace:
 	return load("res://content/eyes/%s.tres" % Magic.NAMES[hue])
 
 
+## The name of this colour's magic. With its rite at work, the name of the rite.
+static func magic_title(hue: int, power: int) -> String:
+	return card(Magic.NAMES[hue]).title if power else eye(hue).title
+
+
 ## A move of the god, or "barred".
 static func move(name: StringName) -> MoveFace:
 	return load("res://content/moves/%s.tres" % name)

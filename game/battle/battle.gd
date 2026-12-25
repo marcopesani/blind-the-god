@@ -1,26 +1,360 @@
 class_name Battle
 extends Screen
-## One night against the god.
+## One night against the god: turns touches into moves of [Night], and lets the parts of the stage show them.
+
+## The rules changed something, so there is something new to save.
+signal night_changed
+
+## Height that the score and the god's next move need.
+const TOP_BAR := 160.0
+## A touch that moves less than this is a tap.
+const TAP := 40.0
 
 ## Set before the screen opens. Without it, the scene starts a first night, for tests in the editor.
 var night: Night
 
+var _angle := PI / 2
+var _aiming := false
+var _pressed_at := Vector2.INF
+## The last place that the finger aimed at, on the stage.
+var _finger := Vector2.ZERO
+var _throws := 0
+var _cards_used := 0
+
+@onready var _safe_area: SafeArea = $SafeArea
 @onready var _stage: Stage = $Stage
 @onready var _mass: Mass = $Stage/Mass
-@onready var _effects: Effects = $Stage/Effects
+@onready var _wire: Wire = $Stage/Wire
+@onready var _claws: Claws = $Stage/Claws
+@onready var _candles: Candles = $Stage/Candles
+@onready var _flask: Flask = $Stage/Flask
+@onready var _guide: Guide = $Stage/Guide
+@onready var _thrown: Thrown = $Stage/Thrown
+@onready var _aftermath: Aftermath = $Stage/Aftermath
+@onready var _dragged: Medal = $Stage/Dragged
+@onready var _hud: Hud = $SafeArea/Hud
+@onready var _hand: Hand = $SafeArea/Hand
+@onready var _pause: Pause = $Pause
+@onready var _hint: Label = $Hint
 
 
 func _ready() -> void:
 	if not night:
 		night = Night.new(1, Run.FIRST_CARDS, Dice.new(1))
-	cued.connect(_effects.play)
+	cued.connect($Stage/Effects.play)
 	cued.connect($Stage/Mass/God.play)
+	_aftermath.cued.connect(cued.emit)
 	$Room.texture = Content.place(night.number).picture
-	resized.connect(_fit)
-	_fit()
+	_safe_area.sort_children.connect(_fit)
 	_mass.hang(night.board)
-	mood_changed.emit(&"battle")
+	_flask.fill(night.blood, false)
+	_refresh()
+	_say(coach())
+	cued.emit(Cue.new(&"night"))
+
+
+func _process(_delta: float) -> void:
+	var is_planning := _can_throw() and (_aiming or night.armed)
+	_guide.show_plan(night, night.plan(_angle) if is_planning else null, _mass)
+	_mass.focus = _focus()
+	_claws.point(_angle, _mass.focus)
+	_hand.is_quiet = _aiming and not night.armed
+
+
+func _notification(what: int) -> void:
+	if not is_node_ready():
+		return
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_stop_aiming()
+	elif what == NOTIFICATION_WM_GO_BACK_REQUEST and night.outcome == Night.Outcome.NONE:
+		_open_pause()
+
+
+#region What the player can do
+
+func can_act() -> bool:
+	return night.outcome == Night.Outcome.NONE and not _thrown.is_flying()
+
+
+## Throws what is in the claws. Nothing happens while something flies or while the god moves.
+func throw_at(angle: float) -> void:
+	if not _can_throw():
+		return
+	_angle = clampf(angle, Night.AIM_MARGIN, PI - Night.AIM_MARGIN)
+	var shot := night.plan(_angle)
+	var card := night.armed
+	_throws += 1
+	_say("")
+	cued.emit(Cue.new(StringName("throw_" + card.name) if card else &"throw", [Stage.at(Board.CANNON)], 1.0, Color.WHITE,
+			_mass.places_of(shot.struck.keys())))
+	_claws.release()
+	await _thrown.fly(shot, card)
+	_land(shot)
+
+
+func swap() -> void:
+	if not can_act():
+		return
+	if night.armed:
+		return _disarm()
+	night.swap_eyes()
+	night_changed.emit()
+	_say("")
+	cued.emit(Cue.new(&"swap", [Stage.at(Board.CANNON)]))
+	_refresh()
+
+
+## Plays a card that works at once, or puts an aimed one in the claws. The second time takes it back.
+func use(card: Card) -> void:
+	if card.kind != Card.SHOT:
+		_play(card)
+	elif night.armed == card:
+		_disarm()
+	else:
+		_arm(card)
+
+
+func burn(card: Card) -> void:
+	if not can_act():
+		return
+	night.burn(card)
+	night_changed.emit()
+	cued.emit(Cue.new(&"burn", [Stage.FLASK], Night.BURN_BLOOD))
+	_refresh()
+	_say(coach())
+
+#endregion
+#region Rules and pictures
+
+func _can_throw() -> bool:
+	return can_act() and not _aftermath.is_god_moving
+
+
+func _land(shot: Shot) -> void:
+	var card := night.armed
+	var could_afford := night.deck.hand.filter(night.can_afford)
+	var landing := night.land(shot)
+	night_changed.emit()
+	if card:
+		_cards_used += 1
+	_aftermath.play_out(night, shot, landing, card)
+	if night.deck.hand.any(func(held: Card) -> bool: return night.can_afford(held) and held not in could_afford):
+		cued.emit(Cue.new(&"ready"))
+	_refresh()
+	_say(coach())
+	if night.outcome != Night.Outcome.NONE:
+		_end()
+
+
+func _end() -> void:
+	_stop_aiming()
+	_say("")
+	_hand.is_away = true
+	await _aftermath.play_end(night)
+	finished.emit(null)
+
+
+func _arm(card: Card) -> void:
+	if not can_act():
+		return
+	if not night.can_afford(card):
+		return _say(_lack(card))
+	night.arm(card)
+	_say(Content.card(card.name).details)
+	cued.emit(Cue.new(&"arm", [Stage.at(Board.CANNON)]))
+	_refresh()
+
+
+func _disarm() -> void:
+	night.armed = null
+	_refresh()
+	_say(coach())
+
+
+func _play(card: Card) -> void:
+	if not can_act():
+		return
+	if not night.can_afford(card):
+		return _say(_lack(card))
+	var candles_before := night.candles
+	night.play(card)
+	night_changed.emit()
+	_cards_used += 1
+	_refresh()
+	var played := Cue.new(StringName("play_" + card.name), [Stage.at(Board.CANNON - Vector2(0, 3))], 1.0, Color("#ffd98a"))
+	if card.kind == Card.RITE:
+		played = Cue.new(&"rite", [_wire.place_of(card.name)], 1.0, played.colour)
+	played.text = Content.card(card.name).title
+	cued.emit(played)
+	for candle in range(candles_before, night.candles):
+		cued.emit(Cue.new(&"relight", [Candles.flame_of(candle)]))
+	_say(coach())
+
+
+## Shows the state of the night on everything that does not move by itself.
+func _refresh() -> void:
+	_claws.hold(night)
+	_candles.light(night.candles, night.candles_full)
+	$Room.light = float(night.candles) / night.candles_full
+	_flask.fill(night.blood)
+	_wire.show_rites(night.boons)
+	_wire.is_in_danger = _is_in_danger()
+	_hud.show_night(night)
+	_hand.show_cards(night)
+	mood_changed.emit(&"danger" if _is_in_danger() else &"battle")
+
+
+func _is_in_danger() -> bool:
+	return night.board.eyes.keys().any(func(cell: Vector2i) -> bool: return cell.y + night.board.drop >= Board.LIMIT - 2)
 
 
 func _fit() -> void:
-	_stage.fit(Rect2(Vector2.ZERO, size))
+	var room := Rect2(_safe_area.get_child(0).get_rect())
+	_hand.fit(room.size)
+	room = room.grow_side(SIDE_TOP, -TOP_BAR).grow_side(SIDE_BOTTOM, -_hand.get_resting_height())
+	_stage.fit(room)
+	_hint.position.y = _stage.to_canvas(Vector2(0, Stage.WIRE - 45)).y - _hint.size.y
+
+
+## What the eyes look at.
+func _focus() -> Vector2:
+	if _thrown.is_flying():
+		return _thrown.position
+	return _finger if _aiming else Stage.at(Board.CANNON)
+
+#endregion
+#region Words
+
+func _say(text: String) -> void:
+	_hint.text = text
+
+
+func _lack(card: Card) -> String:
+	return "%s: %d more blood needed." % [Content.card(card.name).title, night.price(card) - night.blood]
+
+
+## The one thing that a new player should learn next.
+func coach() -> String:
+	if night.number == 1 and _throws == 0:
+		return "Drag to aim. Let go to throw."
+	if night.number == 1 and _cards_used == 0 and night.deck.hand.any(night.can_afford):
+		return "Drag a glowing card up to play it."
+	if night.number == 1 and _throws < 4:
+		return "Tap the small eye to swap."
+	if night.number == 2 and _throws == 1:
+		return "Drag a card onto the flask to burn it for blood."
+	return ""
+
+#endregion
+#region Pause
+
+func _open_pause() -> void:
+	_stop_aiming()
+	_pause.open()
+
+
+## The player leaves. The night has no outcome, so it can go on later.
+func _on_pause_left() -> void:
+	finished.emit(null)
+
+
+func _on_pause_settings_wanted() -> void:
+	settings_wanted.emit()
+
+#endregion
+#region Touch
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.canceled:
+			_stop_aiming()
+		elif event.pressed:
+			_pressed_at = event.position
+			_aim(event.position)
+		elif _pressed_at.is_finite():
+			_release(event.position)
+	elif event is InputEventMouseMotion and _pressed_at.is_finite():
+		_aim(event.position)
+
+
+## Aims at this point of the screen, or stops when it is below the wire.
+func _aim(at: Vector2) -> void:
+	_finger = _stage.from_canvas(at)
+	_aiming = _finger.y < Stage.WIRE
+	if _aiming:
+		var way := _finger - Stage.at(Board.CANNON)
+		_angle = clampf(atan2(-way.y, way.x), Night.AIM_MARGIN, PI - Night.AIM_MARGIN)
+
+
+func _release(at: Vector2) -> void:
+	var is_tap := at.distance_to(_pressed_at) < TAP
+	var was_aiming := _aiming
+	var point := _stage.from_canvas(at)
+	_stop_aiming()
+	var rite := _wire.rite_at(point) if is_tap else &""
+	if rite:
+		_say("%s: %s" % [Content.card(rite).title, Content.card(rite).details])
+	elif was_aiming:
+		throw_at(_angle)
+	elif is_tap and Claws.SWAP_AREA.has_point(point):
+		swap()
+
+
+func _stop_aiming() -> void:
+	_aiming = false
+	_pressed_at = Vector2.INF
+
+
+func _on_hand_picked(card: Card) -> void:
+	cued.emit(Cue.new(&"pick"))
+	_say("Pull it up over the wire." if night.can_afford(card) else _lack(card))
+
+
+## A card follows the finger: over the board it is played or aimed, over the flask it burns.
+func _on_hand_dragged(card: Card, at: Vector2) -> void:
+	var point := _stage.from_canvas(at)
+	var can_play := can_act() and night.can_afford(card)
+	var is_burning := can_act() and _flask.is_under(point)
+	var is_playing := can_play and not is_burning and point.y < Stage.WIRE
+	if is_playing and card.kind == Card.SHOT:
+		if night.armed != card:
+			_arm(card)
+		_aim(at)
+	else:
+		_aiming = false
+		if night.armed == card:
+			_disarm()
+		if is_burning:
+			_say("Let go to burn it for %d blood." % Night.BURN_BLOOD)
+		elif is_playing:
+			_say("Let go. " + Content.card(card.name).details)
+		else:
+			_say("Pull it up over the wire." if night.can_afford(card) else _lack(card))
+	_dragged.visible = (is_burning or is_playing) and night.armed != card
+	_dragged.picture = Content.card(card.name).picture
+	_dragged.position = point - Vector2(0, 70)
+	_dragged.scale = Vector2.ONE * (1.4 if is_burning else 2.1)
+
+
+func _on_hand_dropped(card: Card, at: Vector2) -> void:
+	var point := _stage.from_canvas(at)
+	var was_aiming := _aiming
+	_aiming = false
+	_dragged.hide()
+	if was_aiming:
+		throw_at(_angle)
+	elif _flask.is_under(point):
+		burn(card)
+	elif point.y < Stage.WIRE and card.kind != Card.SHOT:
+		_play(card)
+	else:
+		_say(coach())
+
+
+func _on_hand_cancelled() -> void:
+	_aiming = false
+	_dragged.hide()
+	if night.armed:
+		_disarm()
+
+#endregion

@@ -72,6 +72,25 @@ func test_start_again_asks_first() -> void:
 	assert_eq(SaveFile.new(PATH).read().best, 900)
 
 
+# Given a night that is lost,
+# when the battle ends and the player rises again,
+# then "You were taken" comes first, and then the same night from its start.
+func test_a_lost_night_is_played_again() -> void:
+	var progress := Progress.new()
+	progress.run.night = 2
+	progress.start_night(progress.run.deck)
+	progress.night.outcome = Night.Outcome.TAKEN
+	SaveFile.new(PATH).write(progress.to_data())
+	var main := await _start_game()
+	_press(main, "Begin")
+	await wait_until(func() -> bool: return main.get_child(0) is Taken, 3)
+	assert_true(main.get_child(0) is Taken)
+	_press(main, "Again")
+	await _start_night(main)
+	var night := (await _wait_for_battle(main)).night
+	assert_eq([night.number, night.outcome], [2, Night.Outcome.NONE])
+
+
 # Given a paused game,
 # when a screen asks for the settings and the player is done,
 # then the panel opens over that screen and leaves it as it was.

@@ -6,6 +6,7 @@ const TITLE := preload("res://game/title/title.tscn")
 const DECK := preload("res://game/deck/deck_screen.tscn")
 const SETTINGS := preload("res://game/settings/settings_panel.tscn")
 const BATTLE := preload("res://game/battle/battle.tscn")
+const TAKEN := preload("res://game/taken/taken.tscn")
 
 ## Where the progress is kept.
 var save_file := SaveFile.new("user://progress.save")
@@ -34,6 +35,8 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if _progress and what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_GO_BACK_REQUEST, NOTIFICATION_WM_CLOSE_REQUEST]:
 		_save()
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and _screen is not Battle:      # a battle opens its pause menu
+		get_tree().quit()
 
 
 func _save() -> void:
@@ -58,6 +61,11 @@ func _climb() -> void:
 			return
 		if _progress.night.outcome == Night.Outcome.CLEARED:
 			_progress.climb(_progress.offer()[0])
+		else:
+			var taken: Taken = TAKEN.instantiate()
+			taken.night = _progress.night
+			taken.best = _progress.best
+			await _open(taken)
 		_progress.end_night()
 		_save()
 
