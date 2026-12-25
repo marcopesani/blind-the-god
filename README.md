@@ -13,6 +13,7 @@ Open `project.godot` in Godot 4.8 and press F5. The mouse works as a finger.
 |---|---|
 | `rules/` | Game rules with no drawing, sound or input |
 | `game/` | Scenes, drawing, sound and input. It calls `rules/`, never the other way round |
+| `icon/` | App icons for Android, and the dark and tinted ones for iOS. The main icon is `icon.png` |
 | `tests/` | Tests, run with [GUT](https://github.com/bitwes/Gut) |
 | `addons/` | Third-party code. GUT 9.7.1 is the only one. It is not exported with the game |
 
@@ -48,7 +49,6 @@ The `android-debug` artifact holds an APK that you can install on a phone.
 - Create a release keystore and keep it out of this repository. Pass it to Godot with
   `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `GODOT_ANDROID_KEYSTORE_RELEASE_USER` and
   `GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD`.
-- Replace `icon.svg`, which is a placeholder.
 
 For each release, raise `application/config/version` in `project.godot`, and `version/code`
 in the Google Play preset.

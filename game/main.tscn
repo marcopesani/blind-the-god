@@ -1,6 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/safe_area.gd" id="1_safe"]
+[ext_resource type="Texture2D" path="res://game/title/background.webp" id="2_background"]
+[ext_resource type="Texture2D" path="res://game/title/title.webp" id="3_title"]
 
 [node name="Main" type="Control"]
 layout_mode = 3
@@ -9,6 +11,17 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+
+[node name="Background" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_background")
+expand_mode = 1
+stretch_mode = 6
 
 [node name="SafeArea" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -19,11 +32,10 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_safe")
 
-[node name="Title" type="Label" parent="SafeArea"]
+[node name="Title" type="TextureRect" parent="SafeArea"]
+custom_minimum_size = Vector2(0, 720)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.901961, 0.862745, 0.764706, 1)
-theme_override_font_sizes/font_size = 128
-text = "Blind
-the God"
-horizontal_alignment = 1
-vertical_alignment = 1
+size_flags_vertical = 0
+texture = ExtResource("3_title")
+expand_mode = 1
+stretch_mode = 5
