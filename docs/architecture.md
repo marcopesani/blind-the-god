@@ -64,7 +64,7 @@ game/      what you see, hear and touch
 ## Layers of the battle
 
 The `z_index` of each layer, from back to front: room -30, blood on the wall -20, god -10, eyes 0, flesh on
-the altar 5, effects 10, hand and other controls 15, glass of the screen 20, big words 25, lids 100.
+the altar 5, effects 10, hand and other controls 15, glass of the screen 20, big words 25, pause menu 30, lids 100, settings 110.
 
 ## Cues of the battle
 
