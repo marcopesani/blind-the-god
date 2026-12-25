@@ -12,8 +12,9 @@ const SETTLE_SECONDS := 1.5
 ## Each shot makes its scene. The number in the name is the order on the store page.
 var shots: Dictionary[String, Callable] = {
 	"1_battle": _battle.bind(5),
-	"2_later_night": _battle.bind(9),
-	"3_title": _title,
+	"2_reward": _reward,
+	"3_deck": _deck,
+	"4_later_night": _battle.bind(9),
 }
 
 
@@ -31,15 +32,34 @@ func _initialize() -> void:
 	quit()
 
 
-func _title() -> Node:
-	return load("res://game/main.tscn").instantiate()
-
-
 ## The same night and luck always give the same picture.
 func _battle(night: int) -> Node:
 	var battle: Battle = load("res://game/battle/battle.tscn").instantiate()
 	battle.night = Night.new(night, Run.FIRST_CARDS, Dice.new(7))
 	return battle
+
+
+func _reward() -> Node:
+	var reward: Reward = load("res://game/reward/reward.tscn").instantiate()
+	reward.offer = _run().offer(Dice.new(7))
+	reward.owned = _run().cards
+	return reward
+
+
+func _deck() -> Node:
+	var builder: DeckScreen = load("res://game/deck/deck_screen.tscn").instantiate()
+	builder.run = _run()
+	return builder
+
+
+## A run some nights in, with all the cards.
+func _run() -> Run:
+	var run := Run.new()
+	run.night = 5
+	for card in Card.all():
+		if card not in run.cards:
+			run.cards.append(card)
+	return run
 
 
 func _take(scene: Node, path: String) -> void:
