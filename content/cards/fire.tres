@@ -14,3 +14,4 @@ title = "Wildfire"
 words = "Fire burns further and hurts hearts more."
 details = "All night: fire burns one step further and hits hearts harder."
 picture = SubResource("AtlasTexture_3yd6u")
+sample = Array[Vector2i]([Vector2i(4, 2), Vector2i(3, 2), Vector2i(3, 1)])

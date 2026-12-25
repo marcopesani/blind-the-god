@@ -14,3 +14,6 @@ title = "Old bone"
 words = "Swap your hand for new cards."
 details = "Put your hand away and draw three cards."
 picture = SubResource("AtlasTexture_hsxeo")
+counted = "Fresh cards in your hand"
+before = "0"
+after = "3"

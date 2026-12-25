@@ -14,3 +14,6 @@ title = "Relight"
 words = "Relights every candle."
 details = "Relights every candle. Works once a night."
 picture = SubResource("AtlasTexture_u7jbp")
+counted = "Candles that burn"
+before = "1"
+after = "5"

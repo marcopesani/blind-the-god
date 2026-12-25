@@ -14,3 +14,6 @@ title = "Thirst"
 words = "Falling eyes give more blood."
 details = "All night: each falling eye gives one more blood."
 picture = SubResource("AtlasTexture_evsuq")
+counted = "Blood for each eye that falls"
+before = "+2"
+after = "+3"

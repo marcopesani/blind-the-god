@@ -14,3 +14,6 @@ title = "Sharp tools"
 words = "Cards cost two less."
 details = "All night: every card costs two less blood."
 picture = SubResource("AtlasTexture_jyq37")
+counted = "Blood for a nail"
+before = "8"
+after = "6"
