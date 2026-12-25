@@ -68,31 +68,13 @@ jobs:
       APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Check the settings and write the App Store Connect key
+      - run: .github/release/set_options.sh
+      - uses: ./.github/actions/archive-ios
+      - run: .github/release/export_archive.sh
         env:
           APP_STORE_CONNECT_KEY: ${{ secrets.APP_STORE_CONNECT_KEY }}
           APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
           APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
-        run: |
-          .github/release/require.sh APP_ID APPLE_TEAM_ID \
-            APP_STORE_CONNECT_KEY APP_STORE_CONNECT_KEY_ID APP_STORE_CONNECT_ISSUER_ID
-          printf '%s\n' "$APP_STORE_CONNECT_KEY" > "$RUNNER_TEMP/key.p8"
-      - run: .github/release/set_options.sh
-      - uses: ./.github/actions/archive-ios
-      - name: Sign the archive with Apple's cloud certificate
-        env:
-          KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
-          ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
-        run: |
-          plutil -insert teamID -string "$APPLE_TEAM_ID" .github/release/export_options.plist
-          xcodebuild -exportArchive \
-            -archivePath build/ios/BlindTheGod.xcarchive \
-            -exportOptionsPlist .github/release/export_options.plist \
-            -exportPath build/ipa \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$RUNNER_TEMP/key.p8" \
-            -authenticationKeyID "$KEY_ID" \
-            -authenticationKeyIssuerID "$ISSUER_ID"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: app-store-${{ github.run_number }}

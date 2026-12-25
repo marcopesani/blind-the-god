@@ -44,7 +44,9 @@ The alias must be `upload`. If you lose this key,
 **App Store Connect key.** Open
 [Users and Access > Integrations](https://appstoreconnect.apple.com/access/integrations/api) and make a
 team key with the **Admin** role. Lower roles cannot use Apple's cloud certificate. The file can be downloaded one time only.
-With this key, Apple makes the certificate and the profile. You do not need to make them.
+With this key, Apple makes the certificate and the profile. You do not need to make them. Each run adds a new profile to the
+account. Apple also [makes a new certificate](https://developer.apple.com/help/account/certificates/cloud-managed-certificates/)
+when there is none, or when the current one ends in less than 90 days.
 
 **App records.** Register the app ID under
 [Identifiers](https://developer.apple.com/account/resources/identifiers/list), then create the app in App Store Connect
@@ -63,14 +65,21 @@ With this key, Apple makes the certificate and the profile. You do not need to m
    git tag v0.1.0 && git push origin v0.1.0
    ```
 
-3. On GitHub: Actions > Release, open the run and approve it. Look at what changed since the last release first.
+3. On GitHub: Actions > Release, open the run and approve it. First look at what changed since the last release, and check
+   that the commit is on `main`. A tag on another commit brings its own workflow, which may lack the check for this.
 4. The run makes a [release](https://github.com/marcopesani/blind-the-god/releases) with the `.ipa`. Everybody can
    download it.
 5. Upload the `.ipa` with [Transporter](https://apps.apple.com/app/transporter/id1450874784) on a Mac. It then appears in
    TestFlight.
 
-When a run fails, use "Re-run failed jobs". For a new build after an upload, raise the version and make a new tag:
-a re-run keeps the old build number, and Apple refuses it. Google Play is postponed, so its job is off.
+When a run fails, use "Re-run failed jobs". If only `publish` failed, it uses the `.ipa` that is already there.
+"Re-run all jobs" keeps the build number, and it stops at `publish` when the release exists already.
+Apple refuses a build number that it has. So for a new build after an upload, raise the version and make a new tag.
+Google Play is postponed, so its job is off.
+
+The approval helps only while nobody else can act as the owner on GitHub, such as an app or a token with the right to
+approve deployments. Removing the key from the disk early does not stop harmful code in the project or in its tools:
+such code could wait for the key on the same machine.
 
 ## Screenshots
 
