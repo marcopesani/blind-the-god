@@ -53,7 +53,8 @@ With this key, Apple makes the certificate and the profile. You do not need to m
 2. On GitHub: Actions > Release > Run workflow, on `main`.
 3. Download the two files from the bottom of the run page. They stay there for 90 days. On a public repository, any
    signed-in GitHub user can download them.
-4. Upload the `.aab` in Play Console, to a test track first. Upload the `.ipa` with
+4. Upload the `.aab` in Play Console, to a test track first. For iOS, tick "Upload the iOS build to TestFlight" in
+   step 2, once the app exists in App Store Connect. The first upload makes the app ID permanent. Or upload the `.ipa` with
    [Transporter](https://apps.apple.com/app/transporter/id1450874784) on a Mac. It then appears in TestFlight.
 
 To build again after an upload, start a new run. "Re-run jobs" keeps the old build number, and the stores refuse it.
