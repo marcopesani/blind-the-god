@@ -49,7 +49,9 @@ find_ruleset() {
 	report "No active ruleset is strong enough for $1"
 }
 # 15368 is GitHub Actions: without it, any app can report a check with the same name as passed.
-find_ruleset "main" branch refs/heads/main '(["pull_request", "non_fast_forward", "deletion"] - [.rules[].type] == [])
+find_ruleset "main" branch refs/heads/main '(["non_fast_forward", "deletion"] - [.rules[].type] == [])
+	and any(.rules[]; .type == "pull_request" and (.parameters | .required_approving_review_count >= 1
+		and .dismiss_stale_reviews_on_push and .require_last_push_approval))
 	and (["test", "android", "ios"] - [.rules[] | select(.type == "required_status_checks")
 		| .parameters.required_status_checks[] | select(.integration_id == 15368) | .context] == [])'
 find_ruleset "the version tags" tag 'refs/tags/v*' '["creation", "update", "deletion"] - [.rules[].type] == []'

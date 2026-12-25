@@ -1,3 +1,5 @@
 # The rulesets that a person has read in full on GitHub, with the list of who can bypass them. A workflow cannot see
 # that list. One line each: ID, a space, and the time of the last change. check_protection.sh prints both.
 # Any later change gives a new time, and stops the releases until the new line is here, by pull request.
+30517625 2026-12-25T20:01:10.298Z
+30517769 2026-12-25T20:03:34.478Z

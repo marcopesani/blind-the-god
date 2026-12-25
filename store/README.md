@@ -80,6 +80,11 @@ the last look fails, the build is already at Apple: open it in App Store Connect
 **The same file.** The signed app is saved once. The TestFlight workflow downloads that file, checks its app ID, number, signature and
 certificate, prints its SHA-256, and uploads it. It never signs again.
 
+**Which run it accepts.** The name `main` or `v0.1.0` does not prove that a run can be trusted. Before the approval, `check_source.sh` asks GitHub, and stops
+unless all of this is true: the run is from `release.yml` in this repository, by a version tag or by hand; its number fits the build; its commit is on `main`; it
+started after the last change of the environment and the rulesets; the owner approved the environment `app-store` in it; and its signing passed. So a
+build from before the protections, or from an older workflow without the approval, is never uploaded. After a change of a protection, make a new build.
+
 ### When something fails
 
 | What failed | What to do |
@@ -143,20 +148,34 @@ signing and uploading stay off when one is missing, weaker than here, or not rea
 | Environment `app-store`, administrators | "Allow administrators to bypass configured protection rules" off |
 | Environment `app-store`, deployment branches and tags | "Selected branches and tags": the branch `main` and the tag `v*`, nothing else |
 | Apple secrets | Only in that environment. None in the repository |
-| One active ruleset for branches, on `main`, without exclusions | Require a pull request (0 approvals when the owner works alone). Require the checks `test`, `android` and `ios`, each with the source GitHub Actions. Block force pushes. Restrict deletions. Bypass list empty |
+| One active ruleset for branches, on `main`, without exclusions | Require a pull request with 1 approval, dismiss old approvals after a push, and require approval of the last push. Require the checks `test`, `android` and `ios`, each with the source GitHub Actions. Block force pushes. Restrict deletions. Bypass list empty |
 | One active ruleset for tags, on `v*`, without exclusions | Restrict creations, updates and deletions. Bypass list: only the role "Repository admin" |
+
+**How the environment keeps the secrets away.** GitHub, not the workflow, compares the ref of the run with the allowed refs, and gives the secrets only to a job that
+names the environment, after the approval. A run on another branch or from a pull request (`refs/pull/...`) fails before its job starts,
+whatever its workflow says. The limit: a run on `main` or on a tag `v*` has the right ref, whatever its code does. That is why `main` and the tags need their own rules,
+and why the reviewer has to look at the commit.
 
 **After you make or change a ruleset**, run Release with "sign" once. It stops, and prints the ID and the time of the last change. Read
 the bypass list on GitHub, then add that line to `.github/release/rulesets.txt` by pull request. GitHub
 [shows the bypass list](https://docs.github.com/en/rest/repos/rules#get-a-repository-ruleset) only to those who can edit the ruleset, so the
 workflow cannot check it.
 
+**Who writes and who approves.** GitHub
+[does not let authors approve their own pull requests](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/approving-a-pull-request-with-required-reviews),
+and this ruleset also refuses the approval of the person who pushed last. So automation needs its own identity: a
+[machine account](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service#3-account-requirements) that is only a collaborator, opens the pull
+requests and pushes. The owner approves them, and no automation may act with the account of the owner. Do not lower the approvals to 0 and
+do not add a bypass to get around this: both also open the way for a program that acts as the owner.
+
 What stays open:
 
 - The approval is the real lock. The settings can change after the check, and an administrator can change all of them.
-- A program that acts as the owner may use the bypass for administrators, so the tag ruleset does not stop it. It still needs the approval.
+- A program that acts as the owner has the bypass for administrators, so the tag ruleset does not stop it. It still needs the approval.
 - GitHub [accepts an approval](https://docs.github.com/en/rest/actions/workflow-runs#review-pending-deployments-for-a-workflow-run) from a program that acts
-  as the reviewer, when its token has "Deployments: write", or the scope `repo` for older tokens. Do not give either to an automation.
+  as the reviewer, when its token has "Deployments: write", or the scope `repo` for older tokens. So the approval is only a barrier against
+  programs without them. A program that uses a browser with the owner logged in can approve too.
+- With "Administration: write" a program can change the rules, and with "Environments: write" the secrets. Do not give these to an automation either.
 - The documentation does not say if a change of only the bypass list also changes the time of a ruleset.
 - Before you approve, look at the commit and at the changes in `.github/`.
 

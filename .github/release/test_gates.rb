@@ -58,10 +58,11 @@ scenario "a build without signing goes on from any branch", ok, out
 ENVIRONMENT = { name: "app-store", can_admins_bypass: false, deployment_branch_policy: { protected_branches: false, custom_branch_policies: true },
   protection_rules: [{ type: "required_reviewers", reviewers: [{ type: "User", reviewer: { login: "owner" } }] }, { type: "branch_policy" }] }
 REFS = [{ name: "main", type: "branch" }, { name: "v*", type: "tag" }]
+REVIEW = { required_approving_review_count: 1, dismiss_stale_reviews_on_push: true, require_last_push_approval: true }
 CHECKS = %w[test android ios].map { |name| { context: name, integration_id: 15368 } }
 MAIN = { id: 1, target: "branch", enforcement: "active", updated_at: "2026-01-01T00:00:00Z",
   conditions: { ref_name: { include: ["refs/heads/main"], exclude: [] } },
-  rules: [{ type: "deletion" }, { type: "non_fast_forward" }, { type: "pull_request" },
+  rules: [{ type: "deletion" }, { type: "non_fast_forward" }, { type: "pull_request", parameters: REVIEW },
     { type: "required_status_checks", parameters: { required_status_checks: CHECKS } }] }
 TAGS = { id: 2, target: "tag", enforcement: "active", updated_at: "2026-01-01T00:00:00Z",
   conditions: { ref_name: { include: ["refs/tags/v*"], exclude: [] } }, rules: [{ type: "creation" }, { type: "update" }, { type: "deletion" }] }
@@ -92,6 +93,9 @@ def reviewers(*list) = ENVIRONMENT.merge(protection_rules: [{ type: "required_re
 def checks(list) = without(MAIN, "required_status_checks").then { |ruleset|
   ruleset.merge(rules: ruleset[:rules] + [{ type: "required_status_checks", parameters: { required_status_checks: list } }]) }
 
+def review(change) = without(MAIN, "pull_request").then { |ruleset|
+  ruleset.merge(rules: ruleset[:rules] + [{ type: "pull_request", parameters: REVIEW.merge(change) }]) }
+
 ok, out = protection
 scenario "with every rule in place, the Apple secrets can be used", ok, out
 owner = { type: "User", reviewer: { login: "owner" } }
@@ -114,6 +118,9 @@ weak_tags = "strong enough for the version tags"
   "a ruleset for another branch" => [{ main: covering(MAIN, ["refs/heads/other"]) }, weak_main],
   "a ruleset that leaves out main" => [{ main: covering(MAIN, ["refs/heads/main"], ["refs/heads/m*"]) }, weak_main],
   "a main without pull requests" => [{ main: without(MAIN, "pull_request") }, weak_main],
+  "a main that nobody has to approve" => [{ main: review(required_approving_review_count: 0) }, weak_main],
+  "an approval that stays after new commits" => [{ main: review(dismiss_stale_reviews_on_push: false) }, weak_main],
+  "an approval by the person who pushed last" => [{ main: review(require_last_push_approval: false) }, weak_main],
   "a main without checks" => [{ main: without(MAIN, "required_status_checks") }, weak_main],
   "a main with one check missing" => [{ main: checks(CHECKS.first(2)) }, weak_main],
   "a check with a similar name" => [{ main: checks(CHECKS.first(2) + [{ context: "ios-old", integration_id: 15368 }]) }, weak_main],
@@ -130,6 +137,53 @@ weak_tags = "strong enough for the version tags"
 }.each do |name, (settings, message)|
   ok, out = protection(**settings)
   scenario "#{name} stops the run", !ok && out.include?(message), out
+end
+
+# --- The run that made the app
+
+RUN = { path: ".github/workflows/release.yml", head_repository: { full_name: "owner/b" }, event: "push", head_branch: "v1.2.0", head_sha: "abc",
+  run_number: 7, created_at: "2026-03-01T00:00:00Z", conclusion: "failure" }
+APPROVAL = { state: "approved", user: { login: "owner" }, environments: [{ name: "app-store" }] }
+
+def source(run: {}, compare: "behind", approvals: [APPROVAL], changed: "2026-02-01T00:00:00.123Z", sign: "success", number: "5", build: "7.1", missing: nil)
+  Dir.mktmpdir do |folder|
+    { "actions/runs/5" => RUN.merge(run), "compare/main...abc" => { status: compare },
+      "environments/app-store" => { updated_at: "2026-01-01T00:00:00Z" }, "rulesets?per_page=100" => [{ updated_at: changed }],
+      "actions/runs/5/approvals" => approvals, "actions/runs/5/jobs?filter=all&per_page=100" => { jobs: [{ name: "iOS, sign", conclusion: sign }] } }
+      .except(missing).each { |path, data| File.write("#{folder}/#{path.tr("/", "_")}", data.to_json) }
+    File.write("#{folder}/gh", "#!/bin/sh\ncat \"#{folder}/$(echo \"${2#repos/owner/b/}\" | tr / _)\"\n", perm: 0o755)
+    env = { "PATH" => "#{folder}:#{ENV["PATH"]}", "GITHUB_REPOSITORY" => "owner/b", "GITHUB_REPOSITORY_OWNER" => "owner" }
+    output, status = Open3.capture2e(env, ".github/release/check_source.sh", number, build)
+    [status.success?, output]
+  end
+end
+
+ok, out = source
+scenario "an app from an approved tag run can be sent, also when its upload failed", ok, out
+ok, out = source(run: { event: "workflow_dispatch", head_branch: "main" }, compare: "identical")
+scenario "an app from an approved run by hand on main can be sent", ok, out
+{
+  "another workflow" => [{ run: { path: ".github/workflows/other.yml" } }, "not from the Release workflow"],
+  "a run of a fork" => [{ run: { head_repository: { full_name: "other/b" } } }, "not from the Release workflow"],
+  "a run on another branch" => [{ run: { event: "workflow_dispatch", head_branch: "main-2" } }, "not started by"],
+  "a push to main" => [{ run: { head_branch: "main" } }, "not started by"],
+  "a pull request from a branch called main" => [{ run: { event: "pull_request", head_branch: "main" } }, "not started by"],
+  "a build number of another run" => [{ build: "71.1" }, "does not belong"],
+  "a build number from before the attempts were counted" => [{ build: "7" }, "does not belong"],
+  "a tag on a commit outside main" => [{ compare: "diverged" }, "not on main"],
+  "a tag on a commit ahead of main" => [{ compare: "ahead" }, "not on main"],
+  "a run from before the last change of the protections" => [{ changed: "2026-03-02T00:00:00Z" }, "older than"],
+  "a run without an approval" => [{ approvals: [] }, "did not approve"],
+  "an approval by someone else" => [{ approvals: [APPROVAL.merge(user: { login: "other" })] }, "did not approve"],
+  "an approval for another environment" => [{ approvals: [APPROVAL.merge(environments: [{ name: "other" }])] }, "did not approve"],
+  "a rejected run" => [{ approvals: [APPROVAL, APPROVAL.merge(state: "rejected")] }, "did not approve"],
+  "a run whose signing failed" => [{ sign: "failure" }, "did not succeed"],
+  "a run number that is a path" => [{ number: "5/../6" }, "has to be a number"],
+  "an environment that is gone" => [{ missing: "environments/app-store" }, "does not show"],
+  "approvals that GitHub does not show" => [{ missing: "actions/runs/5/approvals" }, "does not show"],
+}.each do |name, (settings, message)|
+  ok, out = source(**settings)
+  scenario "#{name} is not a source", !ok && out.include?(message), out
 end
 
 # --- What is sent to Apple
