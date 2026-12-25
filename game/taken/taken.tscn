@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/taken/taken.gd" id="taken"]
+[ext_resource type="Script" path="res://game/safe_area.gd" id="safe"]
+[ext_resource type="Texture2D" path="res://game/art/taken.webp" id="picture"]
+
+[node name="Taken" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("taken")
+
+[node name="Picture" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("picture")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="SafeArea" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("safe")
+
+[node name="Rows" type="VBoxContainer" parent="SafeArea"]
+layout_mode = 2
+size_flags_vertical = 8
+theme_override_constants/separation = 30
+
+[node name="Title" type="Label" parent="SafeArea/Rows"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "You were taken"
+horizontal_alignment = 1
+
+[node name="Score" type="Label" parent="SafeArea/Rows"]
+layout_mode = 2
+theme_type_variation = &"OutlinedLabel"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Again" type="Button" parent="SafeArea/Rows"]
+custom_minimum_size = Vector2(760, 170)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Rise again"
+
+[node name="Space" type="Control" parent="SafeArea/Rows"]
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+
+[connection signal="pressed" from="SafeArea/Rows/Again" to="." method="_on_again_pressed"]

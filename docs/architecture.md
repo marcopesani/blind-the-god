@@ -63,12 +63,12 @@ the altar 5, effects 10, hand and other controls 15, glass of the screen 20, big
 
 ## Cues of the battle
 
-`points[0]` is where it happens, in stage units.
+`points[0]` is where it happens, in stage units. `text` holds words to show there, for the magics, the god and the cards.
 
 | Name | When | More |
 |---|---|---|
 | `night` | The night starts | |
-| `throw` | An eye or an aimed card leaves the claws. With a card, `throw_<card>` instead | |
+| `throw` | An eye or an aimed card leaves the claws. With a card, `throw_<card>` instead | `targets`: the eyes that an aimed card will hit |
 | `stick` | A thrown eye stays on the mass. With an aimed card that is not an eye, `land_<card>` instead | |
 | `fire`, `acid`, `frost`, `bolt`, `rot`, `void` | A group bursts | `points`: the cells, the thrown eye first. `targets`: what it reached, in order. `strength`: the power of its rite |
 | `eye_match`, `eye_fire`, `eye_nail`, ... | One eye dies, with what killed it | `strength`: its place in the order. `colour`: its iris |
@@ -79,10 +79,12 @@ the altar 5, effects 10, hand and other controls 15, glass of the screen 20, big
 | `blood` | Blood flies to the flask | `targets[0]`: the flask. `strength`: how much |
 | `score` | Points are won | `strength`: how many |
 | `snuff`, `relight` | A candle goes out, or burns again | |
-| `god_lean`, `god_grow`, `god_sew`, `god_drink`, `god_lunge`, `god_barred` | The god moves | |
+| `god_lean`, `god_grow`, `god_sew`, `god_drink`, `god_lunge`, `god_barred` | The god moves | `targets[0]`: its eye. `god_drink` starts at the flask |
 | `grown`, `sewn` | The god grew or sewed one eye | |
 | `pick`, `arm`, `swap` | A card is touched, an aimed card is in the claws, the eyes change places | |
-| `play_<card>`, `rite` | A card works at once. A rite also hangs itself on the wire | `rite`: `colour` |
+| `play_<card>` | A spell works at once | `text`: its title |
+| `rite` | A rite hangs itself on the wire | `points[0]`: its place there. `text`: its title |
+| `flare` | A rite helped | `targets[0]`: where |
 | `burn` | A card burns on the flask | |
 | `ready` | The blood is now enough for one more card | |
 | `cleared`, `taken` | The night is won or lost | |
