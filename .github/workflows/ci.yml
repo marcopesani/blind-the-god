@@ -18,6 +18,7 @@ jobs:
       - uses: ./.github/actions/setup-godot
       - run: godot --headless --import
       - run: godot --headless -s addons/gut/gut_cmdln.gd
+      - run: ruby .github/release/test_gates.rb
 
   android:
     runs-on: ubuntu-24.04
@@ -49,7 +50,7 @@ jobs:
       - name: Fill in fake release values (nothing is signed)
         env:
           APP_ID: dev.ci.blindthegod
-          BUILD_NUMBER: ${{ github.run_number }}
+          BUILD_NUMBER: ${{ github.run_number }}.${{ github.run_attempt }}
           APPLE_TEAM_ID: ABCDE12XYZ
         run: .github/release/set_options.sh
       - uses: ./.github/actions/archive-ios
@@ -58,5 +59,7 @@ jobs:
           plist=build/ios/BlindTheGod.xcarchive/Products/Applications/BlindTheGod.app/Info.plist
           plutil -p "$plist"
           test "$(plutil -extract CFBundleIdentifier raw "$plist")" = dev.ci.blindthegod
-          test "$(plutil -extract CFBundleVersion raw "$plist")" = ${{ github.run_number }}
+          test "$(plutil -extract CFBundleVersion raw "$plist")" = ${{ github.run_number }}.${{ github.run_attempt }}
           test "$(plutil -extract CFBundleDisplayName raw "$plist")" = "Blind the God"
+      - name: Test the signing script with a fake certificate
+        run: ruby .github/release/test_signing.rb

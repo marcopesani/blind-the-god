@@ -1,0 +1,4 @@
+# Approved signing certificates, as SHA-1 fingerprints. These are public: every signed app carries one.
+# A new certificate works only after its line is merged here. See store/README.md, section "Signing".
+# Apple's cloud certificate, ends 2027-12-25. It signed builds 2, 3 and 4.
+6F62E045A1D82BC9FED60DB9F67B3CF450C381BC

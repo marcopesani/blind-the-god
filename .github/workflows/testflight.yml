@@ -1,0 +1,70 @@
+name: TestFlight
+
+# Sends one signed iOS app, made by the Release workflow, to TestFlight. It signs nothing and builds nothing.
+# Without "upload" it only checks the file and asks Apple to validate it.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: The Release run that made the app (the number at the end of its address)
+        required: true
+      build:
+        description: The build number, from the name of the file (app-store-NUMBER)
+        required: true
+      upload:
+        description: Upload it. Testers in automatic groups get it at once
+        type: boolean
+        default: false
+  workflow_call:
+    inputs:
+      run_id: { type: string, required: true }
+      build: { type: string, required: true }
+      upload: { type: boolean, required: true }
+
+permissions:
+  contents: read
+  actions: read
+
+# Two uploads at the same time could send the same build twice.
+concurrency:
+  group: testflight
+
+jobs:
+  testflight:
+    name: ${{ inputs.upload && 'Upload' || 'Validate only' }}
+    # This line only avoids mistakes. The environment is what keeps the key away from other branches: store/README.md.
+    environment: app-store
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      APP_ID: ${{ vars.APP_ID }}
+      BUILD: ${{ inputs.build }}
+      RUN_ID: ${{ inputs.run_id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check that the Release workflow made the app, from main or a version tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          made_by=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" --jq '.path + " " + .head_branch')
+          echo "$made_by"
+          echo "$made_by" | grep -Eqx '\.github/workflows/release\.yml (main|v[0-9.]+)'
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: app-store-${{ inputs.build }}
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: build/ipa
+      - id: app
+        run: .github/release/check_ipa.sh build/ipa/BlindTheGod.ipa "$BUILD"
+      - name: Check, validate and upload
+        env:
+          APP_STORE_CONNECT_KEY: ${{ secrets.APP_STORE_CONNECT_KEY }}
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          VERSION: ${{ steps.app.outputs.version }}
+          UPLOAD: ${{ inputs.upload }}
+        run: .github/release/send_ipa.sh build/ipa/BlindTheGod.ipa "$VERSION" "$BUILD"
