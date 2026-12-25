@@ -63,10 +63,7 @@ func _init(night: int, cards: Array[StringName], chance: Dice, start_score := 0)
 ## All that a throw at this angle would do, in radians. A quarter turn is straight up.
 func plan(angle: float) -> Shot:
 	var dir := Vector2(cos(angle), -sin(angle))
-	match armed.name if armed else &"":
-		&"swarm": return _plan_swarm()
-		&"nail": return _plan_nail(dir)
-	return _plan_throw(dir)
+	return armed.plan(self, dir) if armed else match_eyes(fly(dir), [loaded])
 
 
 ## Plays out what was planned.
@@ -78,7 +75,7 @@ func land(shot: Shot) -> Landing:
 	landing.gained = burst * 10 + shot.struck.size() * 15 + 10 * falls * (falls + 1) + shot.slain.size() * 500
 	if armed:
 		_pay(armed)
-	_bleed(burst + falls * (2 + power_of(&"thirst")) + shot.slain.size() * HEART_BLOOD)
+	bleed(burst + falls * (2 + power_of(&"thirst")) + shot.slain.size() * HEART_BLOOD)
 	if not shot.free:
 		candles += shot.relit - 1
 
@@ -110,48 +107,27 @@ func swap_eyes() -> void:
 	next = held
 
 
-func _plan_throw(dir: Vector2) -> Shot:
+## The way of the eye in the claws, before it matches anything.
+func fly(dir: Vector2) -> Shot:
 	var flight := board.flight(dir)
 	var shot := Shot.new()
 	shot.points = flight.points
 	shot.cell = flight.cell
-	var colours: Array[int] = [loaded]
-	if armed:      # the mirror eye matches every colour that it touches
-		colours.assign(board.eyes_beside(shot.cell).filter(func(eye: Eye) -> bool: return eye.is_open()) \
-				.map(func(eye: Eye) -> int: return eye.hue))
+	shot.hue = loaded
+	return shot
+
+
+## Bursts the groups that the thrown eye makes with these colours, and all that follows.
+func match_eyes(shot: Shot, colours: Array[int]) -> Shot:
 	for hue in colours:
 		var cells := board.flood([shot.cell], func(eye: Eye) -> bool: return eye.is_open() and eye.hue == hue)
 		if cells.size() > 2:
 			shot.groups[hue] = cells
-	return _foresee(shot)
-
-
-## Goes straight through until the wall or the roof.
-func _plan_nail(dir: Vector2) -> Shot:
-	var reach := minf(board.distance_to_wall(Board.CANNON, dir), board.distance_to_roof(Board.CANNON, dir))
-	var shot := Shot.new()
-	shot.points.append(Board.CANNON + dir * reach)
-	var hits: Array[Eye] = board.eyes.values().filter(func(eye: Eye) -> bool:
-		var offset := board.centre(eye.cell) - Board.CANNON
-		var along := offset.dot(dir)
-		return along > 0 and along < reach + 0.5 and absf(offset.cross(dir)) < 0.55)
-	return _foresee(shot, hits)
-
-
-## Flies eat the eight lowest eyes.
-func _plan_swarm() -> Shot:
-	var lowest: Array[Eye] = []
-	for row in range(Board.LIMIT, -1, -1):
-		for eye: Eye in board.eyes.values():
-			if eye.cell.y == row and not eye.is_heart() and lowest.size() < 8:
-				lowest.append(eye)
-	var shot := Shot.new()
-	shot.free = true
-	return _foresee(shot, lowest)
+	return foresee(shot)
 
 
 ## Fills in all that follows from the groups of the shot and from the direct hits of an aimed card.
-func _foresee(shot: Shot, hits: Array[Eye] = []) -> Shot:
+func foresee(shot: Shot, hits: Array[Eye] = []) -> Shot:
 	for hue in shot.groups:
 		for cell: Vector2i in shot.groups[hue].slice(1):
 			shot.matched.append(board.eyes[cell])
@@ -161,11 +137,12 @@ func _foresee(shot: Shot, hits: Array[Eye] = []) -> Shot:
 	var turned: Dictionary[Eye, bool] = {}
 	for hue in shot.groups:
 		var cells: Array[Vector2i] = shot.groups[hue]
-		var magic := Magic.NAMES[hue]
-		var power := power_of(magic)
+		var magic := Magic.of(hue)
+		var by := Magic.NAMES[hue]
+		var power := power_of(by)
 		var beside := board.around(cells, 1)
 		var reached: Dictionary[Eye, bool] = {}      # a group hits a heart once, however it reaches it
-		for eye in Magic.strikes(hue, board, cells, power):
+		for eye in magic.strikes(board, cells, power):
 			reached[eye] = true
 		for eye in beside:
 			if eye.is_heart():
@@ -173,11 +150,11 @@ func _foresee(shot: Shot, hits: Array[Eye] = []) -> Shot:
 			elif eye.sewn:
 				opened[eye] = true
 		for eye in reached:
-			_strike(shot, eye, magic, 1 + power)
-		for eye in Magic.turns(hue, board, cells, power):
+			_strike(shot, eye, by, 1 + power)
+		for eye in magic.turns(board, cells, power):
 			if not eye.is_heart():
 				turned[eye] = true
-		shot.relit += Magic.relights(hue, cells, power)
+		shot.relit += magic.relights(cells, power)
 	shot.relit = mini(shot.relit, candles_full - candles + 1)
 
 	for heart: Eye in shot.wounds.keys():
@@ -206,8 +183,7 @@ func _strike(shot: Shot, eye: Eye, by: StringName, force := 1) -> void:
 
 func _change_board(shot: Shot) -> void:
 	if shot.cell != Board.NOWHERE and shot.groups.is_empty():
-		var kin := board.eyes_beside(shot.cell).filter(func(eye: Eye) -> bool: return eye.is_open())
-		board.add(Eye.new(shot.cell, kin[0].hue if armed and kin else loaded))
+		board.add(Eye.new(shot.cell, shot.hue))
 	board.remove(shot.matched)
 	board.remove(shot.struck.keys())
 	board.remove(shot.slain)
@@ -241,7 +217,7 @@ func power_of(rite: StringName) -> int:
 
 
 func price(card: Card) -> int:
-	return maxi(0, Card.COSTS[card.name] - 2 * power_of(&"needle"))
+	return maxi(0, card.cost - 2 * power_of(&"needle"))
 
 
 func can_afford(card: Card) -> bool:
@@ -250,31 +226,24 @@ func can_afford(card: Card) -> bool:
 
 ## Uses a rite, or a spell that works at once.
 func play(card: Card) -> void:
-	assert(card.kind() != Card.SHOT and can_afford(card))
+	assert(card.kind != Card.SHOT and can_afford(card))
 	_pay(card)
-	if card.kind() == Card.RITE:
+	if card.kind == Card.RITE:
 		boons[card.name] = power_of(card.name) + 1
 		deck.draw()
-	match card.name:
-		&"tallow":
-			candles_full += 1
-			candles += 1
-		&"vein": _bleed(6)
-		&"bone": deck.swap_hand()
-		&"door": barred += 1
-		&"dark": candles = candles_full
+	card.play(self)
 
 
 ## Puts an aimed card in the claws, for the next throw. Set [member armed] to null to take it back.
 func arm(card: Card) -> void:
-	assert(card.kind() == Card.SHOT and can_afford(card))
+	assert(card.kind == Card.SHOT and can_afford(card))
 	armed = card
 
 
 ## Gives up a card for blood.
 func burn(card: Card) -> void:
 	deck.burn(card)
-	_bleed(BURN_BLOOD)
+	bleed(BURN_BLOOD)
 
 
 func _pay(card: Card) -> void:
@@ -282,7 +251,8 @@ func _pay(card: Card) -> void:
 	deck.use(card)
 
 
-func _bleed(amount: int) -> void:
+## Gives blood to the player.
+func bleed(amount: int) -> void:
 	blood = mini(BLOOD_MAX, blood + amount)
 
 #endregion

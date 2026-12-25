@@ -28,7 +28,7 @@ func can_use(deck: Array[StringName]) -> bool:
 ## Three different cards to choose from after a night, only for colours of the next one.
 ## One is new to the player, if there is any.
 func offer(chance: Dice) -> Array[StringName]:
-	var pool := Card.COSTS.keys().filter(func(card: StringName) -> bool:
+	var pool := Card.all().filter(func(card: StringName) -> bool:
 		return Magic.NAMES.find(card) < Layout.hues_of(night + 1) and cards.count(card) < COPIES)
 	chance.shuffle(pool)
 	var fresh := pool.find_custom(func(card: StringName) -> bool: return card not in cards)

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="EyeFace" format=3]
+
+[ext_resource type="Texture2D" path="res://game/art/icons.webp" id="1_x2psv"]
+[ext_resource type="Texture2D" path="res://game/art/iris.webp" id="2_g8qdn"]
+[ext_resource type="Script" path="res://content/eye_face.gd" id="3_o61qe"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ydwkx"]
+atlas = ExtResource("1_x2psv")
+region = Rect2(256, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rc70x"]
+atlas = ExtResource("2_g8qdn")
+region = Rect2(336, 0, 168, 168)
+filter_clip = true
+
+[resource]
+script = ExtResource("3_o61qe")
+title = "Frost"
+icon = SubResource("AtlasTexture_ydwkx")
+iris = SubResource("AtlasTexture_rc70x")
+white = Color(0.8862745, 0.9411765, 0.9647059, 1)
+colour = Color(0.16862746, 0.57254905, 0.8627451, 1)
+glow = Color(0.6039216, 0.8627451, 1, 1)

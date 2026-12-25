@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="EyeFace" format=3]
+
+[ext_resource type="Texture2D" path="res://game/art/icons.webp" id="1_ln6pq"]
+[ext_resource type="Texture2D" path="res://game/art/iris.webp" id="2_dg80i"]
+[ext_resource type="Script" path="res://content/eye_face.gd" id="3_0p6e3"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4ej3e"]
+atlas = ExtResource("1_ln6pq")
+region = Rect2(0, 128, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_72tbg"]
+atlas = ExtResource("2_dg80i")
+region = Rect2(168, 168, 168, 168)
+filter_clip = true
+
+[resource]
+script = ExtResource("3_0p6e3")
+title = "Rot"
+icon = SubResource("AtlasTexture_4ej3e")
+iris = SubResource("AtlasTexture_72tbg")
+white = Color(0.9019608, 0.9372549, 0.76862746, 1)
+colour = Color(0.24705882, 0.68235296, 0.2901961, 1)
+glow = Color(0.54901963, 0.96862745, 0.49411765, 1)

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="CardFace" format=3]
+
+[ext_resource type="Texture2D" path="res://game/art/mirror.webp" id="1_imr0a"]
+[ext_resource type="Script" path="res://content/eye_face.gd" id="2_mm420"]
+[ext_resource type="Texture2D" path="res://game/art/cards.webp" id="3_efjkw"]
+[ext_resource type="Script" path="res://content/card_face.gd" id="4_apji6"]
+
+[sub_resource type="Resource" id="Resource_sp3vf"]
+script = ExtResource("2_mm420")
+title = "Mirror eye"
+iris = ExtResource("1_imr0a")
+white = Color(0.95686275, 0.95686275, 0.98039216, 1)
+colour = Color(0.8117647, 0.8392157, 0.9019608, 1)
+glow = Color(1, 1, 1, 1)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p638t"]
+atlas = ExtResource("3_efjkw")
+region = Rect2(782, 526, 228, 228)
+filter_clip = true
+
+[resource]
+script = ExtResource("4_apji6")
+title = "Mirror eye"
+words = "Matches every colour it touches."
+details = "Matches every colour it touches."
+picture = SubResource("AtlasTexture_p638t")
+eye = SubResource("Resource_sp3vf")

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="NightNews" format=3]
+
+[ext_resource type="Texture2D" path="res://game/art/icons.webp" id="1_2026t"]
+[ext_resource type="Script" path="res://content/night_news.gd" id="2_3nxa1"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c5sw8"]
+atlas = ExtResource("1_2026t")
+region = Rect2(128, 128, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vukmi"]
+atlas = ExtResource("1_2026t")
+region = Rect2(384, 384, 128, 128)
+filter_clip = true
+
+[resource]
+script = ExtResource("2_3nxa1")
+lines = PackedStringArray("Violet tears out a whole row.", "It can now lunge two rows at once.")
+icons = Array[Texture2D]([SubResource("AtlasTexture_c5sw8"), SubResource("AtlasTexture_vukmi")])

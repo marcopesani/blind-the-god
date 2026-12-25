@@ -13,7 +13,7 @@ func test_nail_goes_through_a_whole_line() -> void:
 	assert_eq(shot.struck.size(), 2)
 	assert_eq(shot.wounds.values(), [1] as Array[int])
 	night.land(shot)
-	assert_eq(night.blood, Night.BLOOD_START - Card.COSTS[&"nail"])
+	assert_eq(night.blood, Night.BLOOD_START - Card.named(&"nail").cost)
 	assert_null(night.armed)
 
 
@@ -68,10 +68,10 @@ func test_hand_holds_three_cards() -> void:
 # then its power rises, a card is drawn, and the rite does not come back when the god moves.
 func test_rite_stays_until_the_night_ends() -> void:
 	var night := Table.night(["r......H."])
-	night.deck.pile.append(Card.new(&"dark"))
+	night.deck.pile.append(Card.named(&"dark"))
 	night.play(Table.give(night, &"acid"))
 	assert_eq(night.power_of(&"acid"), 1)
-	assert_eq(night.blood, Night.BLOOD_START - Card.COSTS[&"acid"])
+	assert_eq(night.blood, Night.BLOOD_START - Card.named(&"acid").cost)
 	assert_eq(Table.names(night.deck.hand), [&"dark"] as Array[StringName])
 	night.deck.new_round()
 	assert_eq(night.deck.pile.size() + night.deck.hand.size(), 1)
@@ -106,7 +106,7 @@ func test_flask_has_a_limit() -> void:
 func test_old_bone_swaps_the_hand() -> void:
 	var night := Table.night(["r......H."])
 	for card_name: StringName in [&"fire", &"acid", &"frost", &"bolt"]:
-		night.deck.pile.append(Card.new(card_name))
+		night.deck.pile.append(Card.named(card_name))
 	Table.give(night, &"nail")
 	night.play(Table.give(night, &"bone"))
 	assert_eq(Table.names(night.deck.hand), [&"bolt", &"frost", &"acid"] as Array[StringName])
@@ -131,11 +131,11 @@ func test_candle_cards() -> void:
 func test_sharp_tools_lower_every_price() -> void:
 	var night := Table.night(["r......H."])
 	night.blood = 7
-	assert_false(night.can_afford(Card.new(&"nail")))
+	assert_false(night.can_afford(Card.named(&"nail")))
 	night.boons[&"needle"] = 2
-	assert_eq(night.price(Card.new(&"nail")), 4)
-	assert_true(night.can_afford(Card.new(&"nail")))
-	assert_eq(night.price(Card.new(&"frost")), 0)
+	assert_eq(night.price(Card.named(&"nail")), 4)
+	assert_true(night.can_afford(Card.named(&"nail")))
+	assert_eq(night.price(Card.named(&"frost")), 0)
 
 
 # Given thirst,

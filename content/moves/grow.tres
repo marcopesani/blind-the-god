@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MoveFace" format=3]
+
+[ext_resource type="Texture2D" path="res://game/art/icons.webp" id="1_qdhd4"]
+[ext_resource type="Script" path="res://content/move_face.gd" id="2_bt21l"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_i247x"]
+atlas = ExtResource("1_qdhd4")
+region = Rect2(0, 384, 128, 128)
+filter_clip = true
+
+[resource]
+script = ExtResource("2_bt21l")
+warning = "its hearts grow many eyes"
+cry = "The hearts swell"
+icon = SubResource("AtlasTexture_i247x")

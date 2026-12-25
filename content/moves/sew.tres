@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MoveFace" format=3]
+
+[ext_resource type="Texture2D" path="res://game/art/icons.webp" id="1_xg6sb"]
+[ext_resource type="Script" path="res://content/move_face.gd" id="2_w84it"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hx48f"]
+atlas = ExtResource("1_xg6sb")
+region = Rect2(128, 384, 128, 128)
+filter_clip = true
+
+[resource]
+script = ExtResource("2_w84it")
+warning = "it sews five eyes shut"
+cry = "It sews"
+icon = SubResource("AtlasTexture_hx48f")

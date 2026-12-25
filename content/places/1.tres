@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="Place" format=3]
+
+[ext_resource type="Texture2D" path="res://game/art/nave1.webp" id="1_t3rsj"]
+[ext_resource type="Script" path="res://content/place.gd" id="2_dkl6x"]
+
+[resource]
+script = ExtResource("2_dkl6x")
+picture = ExtResource("1_t3rsj")

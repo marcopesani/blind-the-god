@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="EyeFace" format=3]
+
+[ext_resource type="Texture2D" path="res://game/art/icons.webp" id="1_oqf50"]
+[ext_resource type="Texture2D" path="res://game/art/iris.webp" id="2_vq510"]
+[ext_resource type="Script" path="res://content/eye_face.gd" id="3_11war"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pp15c"]
+atlas = ExtResource("1_oqf50")
+region = Rect2(128, 128, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7amjh"]
+atlas = ExtResource("2_vq510")
+region = Rect2(336, 168, 168, 168)
+filter_clip = true
+
+[resource]
+script = ExtResource("3_11war")
+title = "Void"
+icon = SubResource("AtlasTexture_pp15c")
+iris = SubResource("AtlasTexture_7amjh")
+white = Color(0.93333334, 0.8627451, 0.95686275, 1)
+colour = Color(0.6509804, 0.24705882, 0.8392157, 1)
+glow = Color(0.8392157, 0.54901963, 1, 1)

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="EyeFace" format=3]
+
+[ext_resource type="Texture2D" path="res://game/art/icons.webp" id="1_vq55d"]
+[ext_resource type="Texture2D" path="res://game/art/iris.webp" id="2_giykt"]
+[ext_resource type="Script" path="res://content/eye_face.gd" id="3_h3i0g"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bck6u"]
+atlas = ExtResource("1_vq55d")
+region = Rect2(0, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u3253"]
+atlas = ExtResource("2_giykt")
+region = Rect2(0, 0, 168, 168)
+filter_clip = true
+
+[resource]
+script = ExtResource("3_h3i0g")
+title = "Fire"
+icon = SubResource("AtlasTexture_bck6u")
+iris = SubResource("AtlasTexture_u3253")
+white = Color(1, 0.9137255, 0.8745098, 1)
+colour = Color(0.84705883, 0.078431375, 0.11372549, 1)
+glow = Color(1, 0.47843137, 0.32156864, 1)

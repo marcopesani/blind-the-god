@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardFace" format=3]
+
+[ext_resource type="Texture2D" path="res://game/art/cards.webp" id="1_u42vr"]
+[ext_resource type="Script" path="res://content/card_face.gd" id="2_fj7bj"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kr4la"]
+atlas = ExtResource("1_u42vr")
+region = Rect2(526, 782, 228, 228)
+filter_clip = true
+
+[resource]
+script = ExtResource("2_fj7bj")
+title = "Iron door"
+words = "It misses its next turn."
+details = "It misses its next turn. Works once a night."
+picture = SubResource("AtlasTexture_kr4la")

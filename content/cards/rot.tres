@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardFace" format=3]
+
+[ext_resource type="Texture2D" path="res://game/art/cards.webp" id="1_xc1nk"]
+[ext_resource type="Script" path="res://content/card_face.gd" id="2_isay2"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q7be0"]
+atlas = ExtResource("1_xc1nk")
+region = Rect2(14, 270, 228, 228)
+filter_clip = true
+
+[resource]
+script = ExtResource("2_isay2")
+title = "Plague"
+words = "Rot spreads further and hurts hearts more."
+details = "All night: rot spreads one step further and hits hearts harder."
+picture = SubResource("AtlasTexture_q7be0")

@@ -7,6 +7,8 @@ extends RefCounted
 var points: PackedVector2Array = [Board.CANNON]
 ## Where the thrown eye stops. [constant Board.NOWHERE] when no eye is thrown.
 var cell := Board.NOWHERE
+## Its colour when it stays there.
+var hue := Magic.NONE
 ## Cells of each burst by colour, the thrown eye first.
 var groups: Dictionary[int, Array] = {}
 ## Costs no candle and draws no card.

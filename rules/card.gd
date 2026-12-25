@@ -1,6 +1,6 @@
 class_name Card
 extends RefCounted
-## One card of the deck, and the table of all cards. Costs are in blood.
+## One card of the deck. Each card is a script in rules/cards/, and the file name is its name.
 
 ## Works at once.
 const SPELL := &"spell"
@@ -11,30 +11,40 @@ const RITE := &"rite"
 ## A spell that works one time in a night.
 const ONCE := &"once"
 
-const COSTS: Dictionary[StringName, int] = {
-	&"fire": 5, &"acid": 4, &"frost": 3, &"bolt": 4, &"rot": 3, &"void": 5,
-	&"thirst": 3, &"needle": 4, &"tallow": 4,
-	&"vein": 0, &"nail": 8, &"mirror": 6, &"swarm": 10,
-	&"bone": 1, &"door": 8, &"dark": 6,
-}
-const KINDS: Dictionary[StringName, StringName] = {
-	&"fire": RITE, &"acid": RITE, &"frost": RITE, &"bolt": RITE, &"rot": RITE, &"void": RITE,
-	&"thirst": RITE, &"needle": RITE, &"tallow": RITE,
-	&"vein": SPELL, &"nail": SHOT, &"mirror": SHOT, &"swarm": SHOT,
-	&"bone": SPELL, &"door": ONCE, &"dark": ONCE,
-}
+const FOLDER := "res://rules/cards/"
 
 var name: StringName
+## In blood.
+var cost: int
+var kind: StringName
 
 
-func _init(card_name: StringName) -> void:
-	name = card_name
+static func named(card_name: StringName) -> Card:
+	var card: Card = load(FOLDER + card_name + ".gd").new()
+	card.name = card_name
+	return card
 
 
-func kind() -> StringName:
-	return KINDS[name]
+## The names of all cards that exist, always in the same order.
+static func all() -> Array[StringName]:
+	var names: Array[StringName] = []
+	for file in ResourceLoader.list_directory(FOLDER):
+		if file.get_extension() == "gd":
+			names.append(StringName(file.get_basename()))
+	names.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
+	return names
 
 
 ## Rests when used, and goes back into the deck when the god moves.
 func comes_back() -> bool:
-	return kind() == SPELL or kind() == SHOT
+	return kind == SPELL or kind == SHOT
+
+
+## For a [constant SHOT]: all that it would do when it is thrown this way. Changes nothing.
+func plan(_night: Night, _dir: Vector2) -> Shot:
+	return null
+
+
+## For the other kinds: what happens at once. A rite raises its own power without this.
+func play(_night: Night) -> void:
+	pass

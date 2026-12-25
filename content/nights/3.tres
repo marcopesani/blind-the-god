@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="NightNews" format=3]
+
+[ext_resource type="Texture2D" path="res://game/art/icons.webp" id="1_j3cud"]
+[ext_resource type="Script" path="res://content/night_news.gd" id="2_kebyj"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_s01t3"]
+atlas = ExtResource("1_j3cud")
+region = Rect2(0, 128, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4wexs"]
+atlas = ExtResource("1_j3cud")
+region = Rect2(128, 384, 128, 128)
+filter_clip = true
+
+[resource]
+script = ExtResource("2_kebyj")
+lines = PackedStringArray("Green rot turns its neighbours green.", "One heart sits in a cage. The first hit only breaks it.")
+icons = Array[Texture2D]([SubResource("AtlasTexture_s01t3"), SubResource("AtlasTexture_4wexs")])
