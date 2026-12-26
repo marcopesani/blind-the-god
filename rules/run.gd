@@ -54,7 +54,8 @@ func can_use(chosen: Array[StringName]) -> bool:
 			and chosen.all(func(card: StringName) -> bool: return chosen.count(card) <= cards.count(card))
 
 
-## Three different cards to choose from after a night, only for colours of the next one.
+## Three different cards to choose from after a night, only for colours of the next one. Fewer, or none,
+## when the player has nearly all of them.
 ## One is new to the player, if there is any.
 func offer(chance: Dice) -> Array[StringName]:
 	var pool := Card.all().filter(func(card: StringName) -> bool:
@@ -69,11 +70,12 @@ func offer(chance: Dice) -> Array[StringName]:
 	return offered
 
 
-## The night is won: keep its score, take one card and go up.
+## The night is won: keep its score, take one card, if there is any, and go up.
 func climb(won: Night, card: StringName) -> void:
 	assert(won.outcome == Night.Outcome.CLEARED)
 	score = won.score
-	cards.append(card)
-	deck.append(card)
+	if card:
+		cards.append(card)
+		deck.append(card)
 	fresh = card
 	night += 1

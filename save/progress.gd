@@ -39,7 +39,7 @@ func offer() -> Array[StringName]:
 	return run.offer(Dice.new(chance.state))
 
 
-## The night is won. The player goes up with this card.
+## The night is won. The player goes up with this card, or with an empty name when none was offered.
 func climb(card: StringName) -> void:
 	run.climb(night, card)
 

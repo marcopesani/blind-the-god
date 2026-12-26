@@ -63,10 +63,14 @@ func _climb() -> void:
 			_save()
 			return
 		if _progress.night.outcome == Night.Outcome.CLEARED:
-			var reward: Reward = REWARD.instantiate()
-			reward.offer = _progress.offer()
-			reward.owned = _progress.run.cards
-			_progress.climb(await _open(reward))
+			var offer := _progress.offer()
+			var card := &""
+			if offer:
+				var reward: Reward = REWARD.instantiate()
+				reward.offer = offer
+				reward.owned = _progress.run.cards
+				card = await _open(reward)
+			_progress.climb(card)
 		else:
 			var taken: Taken = TAKEN.instantiate()
 			taken.night = _progress.night

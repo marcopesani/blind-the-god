@@ -26,6 +26,20 @@ func test_the_touched_card_is_taken() -> void:
 	assert_eq(get_signal_parameters(reward, "finished"), [&"fire"])
 
 
+# Given only one or two cards left to offer,
+# when the player takes the one that is already chosen,
+# then the result is one of them.
+func test_fewer_than_three_cards_can_be_offered() -> void:
+	for offer: Array[StringName] in [[&"nail"] as Array[StringName], [&"nail", &"door"] as Array[StringName]]:
+		var reward: Reward = load("res://game/reward/reward.tscn").instantiate()
+		reward.offer = offer
+		add_child_autofree(reward)
+		watch_signals(reward)
+		reward.get_node("%Take").pressed.emit()
+		await wait_for_signal(reward.finished, 2)
+		assert_has(offer, get_signal_parameters(reward, "finished")[0])
+
+
 # Given every card,
 # when its figure is drawn,
 # then it shows a number that changes, or eyes that are reached only with the card.
