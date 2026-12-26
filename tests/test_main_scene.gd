@@ -74,6 +74,28 @@ func test_a_reward_waits_after_a_restart() -> void:
 	assert_has(saved.run.deck, saved.run.fresh)
 
 
+# Given a saved game with a won night and three of every card, so that none is left to offer,
+# when the player goes on,
+# then the next night waits with the same cards, and it can start.
+func test_the_climb_goes_on_without_cards_to_offer() -> void:
+	var progress := Progress.new()
+	progress.run.night = 41
+	for card in Card.all():
+		while progress.run.cards.count(card) < Run.COPIES:
+			progress.run.cards.append(card)
+	progress.start_night(Run.FIRST_CARDS)
+	progress.night.outcome = Night.Outcome.CLEARED
+	SaveFile.new(PATH).write(progress.to_data())
+	var main := await _start_game()
+	_press(main, "Begin")
+	await wait_until(func() -> bool: return main.find_child("DeckScreen", true, false) != null, 3)
+	var saved := Progress.from_data(SaveFile.new(PATH).read()).run
+	assert_eq([saved.night, saved.cards, saved.deck], [42, progress.run.cards, Run.FIRST_CARDS])
+	if saved.night == 42:
+		await _start_night(main)
+		assert_eq((await _wait_for_battle(main)).night.number, 42)
+
+
 # Given a climb at night V,
 # when the player taps "Start again" once, and then a second time,
 # then the first tap only asks, and the second brings back night I. The best score stays.
