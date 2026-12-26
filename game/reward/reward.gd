@@ -27,6 +27,7 @@ func _deal(card_name: StringName) -> void:
 	var view: CardView = CARD.instantiate()
 	view.card = Card.named(card_name)
 	view.pivot_offset = view.size / 2
+	view.mouse_filter = MOUSE_FILTER_IGNORE
 	var place := Button.new()
 	place.theme_type_variation = &"PlainButton"
 	place.custom_minimum_size = view.size
