@@ -38,9 +38,8 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
-func hold(night: Night) -> void:
+func hold(night: Vigil, held: EyeFace) -> void:
 	var card := Content.card(night.armed.name) if night.armed else null
-	var held := card.eye if card and card.eye else Content.eye(night.loaded)
 	if _is_empty or held != _loaded.face:
 		_arrive()
 	_is_empty = false

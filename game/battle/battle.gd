@@ -1,6 +1,7 @@
 class_name Battle
 extends Screen
-## One night against the god: turns touches into moves of [Night], and lets the parts of the stage show them.
+## One night against the god: turns touches into moves of a [Vigil], and lets the parts of the stage show them.
+## What hangs from the roof, and what a throw does to it, is up to the class that extends this one.
 
 ## The rules changed something, so there is something new to save.
 signal night_changed
@@ -10,8 +11,8 @@ const TOP_BAR := 160.0
 ## A touch that moves less than this is a tap.
 const TAP := 40.0
 
-## Set before the screen opens. Without it, the scene starts a first night, for tests in the editor.
-var night: Night
+## Set before the screen opens.
+var night: Vigil
 
 var _angle := PI / 2
 var _aiming := false
@@ -23,14 +24,11 @@ var _cards_used := 0
 
 @onready var _safe_area: SafeArea = $SafeArea
 @onready var _stage: Stage = $Stage
-@onready var _mass: Mass = $Stage/Mass
 @onready var _wire: Wire = $Stage/Wire
 @onready var _claws: Claws = $Stage/Claws
 @onready var _candles: Candles = $Stage/Candles
 @onready var _flask: Flask = $Stage/Flask
-@onready var _guide: Guide = $Stage/Guide
 @onready var _thrown: Thrown = $Stage/Thrown
-@onready var _aftermath: Aftermath = $Stage/Aftermath
 @onready var _dragged: Medal = $Stage/Dragged
 @onready var _hud: Hud = $SafeArea/Hud
 @onready var _hand: Hand = $SafeArea/Hand
@@ -39,14 +37,9 @@ var _cards_used := 0
 
 
 func _ready() -> void:
-	if not night:
-		night = Night.new(1, Run.FIRST_CARDS, Dice.new(1))
 	cued.connect($Stage/Effects.play)
-	cued.connect($Stage/Mass/God.play)
-	_aftermath.cued.connect(cued.emit)
 	$Room.texture = Content.place(night.number).picture
 	_safe_area.sort_children.connect(_fit)
-	_mass.hang(night.board)
 	_flask.fill(night.blood, false)
 	_refresh()
 	_say(coach())
@@ -54,10 +47,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	var is_planning := _can_throw() and (_aiming or night.armed)
-	_guide.show_plan(night, night.plan(_angle) if is_planning else null, _mass)
-	_mass.focus = _focus()
-	_claws.point(_angle, _mass.focus)
+	_claws.point(_angle, _focus())
 	_hand.is_quiet = _aiming and not night.armed
 
 
@@ -66,30 +56,24 @@ func _notification(what: int) -> void:
 		return
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		_stop_aiming()
-	elif what == NOTIFICATION_WM_GO_BACK_REQUEST and night.outcome == Night.Outcome.NONE:
+	elif what == NOTIFICATION_WM_GO_BACK_REQUEST and night.outcome == Vigil.Outcome.NONE:
 		_open_pause()
 
 
 #region What the player can do
 
 func can_act() -> bool:
-	return night.outcome == Night.Outcome.NONE and not _thrown.is_flying()
+	return night.outcome == Vigil.Outcome.NONE and not _thrown.is_flying()
 
 
 ## Throws what is in the claws. Nothing happens while something flies or while the god moves.
 func throw_at(angle: float) -> void:
 	if not _can_throw():
 		return
-	_angle = clampf(angle, Night.AIM_MARGIN, PI - Night.AIM_MARGIN)
-	var shot := night.plan(_angle)
-	var card := night.armed
+	_angle = clampf(angle, Vigil.AIM_MARGIN, PI - Vigil.AIM_MARGIN)
 	_throws += 1
 	_say("")
-	cued.emit(Cue.new(StringName("throw_" + card.name) if card else &"throw", [Stage.at(Board.CANNON)], 1.0, Color.WHITE,
-			_mass.places_of(shot.struck.keys())))
-	_claws.release()
-	await _thrown.fly(shot, card)
-	_land(shot)
+	_throw()
 
 
 func swap() -> void:
@@ -119,7 +103,7 @@ func burn(card: Card) -> void:
 		return
 	night.burn(card)
 	night_changed.emit()
-	cued.emit(Cue.new(&"burn", [Stage.FLASK], Night.BURN_BLOOD))
+	cued.emit(Cue.new(&"burn", [Stage.FLASK], Vigil.BURN_BLOOD))
 	_refresh()
 	_say(coach())
 
@@ -127,22 +111,31 @@ func burn(card: Card) -> void:
 #region Rules and pictures
 
 func _can_throw() -> bool:
-	return can_act() and not _aftermath.is_god_moving
+	return can_act()
 
 
-func _land(shot: Shot) -> void:
+## Throws what is in the claws at [member _angle], and shows all that follows.
+func _throw() -> void:
+	pass
+
+
+## Returns when what was thrown gets to the end of its way. [param targets] is what an aimed card will hit.
+func _fly(points: PackedVector2Array, hue: int, targets: PackedVector2Array = []) -> void:
 	var card := night.armed
-	var could_afford := night.deck.hand.filter(night.can_afford)
-	var landing := night.land(shot)
-	night_changed.emit()
+	cued.emit(Cue.new(StringName("throw_" + card.name) if card else &"throw", [Stage.at(Board.CANNON)], 1.0, Color.WHITE, targets))
+	_claws.release()
+	await _thrown.fly(points, hue, card)
+
+
+## Shows what the player has after a throw. [param could_afford] are the cards that were ready before it.
+func _settle(card: Card, could_afford: Array[Card]) -> void:
 	if card:
 		_cards_used += 1
-	_aftermath.play_out(night, shot, landing, card)
 	if night.deck.hand.any(func(held: Card) -> bool: return night.can_afford(held) and held not in could_afford):
 		cued.emit(Cue.new(&"ready"))
 	_refresh()
 	_say(coach())
-	if night.outcome != Night.Outcome.NONE:
+	if night.outcome != Vigil.Outcome.NONE:
 		_end()
 
 
@@ -150,8 +143,13 @@ func _end() -> void:
 	_stop_aiming()
 	_say("")
 	_hand.is_away = true
-	await _aftermath.play_end(night)
+	await _play_end()
 	finished.emit(null)
+
+
+## The end of a night that is won or lost. Returns when the screen may close.
+func _play_end() -> void:
+	pass
 
 
 func _arm(card: Card) -> void:
@@ -193,20 +191,31 @@ func _play(card: Card) -> void:
 
 ## Shows the state of the night on everything that does not move by itself.
 func _refresh() -> void:
-	_claws.hold(night)
+	_claws.hold(night, _held_eye())
 	_candles.light(night.candles, night.candles_full)
 	$Room.light = float(night.candles) / night.candles_full
 	_flask.fill(night.blood)
-	_wire.show_rites(night.boons)
 	_wire.is_in_danger = _is_in_danger()
-	_hud.show_night(night)
+	_hud.show_night(night, _tally())
 	_hand.show_cards(night)
 	_hand.is_teaching = _should_teach_cards()
 	mood_changed.emit(&"danger" if _is_in_danger() else &"battle")
 
 
+## How the eye in the claws looks. An aimed card can change it.
+func _held_eye() -> EyeFace:
+	var card := Content.card(night.armed.name) if night.armed else null
+	return card.eye if card and card.eye else Content.eye(night.loaded)
+
+
+## Something hangs right over the wire.
 func _is_in_danger() -> bool:
-	return night.board.eyes.keys().any(func(cell: Vector2i) -> bool: return cell.y + night.board.drop >= Board.LIMIT - 2)
+	return false
+
+
+## What the player counts in this night, in large letters.
+func _tally() -> String:
+	return ""
 
 
 func _fit() -> void:
@@ -289,7 +298,7 @@ func _aim(at: Vector2) -> void:
 	_aiming = _finger.y < Stage.WIRE
 	if _aiming:
 		var way := _finger - Stage.at(Board.CANNON)
-		_angle = clampf(atan2(-way.y, way.x), Night.AIM_MARGIN, PI - Night.AIM_MARGIN)
+		_angle = clampf(atan2(-way.y, way.x), Vigil.AIM_MARGIN, PI - Vigil.AIM_MARGIN)
 
 
 func _release(at: Vector2) -> void:
@@ -331,7 +340,7 @@ func _on_hand_dragged(card: Card, at: Vector2) -> void:
 		if night.armed == card:
 			_disarm()
 		if is_burning:
-			_say("Let go to burn it for %d blood." % Night.BURN_BLOOD)
+			_say("Let go to burn it for %d blood." % Vigil.BURN_BLOOD)
 		elif is_playing:
 			_say("Let go. " + Content.card(card.name).details)
 		else:

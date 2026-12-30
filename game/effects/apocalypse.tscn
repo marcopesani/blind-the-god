@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/effects/effect.gd" id="effect"]
+[ext_resource type="Script" path="res://game/effects/parts/shake.gd" id="shake"]
+[ext_resource type="Script" path="res://game/effects/parts/rumble.gd" id="rumble"]
+[ext_resource type="Script" path="res://game/effects/parts/slow_motion.gd" id="slow_motion"]
+[ext_resource type="Script" path="res://game/effects/parts/flash.gd" id="flash"]
+
+[node name="Apocalypse" type="Node2D"]
+script = ExtResource("effect")
+
+[node name="Shake" type="Node2D" parent="."]
+script = ExtResource("shake")
+force = 1.0
+
+[node name="Rumble" type="Node2D" parent="."]
+script = ExtResource("rumble")
+milliseconds = 200
+
+[node name="SlowMotion" type="Node2D" parent="."]
+script = ExtResource("slow_motion")
+seconds = 0.28
+speed = 0.25
+
+[node name="Flash" type="Node2D" parent="."]
+script = ExtResource("flash")
+colour = Color(1, 0.82, 0.6, 1)
+seconds = 0.3

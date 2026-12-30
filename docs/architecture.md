@@ -56,6 +56,18 @@ The descent is a second way to play. Its rules are in `rules/descent/`, next to 
 - **Between two nights** `Descent.steps` says what the player still has to choose, and `Descent.options` holds the
   options of the first step. Both are saved, so a restart shows the same choice.
 
+### The battle of the descent
+
+`Battle` holds what both battles share: touches, cards, words, candles and the pause. `ClimbBattle` and `DescentBattle`
+extend it, and their scenes inherit `battle_base.tscn`.
+
+- The rules finish a throw, and the night is saved, before anything is shown. Then `ChainShow` plays the waves of the
+  `Cast` one by one. It follows the magic up the body by moving the node `Shaft`. A touch makes it faster.
+- **`BodyView`** draws the rows that can be seen, all from `body.webp`, in one piece of work for the phone.
+- **`Storm`** holds one **`Cloud`** for each kind of particle. A cloud is one mesh with many copies: the script only
+  says where each one starts, and `cloud.gdshader` moves it. `capacity` is the most that can live at the same time.
+- While the player aims, `DescentNight.peek` works out the first magic only. How far the chain goes is a surprise.
+
 ## How to add
 
 | New | Files |
@@ -109,6 +121,18 @@ the altar 5, effects 10, hand and other controls 15, glass of the screen 20, big
 | `burn` | A card burns on the flask | |
 | `ready` | The blood is now enough for one more card | |
 | `cleared`, `taken` | The night is won or lost | |
+
+In the descent, these come in place of `fire`, `eye_match` and the like:
+
+| Name | When | More |
+|---|---|---|
+| `link` | The next wave of a chain | `strength`: its number |
+| `chain_fire`, `chain_acid`, ... | A magic goes off in a chain | |
+| `chain`, `ritual`, `massacre`, `apocalypse` | The chain is long enough for the next tier | `strength`: the tier |
+| `heart_struck`, `heart_burst` | A heart is hit, or dies | |
+| `collapse` | The end of a great chain | |
+| `total` | A chain is over | `strength`: how many died |
+| `learned` | A magic grew | `text`: its name and level |
 
 The other screens send `toll` when a night is announced, `pick` when a card is touched, and `take` when the
 reward is taken.

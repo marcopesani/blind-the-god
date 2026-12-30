@@ -3,6 +3,7 @@ extends RefCounted
 ## Everything that a throw or an aimed card will do in the descent, wave by wave. [method DescentNight.plan]
 ## makes it and changes nothing, and [method DescentNight.land] plays it out.
 
+const NO_LIMIT := 1 << 30
 
 ## One magic that goes off.
 class Burst:
@@ -38,6 +39,8 @@ var is_free := false
 ## The player is in a rage: the chain is longer and catches fire sooner.
 var is_raging := false
 var is_deep := false
+## The chain goes on no more often than this.
+var most_links := NO_LIMIT
 
 var waves: Array[Wave] = []
 ## The body after all this. For a throw without a burst, with the new eye in it.

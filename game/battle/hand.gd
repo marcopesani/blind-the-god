@@ -63,7 +63,7 @@ func get_resting_height() -> float:
 
 
 ## Makes the cards on the screen equal to the hand: new ones slide in, used ones leave.
-func show_cards(night: Night) -> void:
+func show_cards(night: Vigil) -> void:
 	for card: Card in _views.keys():
 		if card not in night.deck.hand:
 			_views[card].leave()

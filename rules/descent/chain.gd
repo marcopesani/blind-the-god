@@ -46,6 +46,7 @@ func _init(of_night: DescentNight, of_cast: Cast) -> void:
 	for mark in marks.owned():
 		left += mark.links(night, cast)
 		_kindling -= mark.kindling(night)
+	left = mini(left, cast.most_links)
 	_kindling = maxi(LEAST_KINDLING, _kindling)
 
 

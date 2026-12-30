@@ -28,7 +28,7 @@ func _process(delta: float) -> void:
 
 func fill(blood: int, slowly := true) -> void:
 	_number.text = str(blood)
-	var level := minf(1, blood / float(Night.BLOOD_MAX))
+	var level := minf(1, blood / float(Vigil.BLOOD_MAX))
 	if slowly:
 		create_tween().tween_method(_set_level, _level, level, 0.8).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	else:
