@@ -32,7 +32,8 @@ game/      what you see, hear and touch
 
 ## Saving
 
-- **`Progress`** holds the climb (`Run`), the night that is being played and the best score. `Main` writes it
+- **`Progress`** holds the climb (`Run`), the night that is being played and the best score. `Descent` does the
+  same for the descent, in a file of its own. `Main` writes both
   after each step and when the phone hides or closes the game.
 - What comes after a restart is read from `Progress` alone: a night with no outcome goes on, a won night
   goes to its reward, and with no night the next one is prepared.
@@ -46,7 +47,7 @@ game/      what you see, hear and touch
 ## The descent
 
 The descent is a second way to play. Its rules are in `rules/descent/`, next to those of the climb, and share only
-`Vigil`, the cards, the colours, the deck and the dice. It is not on the title screen yet.
+`Vigil`, the cards, the colours, the deck and the dice. The title screen offers both, and each has its own save file.
 
 - **The body** (`Body`) can have hundreds of rows, so a cell is one number and everything is kept in packed arrays.
   The climb keeps its small `Board` with one `Eye` for each cell.
@@ -55,6 +56,13 @@ The descent is a second way to play. Its rules are in `rules/descent/`, next to 
 - **Marks** never go away. Most only fill in `gives`, and `Marks.sum` adds the gifts of all marks up.
 - **Between two nights** `Descent.steps` says what the player still has to choose, and `Descent.options` holds the
   options of the first step. Both are saved, so a restart shows the same choice.
+
+### The screens of the descent
+
+- **`Choice`** shows any step of `Descent.steps`: its options as `Tablet`s, and one button to take the chosen one.
+- **`Threshold`** comes before each night, also when a lost night starts again. It shows what is special about the
+  night, and all the power that the player has.
+- A `TabletFace` in `content/` holds the picture and the words of a tablet. The pictures are in `marks.webp`.
 
 ### The battle of the descent
 
@@ -74,9 +82,9 @@ extend it, and their scenes inherit `battle_base.tscn`.
 |---|---|
 | Card | `rules/cards/<name>.gd` (cost, kind, what it does) and `content/cards/<name>.tres`, with a `sample` burst or `counted` numbers for the figure on the reward screen |
 | Colour | `rules/magics/<name>.gd`, `content/eyes/<name>.tres`, its name in `Magic.NAMES`, and the nights that have it in `Layout.hues_of` |
-| Mark of the descent | `rules/marks/<name>.gd`: its kind, and what it gives or which hook of `Mark` it overrides |
-| Night, door or rule of the descent | `rules/descent/chamber.gd` |
-| Step between two nights of the descent | A constant in `Descent`, where `_win` adds it, and one case each in `choose` and `_open_step` |
+| Mark of the descent | `rules/marks/<name>.gd`: its kind, and what it gives or which hook of `Mark` it overrides. And `content/marks/<name>.tres` |
+| Night, door or rule of the descent | `rules/descent/chamber.gd` and `content/tablets/<name>.tres` |
+| Step between two nights of the descent | A constant in `Descent`, where `_win` adds it, and one case each in `choose` and `_open_step`, and its heading in `Choice` |
 | Move of the god | One case in `God.act`, the nights that have it in `God.moves_of`, and `content/moves/<name>.tres` |
 | Place | `content/places/<next number>.tres` |
 | News of a night | `content/nights/<night>.tres` |

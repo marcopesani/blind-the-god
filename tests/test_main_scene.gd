@@ -1,12 +1,14 @@
 extends GutTest
 
 const PATH := "user://test_main.save"
+const DESCENT_PATH := "user://test_main_descent.save"
 
 
 func before_each() -> void:
-	for ending in ["", ".new", ".old"]:
-		if FileAccess.file_exists(PATH + ending):
-			DirAccess.remove_absolute(PATH + ending)
+	for path in [PATH, DESCENT_PATH]:
+		for ending in ["", ".new", ".old"]:
+			if FileAccess.file_exists(path + ending):
+				DirAccess.remove_absolute(path + ending)
 
 
 # Given a player in the middle of a climb,
@@ -16,11 +18,12 @@ func test_title_is_inside_the_safe_area() -> void:
 	var title: Title = load("res://game/title/title.tscn").instantiate()
 	title.progress = Progress.new()
 	title.progress.run.night = 8
+	title.descent = Descent.new()
 	add_child_autofree(title)
 	await wait_process_frames(2)
 	var safe_area: SafeArea = title.get_node("SafeArea")
 	assert_eq(safe_area.size, title.get_viewport_rect().size)
-	for part in ["SafeArea/Title", "SafeArea/Buttons/Begin", "SafeArea/Buttons/StartAgain", "SafeArea/Buttons/Settings"]:
+	for part in ["SafeArea/Title", "SafeArea/Buttons/Begin", "SafeArea/Buttons/Descend", "SafeArea/Buttons/StartAgain", "SafeArea/Buttons/Settings"]:
 		assert_true(safe_area.get_global_rect().encloses(title.get_node(part).get_global_rect()), part)
 
 
@@ -47,7 +50,7 @@ func test_a_night_goes_on_after_the_phone_closed_the_game() -> void:
 	main.notification(NOTIFICATION_APPLICATION_PAUSED)
 	main.queue_free()
 	var again := await _start_game()
-	assert_eq(_button(again, "Begin").text, "Continue night I")
+	assert_eq(_button(again, "Begin").text, "Climb on, night I")
 	_press(again, "Begin")
 	var restored := (await _wait_for_battle(again)).night
 	assert_eq(Table.rows(restored), Table.rows(night))
@@ -133,6 +136,53 @@ func test_a_lost_night_is_played_again() -> void:
 	assert_eq([night.number, night.outcome], [2, Night.Outcome.NONE])
 
 
+# Given a climb at night V,
+# when the player descends, throws, and the phone closes the game,
+# then the descent goes on with the same body, and the climb is still at night V.
+func test_the_descent_and_the_climb_are_apart() -> void:
+	var progress := Progress.new()
+	progress.run.night = 5
+	SaveFile.new(PATH).write(progress.to_data())
+	var main := await _start_game()
+	_press(main, "Descend")
+	var night: DescentNight = (await _go_down(main)).night
+	night.land(night.plan(1.2))
+	main.notification(NOTIFICATION_APPLICATION_PAUSED)
+	main.queue_free()
+	var again := await _start_game()
+	assert_eq([_button(again, "Begin").text, _button(again, "Descend").text], ["Climb on, night V", "Descend, night I"])
+	_press(again, "Descend")
+	var restored: DescentNight = (await _wait_for_battle(again)).night
+	assert_eq([restored.body.hue, restored.throws], [night.body.hue, 1])
+
+
+# Given a won night of the descent whose reward was not taken when the phone closed the game,
+# when the player goes on and takes the first mark,
+# then it is one of the same, and night II waits with it.
+func test_a_mark_waits_after_a_restart() -> void:
+	var descent := _descent_after(Vigil.Outcome.CLEARED)
+	var mark := descent.options[0]
+	var main := await _start_game()
+	_press(main, "Descend")
+	await wait_until(func() -> bool: return main.find_child("Choice", true, false) != null, 3)
+	_press(main, "Take")
+	await wait_until(func() -> bool: return main.find_child("Threshold", true, false) != null, 3)
+	var saved := Descent.from_data(SaveFile.new(DESCENT_PATH).read())
+	assert_eq([saved.number, saved.marks.level_of(mark)], [2, 1])
+
+
+# Given a lost night of the descent,
+# when the player goes on,
+# then the same night waits with a word about the defeat.
+func test_a_lost_night_of_the_descent_goes_on() -> void:
+	_descent_after(Vigil.Outcome.TAKEN)
+	var main := await _start_game()
+	_press(main, "Descend")
+	await wait_until(func() -> bool: return main.find_child("Threshold", true, false) != null, 3)
+	assert_string_contains(main.find_child("News", true, false).text, "You were taken")
+	assert_eq((await _go_down(main)).night.number, 1)
+
+
 # Given a paused game,
 # when a screen asks for the settings and the player goes back with the button of the phone,
 # then the panel opens over that screen and leaves it as it was.
@@ -179,10 +229,27 @@ func _layer(item: CanvasItem) -> int:
 func _start_game() -> Main:
 	var main: Main = load(ProjectSettings.get_setting("application/run/main_scene")).instantiate()
 	main.save_file = SaveFile.new(PATH)
+	main.descent_file = SaveFile.new(DESCENT_PATH)
 	main.settings_file = SaveFile.new(PATH + ".settings")
 	add_child_autofree(main)
 	await wait_until(func() -> bool: return main.get_child(0) is Title, 3)
 	return main
+
+
+## Writes a descent whose first night has just ended like this.
+func _descent_after(outcome: Vigil.Outcome) -> Descent:
+	var descent := Descent.new()
+	descent.start_night()
+	descent.night.outcome = outcome
+	descent.end_night()
+	SaveFile.new(DESCENT_PATH).write(descent.to_data())
+	return descent
+
+
+func _go_down(main: Main) -> Battle:
+	await wait_until(func() -> bool: return main.find_child("Threshold", true, false) != null, 3)
+	_press(main, "Enter")
+	return await _wait_for_battle(main)
 
 
 func _button(main: Main, button_name: String) -> Button:

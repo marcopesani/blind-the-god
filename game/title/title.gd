@@ -1,9 +1,11 @@
 class_name Title
 extends Screen
-## The first screen: begin, go on, or start again.
+## The first screen: climb or descend, or start the climb again.
 
 ## The result when the player gives up the climb.
 const START_AGAIN := &"start_again"
+## The result when the player goes down instead.
+const DESCEND := &"descend"
 
 ## The middle of the eye, in parts of the picture.
 const EYE := Vector2(0.5055, 0.5515)
@@ -13,6 +15,7 @@ const GAZE_REACH := 500.0
 
 ## Set before the screen opens.
 var progress: Progress
+var descent: Descent
 
 var _gaze := Vector2.ZERO
 var _finger := Vector2.INF
@@ -25,7 +28,9 @@ var _finger := Vector2.INF
 func _ready() -> void:
 	var has_begun := progress.run.night > 1 or progress.night != null
 	if has_begun:
-		$SafeArea/Buttons/Begin.text = "Continue night " + Content.roman(progress.run.night)
+		$SafeArea/Buttons/Begin.text = "Climb on, night " + Content.roman(progress.run.night)
+	if descent.number > 1 or descent.night:
+		$SafeArea/Buttons/Descend.text = "Descend, night " + Content.roman(descent.number)
 	_start_again.visible = has_begun
 	_living.set_shader_parameter(&"eye", EYE)
 	mood_changed.emit(&"calm")
@@ -52,6 +57,10 @@ func _eye_place() -> Vector2:
 
 func _on_begin_pressed() -> void:
 	finished.emit(null)
+
+
+func _on_descend_pressed() -> void:
+	finished.emit(DESCEND)
 
 
 ## The first tap only asks, because the cards are lost.

@@ -25,6 +25,23 @@ static func move(name: StringName) -> MoveFace:
 	return load("res://content/moves/%s.tres" % name)
 
 
+## A mark of the descent.
+static func mark(name: StringName) -> TabletFace:
+	return load("res://content/marks/%s.tres" % name)
+
+
+## A door, a side of the altar, or what is special about a night of the descent.
+static func tablet(name: StringName) -> TabletFace:
+	return load("res://content/tablets/%s.tres" % name)
+
+
+static func kind_of(of: Mark) -> String:
+	const KINDS: Dictionary[Mark.Kind, String] = {
+		Mark.Kind.EVOLUTION: "Evolution", Mark.Kind.RELIC: "Relic", Mark.Kind.SPELL: "Spell", Mark.Kind.TOOL: "Tool",
+	}
+	return KINDS[of.kind] if of.kind in KINDS else "Form of " + eye(of.magic).title.to_lower()
+
+
 ## What to say before this night. Nights without news of their own get one of the whispers.
 static func news(night: int) -> NightNews:
 	var path := "res://content/nights/%d.tres" % night
