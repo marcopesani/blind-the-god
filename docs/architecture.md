@@ -43,12 +43,28 @@ game/      what you see, hear and touch
 - **`Settings`** has its own file. It holds no values itself: it reads and changes them where they work
   (audio buses, `Rumble.is_on`, `Effects.calm`). A screen opens the panel with `settings_wanted`.
 
+## The descent
+
+The descent is a second way to play. Its rules are in `rules/descent/`, next to those of the climb, and share only
+`Vigil`, the cards, the colours, the deck and the dice. It is not on the title screen yet.
+
+- **The body** (`Body`) can have hundreds of rows, so a cell is one number and everything is kept in packed arrays.
+  The climb keeps its small `Board` with one `Eye` for each cell.
+- **A chain.** Eyes that magic kills light their own magic. If enough of one colour die in a wave, that colour goes
+  off in the next wave, as long as there are links left. `Chain` works this out at once, `Cast.waves` holds the result.
+- **Marks** never go away. Most only fill in `gives`, and `Marks.sum` adds the gifts of all marks up.
+- **Between two nights** `Descent.steps` says what the player still has to choose, and `Descent.options` holds the
+  options of the first step. Both are saved, so a restart shows the same choice.
+
 ## How to add
 
 | New | Files |
 |---|---|
 | Card | `rules/cards/<name>.gd` (cost, kind, what it does) and `content/cards/<name>.tres`, with a `sample` burst or `counted` numbers for the figure on the reward screen |
 | Colour | `rules/magics/<name>.gd`, `content/eyes/<name>.tres`, its name in `Magic.NAMES`, and the nights that have it in `Layout.hues_of` |
+| Mark of the descent | `rules/marks/<name>.gd`: its kind, and what it gives or which hook of `Mark` it overrides |
+| Night, door or rule of the descent | `rules/descent/chamber.gd` |
+| Step between two nights of the descent | A constant in `Descent`, where `_win` adds it, and one case each in `choose` and `_open_step` |
 | Move of the god | One case in `God.act`, the nights that have it in `God.moves_of`, and `content/moves/<name>.tres` |
 | Place | `content/places/<next number>.tres` |
 | News of a night | `content/nights/<night>.tres` |

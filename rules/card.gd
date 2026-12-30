@@ -27,8 +27,13 @@ static func named(card_name: StringName) -> Card:
 
 ## The names of all cards that exist, always in the same order.
 static func all() -> Array[StringName]:
+	return names_in(FOLDER)
+
+
+## The names of all scripts in this folder, always in the same order.
+static func names_in(folder: String) -> Array[StringName]:
 	var names: Array[StringName] = []
-	for file in ResourceLoader.list_directory(FOLDER):
+	for file in ResourceLoader.list_directory(folder):
 		if file.get_extension() == "gd":
 			names.append(StringName(file.get_basename()))
 	names.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
@@ -45,6 +50,11 @@ func plan(_night: Night, _dir: Vector2) -> Shot:
 	return null
 
 
+## The same in the descent. It fills in the cast with the magic that it sets off.
+func cast(_night: DescentNight, _angle: float) -> Cast:
+	return null
+
+
 ## For the other kinds: what happens at once. A rite raises its own power without this.
-func play(_night: Night) -> void:
+func play(_night: Vigil) -> void:
 	pass

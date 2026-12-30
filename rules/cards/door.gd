@@ -6,5 +6,5 @@ func _init() -> void:
 	kind = ONCE
 
 
-func play(night: Night) -> void:
+func play(night: Vigil) -> void:
 	night.barred += 1

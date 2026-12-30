@@ -6,5 +6,5 @@ func _init() -> void:
 	kind = SPELL
 
 
-func play(night: Night) -> void:
+func play(night: Vigil) -> void:
 	night.deck.swap_hand()
