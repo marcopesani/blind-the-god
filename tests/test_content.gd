@@ -1,7 +1,7 @@
 extends GutTest
 
 
-# Given every card, colour and move of the god in the rules,
+# Given every card, colour, mark, door and move of the god in the rules,
 # when a screen asks how it looks,
 # then there is a face with its words.
 func test_everything_in_the_rules_has_a_face() -> void:
@@ -14,6 +14,11 @@ func test_everything_in_the_rules_has_a_face() -> void:
 		moves.append_array(God.moves_of(night))
 	for move in moves:
 		assert_ne(Content.move(move).cry, "", move)
+	for mark in Mark.all():
+		assert_ne(Content.mark(mark).title, "", mark)
+	for tablet: StringName in Chamber.DOORS + Chamber.SPECIALS + Chamber.RULES + [&"guardian", &"revenge", Descent.GIVE_FERVOR, Descent.TAKE_FERVOR,
+			Descent.STAY, Descent.ASHES, Descent.PACT]:
+		assert_ne(Content.tablet(tablet).title, "", tablet)
 
 
 # Given a night with news and a later one without,

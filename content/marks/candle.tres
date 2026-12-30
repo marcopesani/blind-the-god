@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="TabletFace" format=3]
+
+[ext_resource type="Texture2D" path="res://game/art/marks.webp" id="1_marks"]
+[ext_resource type="Script" path="res://content/tablet_face.gd" id="2_face"]
+
+[sub_resource type="AtlasTexture" id="picture"]
+atlas = ExtResource("1_marks")
+region = Rect2(1792, 1024, 256, 256)
+filter_clip = true
+
+[resource]
+script = ExtResource("2_face")
+title = "New candle"
+details = "One candle more, so one throw more before the god moves."
+picture = SubResource("picture")

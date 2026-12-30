@@ -8,13 +8,18 @@ const REWARD := preload("res://game/reward/reward.tscn")
 const SETTINGS := preload("res://game/settings/settings_panel.tscn")
 const BATTLE := preload("res://game/battle/battle.tscn")
 const TAKEN := preload("res://game/taken/taken.tscn")
+const CHOICE := preload("res://game/descent/choice.tscn")
+const THRESHOLD := preload("res://game/descent/threshold.tscn")
+const DESCENT_BATTLE := preload("res://game/descent/descent_battle.tscn")
 
-## Where the progress is kept.
+## Where the progress is kept. The climb and the descent know nothing of each other.
 var save_file := SaveFile.new("user://progress.save")
+var descent_file := SaveFile.new("user://descent.save")
 var settings_file := SaveFile.new("user://settings.save")
 
 var _settings: Settings
 var _progress: Progress
+var _descent: Descent
 var _screen: Screen
 
 @onready var _audio: Audio = $Audio
@@ -24,17 +29,22 @@ var _screen: Screen
 func _ready() -> void:
 	_settings = Settings.new(settings_file)
 	_progress = Progress.from_data(save_file.read())
+	_descent = Descent.from_data(descent_file.read())
 	while true:
 		var title: Title = TITLE.instantiate()
 		title.progress = _progress
-		if await _open(title) == Title.START_AGAIN:
-			_progress.start_again()
+		title.descent = _descent
+		match await _open(title):
+			Title.DESCEND:
+				await _descend()
+				continue
+			Title.START_AGAIN: _progress.start_again()
 		await _climb()
 
 
 ## A phone can close the game at any time after it is out of sight.
 func _notification(what: int) -> void:
-	if _progress and what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_GO_BACK_REQUEST, NOTIFICATION_WM_CLOSE_REQUEST]:
+	if _descent and what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_GO_BACK_REQUEST, NOTIFICATION_WM_CLOSE_REQUEST]:
 		_save()
 	# A battle opens its pause menu, and the settings close themselves.
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and _screen is not Battle and not has_node(^"SettingsPanel"):
@@ -43,6 +53,7 @@ func _notification(what: int) -> void:
 
 func _save() -> void:
 	save_file.write(_progress.to_data())
+	descent_file.write(_descent.to_data())
 
 
 ## One night after the other, until the player leaves one before its end. What comes next is always read
@@ -77,6 +88,34 @@ func _climb() -> void:
 			taken.best = _progress.best
 			await _open(taken)
 		_progress.end_night()
+		_save()
+
+
+## The same for the descent. A lost night starts again at once, so only victories have something to choose.
+func _descend() -> void:
+	while true:
+		if _descent.steps:
+			var choice: Choice = CHOICE.instantiate()
+			choice.descent = _descent
+			_descent.choose(await _open(choice))
+			_save()
+			continue
+		if not _descent.night:
+			_descent.start_night()
+			_save()
+		if _descent.night.throws == 0:
+			var threshold: Threshold = THRESHOLD.instantiate()
+			threshold.descent = _descent
+			await _open(threshold)
+		if _descent.night.outcome == Vigil.Outcome.NONE:
+			var battle: DescentBattle = DESCENT_BATTLE.instantiate()
+			battle.night = _descent.night
+			battle.night_changed.connect(_save)
+			await _open(battle)
+		if _descent.night.outcome == Vigil.Outcome.NONE:
+			_save()
+			return
+		_descent.end_night()
 		_save()
 
 

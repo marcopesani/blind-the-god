@@ -10,6 +10,8 @@ const KINDS: Dictionary[StringName, Array] = {
 }
 ## Marks from this many offers back come only when nothing else is left.
 const FRESH := 6
+## Fewer marks than this are no real choice.
+const LEAST := 3
 ## Every this many nights, a mark that can grow can be taken once more.
 const NIGHTS_FOR_MORE := 28
 const DOORS := 2
@@ -20,7 +22,7 @@ const CURSED_RELIC_CHANCE := 0.55
 
 
 ## Up to [param count] different marks: first those of this kind, then others, but at most one relic among them.
-## When nothing is left, the player can still make an owned mark stronger.
+## When too few are left for a real choice, owned marks that can grow fill it up.
 static func marks(kind: StringName, count: int, night: int, owned: Marks, seen: Array, chance: Dice) -> Array[StringName]:
 	var open := _open_marks(night, owned)
 	var recent: Array = []
@@ -44,12 +46,11 @@ static func marks(kind: StringName, count: int, night: int, owned: Marks, seen: 
 			if offered.size() < count and (mark.name in recent) == is_old and mark.name not in offered and not is_extra_relic:
 				offered.append(mark.name)
 				relics += int(mark.kind == Mark.Kind.RELIC)
-	if offered.is_empty():
-		for mark in owned.owned():
-			if mark.can_grow:
-				offered.append(mark.name)
-		chance.shuffle(offered)
-	return offered.slice(0, count)
+	var stronger := owned.owned().filter(func(mark: Mark) -> bool: return mark.can_grow and mark.name not in offered)
+	chance.shuffle(stronger)
+	for mark: Mark in stronger.slice(0, maxi(0, LEAST - offered.size())):
+		offered.append(mark.name)
+	return offered
 
 
 ## The doors before a night, with the kind of reward behind each.

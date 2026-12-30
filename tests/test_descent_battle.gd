@@ -36,6 +36,18 @@ func test_the_show_ends_with_the_body_of_the_rules() -> void:
 	assert_gt(longest, 5)
 
 
+# Given a later night in which the player has a golden eye, and then a rage too,
+# when the player looks at the hint,
+# then it says what the next throw can do. The rage comes first.
+func test_the_hint_tells_the_power_of_the_next_throw() -> void:
+	var night := _wild_night()
+	await _open(night)
+	assert_eq([night.is_golden(), night.is_raging()], [true, false])
+	assert_string_contains(_battle.coach(), "every colour")
+	night.rage = DescentNight.RAGE
+	assert_string_contains(_battle.coach(), "Rage")
+
+
 # Given a chain that burns,
 # when the player throws again,
 # then nothing flies. The throw before it is already there to be saved.

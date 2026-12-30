@@ -142,7 +142,7 @@ func test_a_restart_changes_nothing() -> void:
 
 # Given a player at any night, with everything that they chose before,
 # when marks are offered,
-# then there is always one, all are different, none is above the player's level,
+# then there are always three, all are different, none is above the player's level,
 # and none was in the last offer as long as there are others.
 func test_offers_never_run_dry() -> void:
 	var wrong: Array[String] = []
@@ -153,9 +153,8 @@ func test_offers_never_run_dry() -> void:
 			descent.marks.lessons.fill(descent.number * 100.0)
 			_end(descent, Vigil.Outcome.CLEARED)
 			while descent.steps:
-				if descent.options.is_empty():
-					wrong.append("night %d has no %s" % [descent.number, descent.steps[0]])
-					break
+				if descent.steps[0] in [Descent.REWARD, Descent.SECOND_REWARD, Descent.PLUNGE] and descent.options.size() < 3:
+					wrong.append("night %d has only %s" % [descent.number, descent.options])
 				for option in descent.options:
 					if descent.options.count(option) > 1:
 						wrong.append("night %d offers %s twice" % [descent.number, option])
@@ -175,6 +174,61 @@ func test_forms_need_their_magic() -> void:
 			if Mark.named(mark_name).kind in [Mark.Kind.FORM, Mark.Kind.EVOLUTION]:
 				early.append(mark_name)
 	assert_eq(early, [] as Array[StringName])
+
+
+# Given the guardians of the first three acts,
+# when they die,
+# then only the third one leads to the crossroads.
+func test_the_crossroads_come_with_the_third_guardian() -> void:
+	for act: int in [1, 2, 3]:
+		var descent := _at(GUARDIAN * act)
+		descent.start_night()
+		_end(descent, Vigil.Outcome.CLEARED)
+		assert_eq(Descent.FATE in descent.steps, act == 3)
+
+
+# Given a player with a stigma from before,
+# when they burn to ashes and keep one more mark,
+# then the first night comes back with both, at their levels, and nothing else.
+func test_ashes_keep_one_more_mark_for_ever() -> void:
+	var descent := _at_the_crossroads()
+	descent.stigmata = { &"candle": 1 }
+	for mark: StringName in [&"candle", &"glass", &"glass"]:
+		descent.marks.add(mark)
+	descent.marks.lessons[Magic.FIRE] = 1e6
+	descent.choose(Descent.ASHES)
+	assert_eq(descent.options, [&"glass"] as Array[StringName])
+	descent = _restart(descent)
+	descent.choose(&"glass")
+	descent = _restart(descent)
+	assert_eq(descent.marks.owned().map(func(mark: Mark) -> Array: return [mark.name, mark.level]), [[&"glass", 2], [&"candle", 1]])
+	assert_eq([descent.number, descent.links, descent.fervor, descent.steps.size(), descent.marks.power_of(Magic.FIRE)], [1, 1, 0, 0, 0])
+	descent.start_night()
+	assert_eq(descent.night.number, 1)
+
+
+# Given a pact, which gave an evolution to a player whose magic is weak,
+# when the next night is lost, also after a restart,
+# then the descent is over: the first night comes back with the stigmata only.
+func test_a_pact_ends_with_a_defeat() -> void:
+	var descent := _at_the_crossroads()
+	descent.stigmata = { &"candle": 1 }
+	descent.choose(Descent.PACT)
+	descent.choose(&"inferno")
+	assert_eq([descent.marks.level_of(&"inferno"), descent.steps[0]], [1, Descent.DOORS])
+	descent.choose(descent.options[0])
+	descent.start_night()
+	descent = _restart(descent)
+	_end(descent, Vigil.Outcome.TAKEN)
+	assert_eq([descent.number, descent.marks.level_of(&"inferno"), descent.marks.level_of(&"candle"), descent.is_bound], [1, 0, 1, false])
+
+
+func _at_the_crossroads() -> Descent:
+	var descent := _at(GUARDIAN * 3)
+	descent.steps = [Descent.REWARD, Descent.FATE, Descent.DOORS]
+	descent.choose(&"needle")
+	descent.marks = Marks.new()
+	return descent
 
 
 func _at(number: int, luck := 1) -> Descent:
