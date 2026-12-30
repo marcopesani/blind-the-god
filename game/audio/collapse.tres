@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Sound" format=3]
+
+[ext_resource type="Script" path="res://game/audio/sound.gd" id="sound"]
+[ext_resource type="AudioStream" path="res://game/audio/sounds/fall.ogg" id="fall"]
+[ext_resource type="AudioStream" path="res://game/audio/sounds/scream.ogg" id="scream"]
+
+[sub_resource type="Resource" id="also"]
+script = ExtResource("sound")
+files = Array[AudioStream]([ExtResource("scream")])
+volume = 0.7
+delay = 0.15
+
+[resource]
+script = ExtResource("sound")
+files = Array[AudioStream]([ExtResource("fall")])
+volume = 1.0
+pitch = 0.7
+also = SubResource("also")

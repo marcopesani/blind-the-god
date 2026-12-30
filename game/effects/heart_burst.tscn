@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/effects/effect.gd" id="effect"]
+[ext_resource type="Script" path="res://game/effects/parts/shake.gd" id="shake"]
+[ext_resource type="Script" path="res://game/effects/parts/smear.gd" id="smear"]
+[ext_resource type="Script" path="res://game/effects/parts/rumble.gd" id="rumble"]
+
+[node name="HeartBurst" type="Node2D"]
+script = ExtResource("effect")
+
+[node name="Shake" type="Node2D" parent="."]
+script = ExtResource("shake")
+force = 0.9
+
+[node name="Smear" type="Node2D" parent="."]
+script = ExtResource("smear")
+count = 4
+
+[node name="Rumble" type="Node2D" parent="."]
+script = ExtResource("rumble")
+milliseconds = 120

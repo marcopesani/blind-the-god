@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/effects/effect.gd" id="effect"]
+[ext_resource type="Script" path="res://game/effects/parts/shake.gd" id="shake"]
+[ext_resource type="Script" path="res://game/effects/parts/rumble.gd" id="rumble"]
+[ext_resource type="Script" path="res://game/effects/parts/slow_motion.gd" id="slow_motion"]
+
+[node name="Chain" type="Node2D"]
+script = ExtResource("effect")
+
+[node name="Shake" type="Node2D" parent="."]
+script = ExtResource("shake")
+force = 0.3
+
+[node name="Rumble" type="Node2D" parent="."]
+script = ExtResource("rumble")
+milliseconds = 30
+
+[node name="SlowMotion" type="Node2D" parent="."]
+script = ExtResource("slow_motion")
+seconds = 0.28
+speed = 0.25

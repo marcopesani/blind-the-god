@@ -9,5 +9,7 @@ extends Resource
 @export var white: Color
 ## The strongest colour of the iris.
 @export var colour: Color
-## Light and text of its magic.
+## Text of its magic, and a soft light.
 @export var glow: Color
+## The light of its magic when many burn at the same time.
+@export var light: Color

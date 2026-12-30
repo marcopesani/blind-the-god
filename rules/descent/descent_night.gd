@@ -49,6 +49,8 @@ var hearts_at_start: int
 var biggest := 0
 var longest := 0
 
+var _is_peeking := false
+
 
 ## What a throw gave.
 class Landing:
@@ -138,6 +140,14 @@ func plan(angle: float) -> Cast:
 	return _match(fly(angle))
 
 
+## Only the first magic of [method plan]. A long chain takes too much time to work out for every move of a finger.
+func peek(angle: float) -> Cast:
+	_is_peeking = true
+	var cast := plan(angle)
+	_is_peeking = false
+	return cast
+
+
 ## The second throw that a relic gives, as in a mirror. Null if there is none, or if it would not burst.
 func plan_twin(first: Cast, angle: float) -> Cast:
 	if outcome != Outcome.NONE or first.cell == Body.NOWHERE or not marks.sum(Mark.Gift.TWIN):
@@ -151,6 +161,8 @@ func plan_twin(first: Cast, angle: float) -> Cast:
 func new_cast() -> Cast:
 	var cast := Cast.new()
 	cast.is_raging = is_raging()
+	if _is_peeking:
+		cast.most_links = 1
 	return cast
 
 
