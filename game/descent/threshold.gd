@@ -16,7 +16,10 @@ func _ready() -> void:
 	%News.visible = %News.text != ""
 	%Powers.show_marks(descent.marks)
 	%Strength.text = "Chains go on for up to %d links. Fervour: %d." % [night.links + descent.marks.sum(Mark.Gift.LINKS) + 1, descent.fervor]
-	for topic in _topics(night.chamber):
+	var topics := _topics(night.chamber)
+	if descent.is_bound:
+		topics.push_front(Descent.PACT)
+	for topic in topics:
 		var tablet: Tablet = TABLET.instantiate()
 		tablet.face = Content.tablet(topic)
 		%Topics.add_child(tablet)
@@ -29,6 +32,8 @@ func _ready() -> void:
 func _news() -> String:
 	if descent.defeats:
 		return "You were taken. The body keeps its wounds, you keep your power, and your chains are longer."
+	if descent.number == 1 and descent.stigmata:
+		return "You rise from your ashes. Your stigmata are yours for ever: %d." % descent.stigmata.size()
 	if descent.number == 1:
 		return "The god has a long body, and you go down along it. Whatever you gain is yours for ever."
 	return ""

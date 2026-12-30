@@ -56,6 +56,8 @@ The descent is a second way to play. Its rules are in `rules/descent/`, next to 
 - **Marks** never go away. Most only fill in `gives`, and `Marks.sum` adds the gifts of all marks up.
 - **Between two nights** `Descent.steps` says what the player still has to choose, and `Descent.options` holds the
   options of the first step. Both are saved, so a restart shows the same choice.
+- **Stigmata.** From the third guardian on, the player can burn to ashes: the descent starts again with one more mark
+  that stays for ever. A pact gives an evolution, but the next defeat starts the descent again with the stigmata only.
 
 ### The screens of the descent
 

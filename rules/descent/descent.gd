@@ -2,16 +2,26 @@ class_name Descent
 extends RefCounted
 ## The way down through the nights. Nothing that the player gained is ever lost. A lost night starts again with
 ## the wounds that the god has, and only fervour, the danger and speed of the descent, goes down.
+## Only who burns to ashes, or loses under a pact, starts again from the first night, with their stigmata.
 
 ## What the player chooses between two nights, in this order. A step without options is left out.
 const REWARD := &"reward"
 const SECOND_REWARD := &"second_reward"
 const ALTAR := &"altar"
 const PLUNGE := &"plunge"
+## After a guardian: go on, burn to ashes, or make a pact.
+const FATE := &"fate"
+## What to keep for ever before burning.
+const STIGMA := &"stigma"
+## What the pact gives.
+const BARGAIN := &"bargain"
 const DOORS := &"doors"
 ## The two sides of the altar.
 const GIVE_FERVOR := &"give"
 const TAKE_FERVOR := &"take"
+const STAY := &"stay"
+const ASHES := &"ashes"
+const PACT := &"pact"
 
 const OPTIONS := 3
 ## Marks to choose from when the night was won at the first try.
@@ -23,6 +33,8 @@ const HOT := 5
 ## A night won with this many throws opens the floor, and the next night is skipped.
 const PLUNGE_THROWS := 2
 const FIRST_DOORS := 3
+## The first act whose guardian opens the way to [constant FATE].
+const ACT_OF_FATE := 2
 const RELIC_CHANCE := 0.35
 const NIGHTS_FOR_LINK := 5
 ## Rows that stay after the first defeat, and how many fewer after each one more.
@@ -33,7 +45,7 @@ const LAST_DEFEAT := 4
 
 ## The fields that [method to_data] keeps, besides the marks and the night.
 const SAVED: Array[StringName] = [&"number", &"links", &"fervor", &"defeats", &"door", &"reward", &"seen", &"steps",
-		&"options", &"door_rewards", &"biggest", &"longest"]
+		&"options", &"door_rewards", &"biggest", &"longest", &"stigmata", &"is_bound"]
 
 ## The night that comes, or that is being played.
 var number := 1
@@ -52,6 +64,10 @@ var seen: Array = []
 ## What the player still has to choose. The first one is open, with [member options].
 var steps: Array[StringName] = []
 var options: Array[StringName] = []
+## Marks that a new beginning cannot take, with their levels.
+var stigmata: Dictionary[StringName, int] = {}
+## The next defeat ends this descent.
+var is_bound := false
 ## The kind of reward behind each door.
 var door_rewards: Dictionary[StringName, StringName] = {}
 ## Records: the most eyes that one throw killed, and the longest chain.
@@ -99,6 +115,8 @@ func end_night() -> void:
 	longest = maxi(longest, night.longest)
 	if night.outcome == Vigil.Outcome.CLEARED:
 		_win()
+	elif is_bound:
+		_begin_again()
 	else:
 		defeats += 1
 		start_night(_wounded())
@@ -112,6 +130,14 @@ func choose(option: StringName) -> void:
 			reward = &"relic"
 			steps.push_front(REWARD)
 		ALTAR: fervor += ALTAR_FERVOR
+		FATE when option == ASHES: steps = [STIGMA]
+		FATE when option == PACT:
+			is_bound = true
+			steps.push_front(BARGAIN)
+		FATE: pass
+		STIGMA:
+			stigmata[option] = marks.level_of(option)
+			_begin_again()
 		DOORS:
 			door = option
 			reward = door_rewards[option]
@@ -134,8 +160,18 @@ func _win() -> void:
 	var is_plain := not chamber.is_guardian and not chamber.is_revenge
 	if is_first_try and is_plain and night.throws <= PLUNGE_THROWS and not Chamber.of(number + 1).is_guardian:
 		steps.append(PLUNGE)
+	if chamber.is_guardian and chamber.act >= ACT_OF_FATE:
+		steps.append(FATE)
 	steps.append(DOORS)
 	_open_step()
+
+
+## Back to the first night. Only the stigmata and the records stay.
+func _begin_again() -> void:
+	var fresh := Descent.new()
+	for field: StringName in [&"number", &"links", &"fervor", &"defeats", &"door", &"reward", &"seen", &"steps", &"is_bound", &"night"]:
+		set(field, fresh.get(field))
+	marks = Marks.from_data({ levels = stigmata, lessons = fresh.marks.lessons })
 
 
 ## Rolls the options of the first step. They are kept, so closing the game does not bring others.
@@ -150,6 +186,12 @@ func _open_step() -> void:
 		PLUNGE:
 			number += 1
 			_offer(&"relic", MORE_OPTIONS)
+		FATE: options = _fates()
+		STIGMA:
+			options = _open_scars()
+			chance.shuffle(options)
+			options = options.slice(0, MORE_OPTIONS)
+		BARGAIN: options = _forbidden()
 		DOORS: _go_down()
 
 
@@ -157,6 +199,30 @@ func _offer(kind: StringName, count: int) -> void:
 	options = Offers.marks(kind, count, number, marks, seen, chance)
 	seen.append(options)
 	seen = seen.slice(-Offers.FRESH)
+
+
+func _fates() -> Array[StringName]:
+	var fates: Array[StringName] = [STAY]
+	if _open_scars():
+		fates.append(ASHES)
+	if not is_bound and _forbidden():
+		fates.append(PACT)
+	return fates
+
+
+## Marks that can become a stigma, or a stronger one.
+func _open_scars() -> Array[StringName]:
+	var open: Array[StringName] = []
+	for mark in marks.owned():
+		if mark.level > stigmata.get(mark.name, 0):
+			open.append(mark.name)
+	return open
+
+
+## Evolutions that the player does not have, whatever they need.
+func _forbidden() -> Array[StringName]:
+	return Mark.all().filter(func(mark: StringName) -> bool:
+		return Mark.named(mark).kind == Mark.Kind.EVOLUTION and not marks.level_of(mark))
 
 
 func _go_down() -> void:

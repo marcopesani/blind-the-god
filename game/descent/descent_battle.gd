@@ -146,6 +146,19 @@ func _is_in_danger() -> bool:
 	return _descent().body.lowest_row() + _descent().body.drop >= Board.LIMIT - 2
 
 
+func coach() -> String:
+	var lesson := super()
+	if lesson:
+		return lesson
+	if _descent().is_raging():
+		return "Rage! This chain is longer and lights more easily."
+	if _descent().is_golden():
+		return "This eye matches every colour."
+	if night.number == 1 and _throws < 7:
+		return "Eyes killed by magic light the magic of their own colour."
+	return ""
+
+
 func _tally() -> String:
 	var hearts := _descent().body.hearts().size()
 	return "%d heart%s" % [hearts, "" if hearts == 1 else "s"]

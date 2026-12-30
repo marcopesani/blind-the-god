@@ -5,12 +5,15 @@ extends GutTest
 # when it opens,
 # then the first option can be taken, and what lies behind each door is told.
 func test_every_step_can_be_taken() -> void:
-	for step: StringName in [Descent.REWARD, Descent.SECOND_REWARD, Descent.ALTAR, Descent.PLUNGE, Descent.DOORS]:
+	for step: StringName in [Descent.REWARD, Descent.SECOND_REWARD, Descent.ALTAR, Descent.PLUNGE, Descent.FATE,
+			Descent.STIGMA, Descent.BARGAIN, Descent.DOORS]:
 		var descent := Descent.new()
 		descent.steps = [step]
 		descent.options = [&"nail", &"glass"]
 		if step == Descent.ALTAR:
 			descent.options = [Descent.GIVE_FERVOR, Descent.TAKE_FERVOR]
+		elif step == Descent.FATE:
+			descent.options = [Descent.STAY, Descent.ASHES, Descent.PACT]
 		elif step == Descent.DOORS:
 			descent.options = [&"bone", &"feast"]
 			descent.door_rewards = { &"bone": &"tool", &"feast": &"relic" }

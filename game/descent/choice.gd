@@ -8,6 +8,9 @@ const HEADINGS: Dictionary[StringName, String] = {
 	Descent.SECOND_REWARD: "One more",
 	Descent.ALTAR: "The altar",
 	Descent.PLUNGE: "The floor opens",
+	Descent.FATE: "The crossroads",
+	Descent.STIGMA: "One stays",
+	Descent.BARGAIN: "The pact",
 	Descent.DOORS: "Choose a door",
 }
 const TAKE_SECONDS := 0.5
@@ -35,7 +38,7 @@ func _add(option: StringName) -> void:
 		Descent.DOORS:
 			tablet.face = Content.tablet(option)
 			tablet.tag = "Reward: " + descent.door_rewards[option]
-		Descent.ALTAR: tablet.face = Content.tablet(option)
+		Descent.ALTAR, Descent.FATE: tablet.face = Content.tablet(option)
 		_:
 			tablet.face = Content.mark(option)
 			tablet.tag = Content.kind_of(Mark.named(option))
@@ -53,6 +56,9 @@ func _about() -> String:
 		Descent.SECOND_REWARD: return "You won at the first try, where it was hard to win."
 		Descent.ALTAR: return "Your fervour is %d. It grows with each victory and halves with a defeat." % descent.fervor
 		Descent.PLUNGE: return "You won so fast that you fall past a whole night. A relic lies there."
+		Descent.FATE: return "Nobody makes you choose. You can just go on."
+		Descent.STIGMA: return "This mark will be yours in every descent. All the rest burns."
+		Descent.BARGAIN: return "Take what your magic is not ready for."
 		Descent.DOORS: return "Night %s waits behind it." % Content.roman(descent.number)
 	return "It stays with you, also after a defeat."
 
