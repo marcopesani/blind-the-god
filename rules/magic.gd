@@ -26,3 +26,22 @@ func turns(_board: Board, _cells: Array[Vector2i], _power: int) -> Array[Eye]:
 ## Candles that light up again.
 func relights(_cells: Array[Vector2i], _power: int) -> int:
 	return 0
+
+
+#region In the descent, where cells are the numbers of a [Body]
+
+## Everything that the burst kills or hits.
+func reach(_body: Body, _cells: PackedInt32Array, _power: int) -> PackedInt32Array:
+	return []
+
+
+## Everything that becomes rot. [param times] makes it spread further.
+func infects(_body: Body, _cells: PackedInt32Array, _power: int, _times: int) -> PackedInt32Array:
+	return []
+
+
+## Candles that light up again.
+func kindles(_count: int, _power: int) -> int:
+	return 0
+
+#endregion

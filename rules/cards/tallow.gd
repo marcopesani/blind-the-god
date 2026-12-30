@@ -6,6 +6,6 @@ func _init() -> void:
 	kind = RITE
 
 
-func play(night: Night) -> void:
+func play(night: Vigil) -> void:
 	night.candles_full += 1
 	night.candles += 1

@@ -15,3 +15,14 @@ func plan(night: Night, dir: Vector2) -> Shot:
 	if colours:
 		shot.hue = colours[0]
 	return night.match_eyes(shot, colours)
+
+
+func cast(night: DescentNight, angle: float) -> Cast:
+	var shot := night.fly(angle)
+	var colours: Dictionary[int, bool] = {}
+	for cell in night.body.around(shot.cell):
+		if night.body.is_eye(cell) and night.can_match(cell):
+			colours[night.body.hue[cell]] = true
+	if colours:
+		shot.hue = colours.keys()[0]
+	return night.match_groups(shot, colours.keys())
