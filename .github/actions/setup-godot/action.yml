@@ -1,5 +1,5 @@
 name: Set up Godot
-description: Put the Godot editor on the PATH as "godot", with export templates if asked.
+description: Put the Godot editor on the PATH as "godot", with export templates if asked, and import the project.
 
 inputs:
   templates:
@@ -42,3 +42,14 @@ runs:
           done
           rm templates.zip
         fi
+
+    # Two lines of the project print false errors on a clean machine, so any error that is left is real:
+    # - The editor panel of GUT asks GitHub for updates, and GitHub can refuse. Builds and tests do not need the panel.
+    # - Godot loads the custom theme before it imports the fonts and the picture in it. Only the first import goes
+    #   without the theme.
+    - shell: bash
+      run: |
+        sed -i.bak '/gut\/plugin.cfg/d' project.godot
+        sed -i.bak '/^theme\/custom=/d' project.godot
+        .github/godot_strict.sh --headless --import
+        mv project.godot.bak project.godot
