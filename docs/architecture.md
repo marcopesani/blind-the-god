@@ -47,7 +47,7 @@ game/      what you see, hear and touch
 ## The descent
 
 The descent is a second way to play. Its rules are in `rules/descent/`, next to those of the climb, and share only
-`Vigil`, the cards, the colours, the deck and the dice. The title screen offers both, and each has its own save file.
+`Vigil`, the cards, the colours, the deck and the dice. The title screen shows a `ModeCard` for each, and each has its own save file.
 
 - **The body** (`Body`) can have hundreds of rows, so a cell is one number and everything is kept in packed arrays.
   The climb keeps its small `Board` with one `Eye` for each cell.
