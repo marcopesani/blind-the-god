@@ -17,6 +17,6 @@ rows = PackedStringArray("vgyvgyHvg", "gyvbgvyg", "vgyvwgyvg", "yvgwgyvg", "gy..
 [resource]
 script = ExtResource("2_face")
 title = "Stain"
-details = "An eye that does not burst opens the eyes that it touches and gives them its colour."
+details = "An eye that does not burst colours every group that it touches, and opens the sewn eyes in them."
 picture = SubResource("picture")
 sample = SubResource("sample")
