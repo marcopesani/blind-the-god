@@ -52,6 +52,7 @@ func _check(path: String, night: Vigil) -> void:
 	night.candles_full = 12
 	night.candles = 12
 	var battle := await _open(path, night)
+	var extra := [battle.get_node("%Rage")] if battle is DescentBattle else []
 	for move: StringName in [&"grow", &"sew", &"drink", &"lunge", &"lean", &"barred"]:
 		night.intent = move
 		night.barred = int(move == &"barred")
@@ -59,7 +60,7 @@ func _check(path: String, night: Vigil) -> void:
 		await wait_process_frames(2)
 		var parts: Array[Rect2] = [Rect2(430, 0, 180, 200)]
 		for part: Control in [battle.get_node("%Night"), battle.get_node("%Tally"), battle.get_node("%Throws"), battle.get_node("%MoveDial"),
-				battle.get_node("%Move"), battle.get_node("SafeArea/Hud/Pause")]:
+				battle.get_node("%Move"), battle.get_node("SafeArea/Hud/Pause")] + extra:
 			parts.append(_seen(part))
 		for i in parts.size():
 			assert_true(SCREEN.encloses(parts[i]), "%s %s %d %s" % [path, move, i, parts[i]])

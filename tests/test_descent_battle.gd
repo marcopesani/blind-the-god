@@ -33,6 +33,7 @@ func test_the_show_ends_with_the_body_of_the_rules() -> void:
 		var expected := range(cast.body.hue.size()).filter(func(cell: int) -> bool: return not cast.body.is_empty(cell))
 		assert_eq(Array(body.alive()), expected)
 		assert_true(expected.all(func(cell: int) -> bool: return body.hue_of(cell) == cast.body.hue[cell]))
+		assert_eq(body._body.life, cast.body.life)
 	assert_gt(longest, 5)
 
 
@@ -84,19 +85,22 @@ func test_the_hint_tells_the_power_of_the_next_throw() -> void:
 
 # Given a chain that burns,
 # when the player throws again,
-# then nothing flies. The throw before it is already there to be saved.
+# then the throw waits, and leaves when the show is over. The one before it is already there to be saved, and the
+# next eye is already in the claws.
 func test_the_rules_are_done_before_the_show() -> void:
 	var night := _wild_night()
 	await _open(night)
 	watch_signals(_battle)
 	_battle.throw_at(PI / 2)
 	await wait_for_signal(_battle.night_changed, FAR)
-	assert_false(_battle.can_act())
-	assert_eq(night.throws, 1)
+	var claws: Claws = _battle.get_node("Stage/Claws")
+	assert_false(claws._is_empty)
 	_battle.throw_at(PI / 2)
-	await _until_over()
 	assert_eq(night.throws, 1)
-	assert_signal_emit_count(_battle, "night_changed", 1)
+	assert_true(_battle._show.is_playing())
+	await wait_until(func() -> bool: return not _battle._is_showing, FAR)
+	await wait_for_signal(_battle.night_changed, FAR)
+	assert_eq(night.throws, 2)
 
 
 # Given a chain that burns,
@@ -105,6 +109,125 @@ func test_the_rules_are_done_before_the_show() -> void:
 func test_a_touch_makes_the_show_faster() -> void:
 	var slow := await _seconds_of_a_throw(false)
 	assert_lt(await _seconds_of_a_throw(true), slow * 0.6)
+
+
+# Given a finger that goes down while the eye flies,
+# when it lets go while the chain burns,
+# then the throw is not lost, and no aim stays without a finger.
+func test_a_touch_that_ends_in_the_show_throws() -> void:
+	var night := _wild_night()
+	await _open(night)
+	_battle.throw_at(PI / 2)
+	_touch(true)
+	await wait_for_signal(_battle.night_changed, FAR)
+	_battle._aimed = 1
+	_battle._has_hurried = true
+	_touch(false)
+	assert_false(_battle._aiming)
+	await wait_until(func() -> bool: return night.throws == 2, FAR)
+	assert_eq(night.throws, 2)
+
+
+# Given a chain that burns,
+# when the player only taps the screen,
+# then nothing is thrown after it.
+func test_a_short_tap_in_the_show_throws_nothing() -> void:
+	var night := _wild_night()
+	await _open(night)
+	_battle.throw_at(PI / 2)
+	await wait_for_signal(_battle.night_changed, FAR)
+	await wait_process_frames(2)
+	_touch(true)
+	await wait_process_frames(2)
+	_touch(false)
+	await _until_over()
+	await wait_seconds(0.5)
+	assert_eq(night.throws, 1)
+
+
+# Given a throw that kills all hearts,
+# when its show has only started,
+# then the header counts the hearts that the player sees.
+func test_the_header_counts_the_hearts_on_the_screen() -> void:
+	var night := _falling_night()
+	await _open(night)
+	_battle.throw_at(_angle_to(night, 1, 2))
+	await wait_for_signal(_battle.night_changed, FAR)
+	assert_eq([night.body.hearts().size(), _battle._tally()], [0, "4"])
+	await wait_until(func() -> bool: return not _battle._is_showing, FAR)
+	assert_eq(_battle._tally(), "0")
+
+
+# Given a finger that stays still,
+# when time passes,
+# then the guide goes on moving, so it follows rows that slide.
+func test_the_guide_follows_the_body_under_a_still_finger() -> void:
+	await _open(Table.descent(["Hvvvvvvvv", "gggggggg"]))
+	_touch(true)
+	await wait_process_frames(3)
+	var drawn := [0]
+	_battle._guide.draw.connect(func() -> void: drawn[0] += 1)
+	await wait_process_frames(10)
+	assert_gt(drawn[0], 5)
+
+
+# Given a golden eye,
+# when the player aims it at a group of another colour,
+# then the claws show the colour that will fly.
+func test_a_golden_eye_shows_what_it_will_be() -> void:
+	var night := Table.descent(["Hvvvvvvvv", "gggggggg"], Magic.FIRE)
+	night.charge = DescentNight.GOLD
+	await _open(night)
+	assert_true(_battle._claws.is_golden)
+	_battle._angle = PI / 2
+	_battle._aiming = true
+	await wait_process_frames(2)
+	assert_eq(_battle._claws._loaded.face, Content.eye(night.plan(PI / 2).hue))
+	assert_ne(_battle._claws._loaded.face, Content.eye(Magic.FIRE))
+
+
+# Given a body with little left,
+# when it all comes down,
+# then the game says why.
+func test_the_game_says_why_the_body_comes_down() -> void:
+	var night := _falling_night()
+	await _open(night)
+	var said := _words()
+	_battle.throw_at(_angle_to(night, 1, 2))
+	await wait_until(func() -> bool: return _battle._hint.text != "", FAR)
+	assert_has(said, "The body falls apart")
+	assert_string_contains(_battle._hint.text, "So little was left")
+
+
+# Given thin rows in the middle of the body,
+# when a great throw closes the wound,
+# then the game says so.
+func test_the_game_names_a_closing_wound() -> void:
+	var night := Table.descent(["Hvvvvvvvv", "gvgvgvgv", "b........", "b.......", "gvgvgvgvH", "yyyyyyyy", "yyyyyyyyy"], Magic.ACID)
+	await _open(night)
+	var said := _words()
+	_battle.throw_at(PI / 2)
+	await _until_over()
+	assert_has(said, "The wound closes")
+	assert_has(said, Content.eye(Magic.ACID).title)
+
+
+# Given a god that sews,
+# when its turn comes,
+# then each eye that it sews shut has its own cue.
+func test_each_sewn_eye_is_shown() -> void:
+	var night := Table.descent(["Hvgvgvgvg", "gvgvgvgv", "vgvgvgvgv"], Magic.FIRE)
+	night.candles = 1
+	night.intent = &"sew"
+	await _open(night)
+	var sewn := []
+	_battle.cued.connect(func(cue: Cue) -> void:
+		if cue.name == &"sewn":
+			sewn.append(cue.points[0]))
+	_battle.throw_at(PI / 2)
+	await _until_over()
+	await wait_seconds(0.5)
+	assert_eq(sewn.size(), DescentGod.STITCHES)
 
 
 # Given a relic that throws a second eye,
@@ -142,6 +265,13 @@ func _wild_night() -> DescentNight:
 	return night
 
 
+## The next burst brings all of this body down, with its four hearts.
+func _falling_night() -> DescentNight:
+	var night := Table.descent(["HrrvHvvvv", "HrrvvvvH"], Magic.FIRE)
+	night.size_at_start = 1000
+	return night
+
+
 func _angle_to(night: DescentNight, column: int, row: int) -> float:
 	for step in 300:
 		var angle := lerpf(Vigil.AIM_MARGIN, PI - Vigil.AIM_MARGIN, step / 299.0)
@@ -160,7 +290,25 @@ func _open(night: DescentNight) -> void:
 
 
 func _until_over() -> void:
-	await wait_until(func() -> bool: return _battle.can_act() or _results.size() > 0, FAR)
+	await wait_until(func() -> bool: return _battle._can_throw() or _results.size() > 0, FAR)
+
+
+func _touch(is_down: bool) -> void:
+	var touch := InputEventMouseButton.new()
+	touch.button_index = MOUSE_BUTTON_LEFT
+	touch.position = _battle.size / 2
+	touch.global_position = touch.position
+	touch.pressed = is_down
+	get_viewport().push_input(touch, true)
+
+
+## The words that jump out from now on.
+func _words() -> Array[String]:
+	var words: Array[String] = []
+	_battle.cued.connect(func(cue: Cue) -> void:
+		if cue.name == &"said":
+			words.append(cue.text))
+	return words
 
 
 func _seconds_of_a_throw(with_touch: bool) -> float:
@@ -170,11 +318,6 @@ func _seconds_of_a_throw(with_touch: bool) -> float:
 	await wait_process_frames(2)
 	var start := Time.get_ticks_msec()
 	if with_touch:
-		var touch := InputEventMouseButton.new()
-		touch.button_index = MOUSE_BUTTON_LEFT
-		touch.position = _battle.size / 2
-		touch.global_position = touch.position
-		touch.pressed = true
-		get_viewport().push_input(touch, true)
+		_touch(true)
 	await _until_over()
 	return (Time.get_ticks_msec() - start) / 1000.0

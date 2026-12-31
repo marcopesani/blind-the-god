@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://game/descent/chain_show.gd" id="chain_show"]
 [ext_resource type="Script" path="res://game/descent/descent_guide.gd" id="descent_guide"]
 [ext_resource type="Script" path="res://game/battle/dial.gd" id="dial"]
+[ext_resource type="Script" path="res://game/descent/rage.gd" id="rage"]
 [ext_resource type="Texture2D" path="res://game/art/hearts.webp" id="hearts"]
 
 [sub_resource type="AtlasTexture" id="heart"]
@@ -80,6 +81,15 @@ layout_mode = 2
 mouse_filter = 2
 script = ExtResource("dial")
 picture = SubResource("heart")
+
+[node name="Rage" type="Button" parent="SafeArea/Hud/Goal/Count" index="2"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(104, 104)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"PlainButton"
+script = ExtResource("rage")
 
 [node name="Shade" type="TextureRect" parent="SafeArea/Hud" index="0"]
 show_behind_parent = true

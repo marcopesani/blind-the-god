@@ -24,6 +24,8 @@ class Wave:
 	var bursts: Array[Burst] = []
 	var killed := PackedInt32Array()
 	var hurt := PackedInt32Array()
+	## How many hits each heart of [member hurt] took.
+	var hits := PackedInt32Array()
 	var slain := PackedInt32Array()
 	## Become rot, and go off in the next wave.
 	var turned := PackedInt32Array()

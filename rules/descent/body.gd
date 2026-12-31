@@ -41,6 +41,9 @@ class Closing:
 	## What fell out, in the cells from before.
 	var fallen := PackedInt32Array()
 
+	func has_moved() -> bool:
+		return not rows.is_empty() and rows[-1] >= rows.size()
+
 
 func _init(rows := 0) -> void:
 	resize(rows)
