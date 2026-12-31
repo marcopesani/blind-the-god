@@ -70,6 +70,8 @@ The descent is a second way to play. Its rules are in `rules/descent/`, next to 
 
 `Battle` holds what both battles share: touches, cards, words, candles and the pause. `ClimbBattle` and `DescentBattle`
 extend it, and their scenes inherit `battle_base.tscn`.
+`Hud` is the header of both. It shows numbers as a `Dial`: a round picture in a ring with one segment for each throw or
+heart. A tap on the god's next move explains it in the hint.
 
 - The rules finish a throw, and the night is saved, before anything is shown. Then `ChainShow` plays the waves of the
   `Cast` one by one. It follows the magic up the body by moving the node `Shaft`. A touch makes it faster.

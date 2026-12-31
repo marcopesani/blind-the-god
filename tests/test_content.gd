@@ -14,6 +14,7 @@ func test_everything_in_the_rules_has_a_face() -> void:
 		moves.append_array(God.moves_of(night))
 	for move in moves:
 		assert_ne(Content.move(move).cry, "", move)
+		assert_ne(Content.move(move).title, "", move)
 	for mark in Mark.all():
 		assert_ne(Content.mark(mark).title, "", mark)
 	for tablet: StringName in Chamber.DOORS + Chamber.SPECIALS + Chamber.RULES + [&"guardian", &"revenge", Descent.GIVE_FERVOR, Descent.TAKE_FERVOR,

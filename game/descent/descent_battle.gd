@@ -11,6 +11,7 @@ var _peeked_at := NAN
 
 @onready var _body: BodyView = $Stage/Shaft/Body
 @onready var _guide: DescentGuide = $Stage/Guide
+@onready var _hearts: Dial = %Hearts
 @onready var _show: ChainShow = $Stage/Show
 
 
@@ -142,6 +143,7 @@ func _play_end() -> void:
 
 func _refresh() -> void:
 	_peeked_at = NAN
+	_hearts.show_count(_descent().body.hearts().size(), _descent().hearts_at_start)
 	super()
 
 
@@ -150,18 +152,17 @@ func _is_in_danger() -> bool:
 
 
 func coach() -> String:
-	var lesson := super()
-	if lesson:
-		return lesson
 	if _descent().is_raging():
 		return "Rage! This chain is longer and lights more easily."
 	if _descent().is_golden():
 		return "This eye matches every colour."
+	var lesson := super()
+	if lesson:
+		return lesson
 	if night.number == 1 and _throws < 7:
 		return "Eyes killed by magic light the magic of their own colour."
 	return ""
 
 
 func _tally() -> String:
-	var hearts := _descent().body.hearts().size()
-	return "%d heart%s" % [hearts, "" if hearts == 1 else "s"]
+	return str(_descent().body.hearts().size())

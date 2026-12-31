@@ -10,6 +10,7 @@ filter_clip = true
 
 [resource]
 script = ExtResource("2_a22xq")
+title = "Lunges"
 warning = "it lunges two rows"
 cry = "It lunges"
 icon = SubResource("AtlasTexture_emn5u")
