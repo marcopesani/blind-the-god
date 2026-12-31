@@ -114,6 +114,39 @@ corner_radius_top_right = 14
 corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_round"]
+bg_color = Color(0.1, 0.075, 0.07, 0.9)
+border_width_left = 7
+border_width_top = 7
+border_width_right = 7
+border_width_bottom = 7
+border_color = Color(0.45, 0.38, 0.28, 1)
+corner_radius_top_left = 100
+corner_radius_top_right = 100
+corner_radius_bottom_right = 100
+corner_radius_bottom_left = 100
+corner_detail = 16
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_round_pressed"]
+bg_color = Color(0.25, 0.17, 0.13, 1)
+border_width_left = 7
+border_width_top = 7
+border_width_right = 7
+border_width_bottom = 7
+border_color = Color(0.6, 0.51, 0.37, 1)
+corner_radius_top_left = 100
+corner_radius_top_right = 100
+corner_radius_bottom_right = 100
+corner_radius_bottom_left = 100
+corner_detail = 16
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar"]
+bg_color = Color(0.86, 0.8, 0.69, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
 [resource]
 default_font = ExtResource("3_s3y54")
 default_font_size = 48
@@ -148,6 +181,8 @@ OutlinedLabel/base_type = &"Label"
 OutlinedLabel/colors/font_outline_color = Color(0.078431375, 0.015686275, 0.019607844, 1)
 OutlinedLabel/constants/line_spacing = -6
 OutlinedLabel/constants/outline_size = 14
+PauseBar/base_type = &"Panel"
+PauseBar/styles/panel = SubResource("StyleBoxFlat_bar")
 PilePanel/base_type = &"Panel"
 PilePanel/styles/panel = SubResource("StyleBoxFlat_winxy")
 PlainButton/base_type = &"Button"
@@ -162,6 +197,10 @@ PlainButton/styles/disabled = SubResource("StyleBoxEmpty_61qbn")
 PlainButton/styles/hover = SubResource("StyleBoxEmpty_6fro7")
 PlainButton/styles/normal = SubResource("StyleBoxEmpty_gxinq")
 PlainButton/styles/pressed = SubResource("StyleBoxEmpty_5i2qd")
+RoundButton/base_type = &"Button"
+RoundButton/styles/hover = SubResource("StyleBoxFlat_round")
+RoundButton/styles/normal = SubResource("StyleBoxFlat_round")
+RoundButton/styles/pressed = SubResource("StyleBoxFlat_round_pressed")
 StageLabel/base_type = &"Label"
 StageLabel/colors/font_color = Color(0.95686275, 0.91764706, 0.8156863, 1)
 StageLabel/colors/font_outline_color = Color(0.078431375, 0.015686275, 0.019607844, 1)

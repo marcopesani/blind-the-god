@@ -33,6 +33,11 @@ var outcome := Outcome.NONE
 var _chance: Dice
 
 
+## What the god will do when the candles are out: its intent, or "barred" when it misses the turn.
+func next_move() -> StringName:
+	return &"barred" if barred else intent
+
+
 func swap_eyes() -> void:
 	var held := loaded
 	loaded = next

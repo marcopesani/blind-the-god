@@ -10,6 +10,7 @@ filter_clip = true
 
 [resource]
 script = ExtResource("2_bt21l")
+title = "Grows"
 warning = "its hearts grow many eyes"
 cry = "The hearts swell"
 icon = SubResource("AtlasTexture_i247x")
