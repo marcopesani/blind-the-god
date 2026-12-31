@@ -24,13 +24,20 @@ const EYE_WIDTH := EyeView.RADIUS / 70 * CELL
 const HEART_WIDTH := 146.0
 const BED_WIDTH := 152.0
 const GAZE := EyeView.RADIUS * 3.4
-const SLIDE_SECONDS := 0.55
+const SLIDE_SECONDS := 0.4
+## Seconds until the rows are so close to their places that the player can aim well. Longer when the wound closes,
+## because rows move different ways then.
+const SETTLE_SECONDS := 0.2
+const CLOSE_SECONDS := 0.35
 ## Rows. A longer way would only cost time.
 const LONGEST_SLIDE := 9.0
 const BIRTH_SECONDS := 0.35
 
 ## What all eyes look at, in the units of the stage.
 var focus: Vector2
+
+## Seconds that the last [method show_body] needs until the player can aim well. Zero when no row moved.
+var settle_seconds := 0.0
 
 var _body := Body.new()
 ## These shiver, because something is about to happen to them.
@@ -77,8 +84,10 @@ func show_body(body: Body, grown: PackedInt32Array = [], rows: PackedInt32Array 
 		if row < rows.size():
 			closed = rows[row] - row
 		_ways[row] = clampf(down + closed, -LONGEST_SLIDE, LONGEST_SLIDE) * Board.ROW_HEIGHT * Stage.EYE
-	if is_first or _body.count() == 0:
+	settle_seconds = 0
+	if is_first or _body.count() == 0 or not Array(_ways).any(func(way: float) -> bool: return way != 0):
 		return
+	settle_seconds = CLOSE_SECONDS if closed else SETTLE_SECONDS
 	_slide = 1
 	create_tween().tween_property(self, ^"_slide", 0.0, SLIDE_SECONDS).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
@@ -93,6 +102,24 @@ func places_of(cells: PackedInt32Array) -> PackedVector2Array:
 	for cell in cells:
 		places.append(place_of(cell))
 	return places
+
+
+## Where these cells are when the rows have stopped.
+func goals_of(cells: PackedInt32Array) -> PackedVector2Array:
+	var goals := PackedVector2Array()
+	for cell in cells:
+		goals.append(position + _home(cell))
+	return goals
+
+
+func hearts() -> int:
+	return _body.hearts().size()
+
+
+## A heart takes some hits, and its cage the first of them.
+func hit(heart: int, hits: int) -> void:
+	_body.life[heart] -= hits - _body.sewn[heart]
+	_body.sewn[heart] = 0
 
 
 func hue_of(cell: int) -> int:
@@ -197,5 +224,8 @@ func _size_of(cell: int) -> float:
 
 
 func _spot(cell: int) -> Vector2:
-	var row := Body.row_of(cell)
-	return Vector2(Body.x_of(cell), row * Board.ROW_HEIGHT + 0.5) * Stage.EYE + Vector2(0, _ways[row] * _slide)
+	return _home(cell) + Vector2(0, _ways[Body.row_of(cell)] * _slide)
+
+
+func _home(cell: int) -> Vector2:
+	return Vector2(Body.x_of(cell), Body.row_of(cell) * Board.ROW_HEIGHT + 0.5) * Stage.EYE

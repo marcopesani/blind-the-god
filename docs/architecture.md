@@ -80,7 +80,11 @@ extend it, and their scenes inherit `battle_base.tscn`.
 heart. A tap on the god's next move explains it in the hint.
 
 - The rules finish a throw, and the night is saved, before anything is shown. Then `ChainShow` plays the waves of the
-  `Cast` one by one. It follows the magic up the body by moving the node `Shaft`. A touch makes it faster.
+  `Cast` one by one. It follows the magic up the body by moving the node `Shaft`.
+- The show does not stop the player. The next eye is in the claws at the landing, and cards work. A finger that aims makes
+  the show faster, and a throw that is let go before the end waits for it. Only a short tap throws nothing. The header
+  counts the hearts of the body on the screen, all the rest already shows the rules.
+- `ChainShow.fell` comes when everything loose is falling. Then the body moves to its new place and the game says why.
 - **`BodyView`** draws the rows that can be seen, all from `body.webp`, in one piece of work for the phone.
 - **`Storm`** holds one **`Cloud`** for each kind of particle. A cloud is one mesh with many copies: the script only
   says where each one starts, and `cloud.gdshader` moves it. `capacity` is the most that can live at the same time.
@@ -150,7 +154,8 @@ In the descent, these come in place of `fire`, `eye_match` and the like:
 | `link` | The next wave of a chain | `strength`: its number |
 | `chain_fire`, `chain_acid`, ... | A magic goes off in a chain | |
 | `chain`, `ritual`, `massacre`, `apocalypse` | The chain is long enough for the next tier | `strength`: the tier |
-| `heart_struck`, `heart_burst` | A heart is hit, or dies | |
+| `said` | A magic goes off in a short chain, the wound closes, or the body falls apart | `text`: the words |
+| `heart_struck`, `heart_burst` | A heart is hit, or dies | `strength`: how many hits |
 | `collapse` | The end of a great chain | |
 | `total` | A chain is over | `strength`: how many died |
 | `learned` | A magic grew | `text`: its name and level |

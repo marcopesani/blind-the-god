@@ -13,6 +13,12 @@ const CLAW_SCALE := 146.0 / 317.0
 const NECK := 420 * 0.74
 const PALM := 420 * 0.345
 const MISSILE_LENGTH := 190.0
+## Around an eye that matches every colour.
+const RING := EyeView.RADIUS + 12
+const RING_WIDTH := 11.0
+
+## The eye matches every colour: a ring of all of them turns around it.
+var is_golden := false
 
 var _loaded := EyeView.new()
 var _next := EyeView.new()
@@ -52,6 +58,12 @@ func hold(night: Vigil, held: EyeFace) -> void:
 	_loaded.visible = _missile.texture == null
 
 
+## The held eye takes this look where it is.
+func wear(face: EyeFace) -> void:
+	if face != _loaded.face:
+		_loaded.face = face
+
+
 ## The sigil burns while a card that works at once is held over the board.
 func call_magic(is_calling: bool) -> void:
 	_sigil.visible = is_calling
@@ -89,7 +101,16 @@ func _draw() -> void:
 	draw_texture_rect(DISH, Rect2(Stage.NEXT.x - 49, Stage.STONE - 58.6, 98, 58.6), false)
 	if _loaded.visible:
 		draw_texture_rect(GLOW, Rect2(HOME - Vector2(110, 110), Vector2(220, 220)), false, Color(_loaded.face.glow, 0.55 + sin(_age * 3) * 0.08))
+		if is_golden:
+			_draw_colours()
 	_draw_swap()
+
+
+func _draw_colours() -> void:
+	var step := TAU / Magic.NAMES.size()
+	draw_circle(HOME, RING, Color(0, 0, 0, 0.6), false, RING_WIDTH + 6, true)
+	for hue in Magic.NAMES.size():
+		draw_arc(HOME, RING, _age + hue * step, _age + (hue + 0.86) * step, 12, Content.eye(hue).glow, RING_WIDTH, true)
 
 
 ## Two arrows over the small eye: it can change places with the other one.

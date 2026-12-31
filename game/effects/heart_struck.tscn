@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://game/effects/effect.gd" id="effect"]
 [ext_resource type="Script" path="res://game/effects/parts/shake.gd" id="shake"]
+[ext_resource type="Script" path="res://game/effects/parts/word.gd" id="word"]
+[ext_resource type="FontVariation" path="res://game/fonts/title.tres" id="font"]
 
 [node name="HeartStruck" type="Node2D"]
 script = ExtResource("effect")
@@ -9,3 +11,10 @@ script = ExtResource("effect")
 [node name="Shake" type="Node2D" parent="."]
 script = ExtResource("shake")
 force = 0.35
+
+[node name="Word" type="Node2D" parent="."]
+script = ExtResource("word")
+font = ExtResource("font")
+text = "-%d"
+colour = Color(1, 0.416, 0.322, 1)
+size_min = 98.0

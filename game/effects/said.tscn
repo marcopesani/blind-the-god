@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/effects/effect.gd" id="effect"]
+[ext_resource type="Script" path="res://game/effects/parts/word.gd" id="word"]
+[ext_resource type="FontVariation" path="res://game/fonts/title.tres" id="font"]
+
+[node name="Said" type="Node2D"]
+script = ExtResource("effect")
+
+[node name="Word" type="Node2D" parent="."]
+script = ExtResource("word")
+font = ExtResource("font")
+cue_colour = true
+size_min = 80.0

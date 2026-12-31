@@ -4,6 +4,8 @@ extends Node2D
 ## up the body, and at the end everything that hangs loose comes down.
 
 signal cued(cue: Cue)
+## Everything loose is on its way down, and the body can move to its new place.
+signal fell
 signal _ticked
 
 ## How many links each tier of the show needs. A tier has the cue with its name.
@@ -17,6 +19,8 @@ const GOD_WATCHES := 3
 ## Seconds for the first wave. Each wave is a bit shorter than the one before it.
 const PACE := 0.33
 const HASTE := 0.87
+## The same for a chain that does not reach the first tier.
+const QUICK_PACE := 0.2
 const FASTEST := 0.085
 ## A chain can have hundreds of waves. This keeps the whole show short.
 const MOST_SECONDS := 7.0
@@ -105,7 +109,7 @@ func play(cast: Cast) -> void:
 	var tier := 0
 	var links := 0
 	var before := PackedInt32Array()
-	var pace := PACE
+	var pace := QUICK_PACE if _is_quick(cast) else PACE
 	var fastest := minf(FASTEST, MOST_SECONDS / cast.waves.size()) if cast.waves else FASTEST
 	for wave in cast.waves:
 		links += int(not wave.bursts.is_empty())
@@ -116,6 +120,8 @@ func play(cast: Cast) -> void:
 		_follow(wave)
 		if wave.bursts:
 			_show_count(links, wave.bursts[0].hue)
+			if tier < GREAT:
+				_name_magics(wave)
 		_play_wave(wave, before, tier, pace)
 		if wave.killed:
 			before = wave.killed
@@ -155,6 +161,17 @@ func _show_count(links: int, hue: int) -> void:
 	_cue(&"link", [], links)
 
 
+## In a wilder chain, nobody could read them.
+func _name_magics(wave: Cast.Wave) -> void:
+	var named: Dictionary[int, bool] = {}
+	for one in wave.bursts:
+		if not named.has(one.hue):
+			named[one.hue] = true
+			var cue := Cue.new(&"said", _seen([body.place_of(one.cells[0])]), 1, Content.eye(one.hue).glow)
+			cue.text = Content.eye(one.hue).title
+			cued.emit(cue)
+
+
 func _play_wave(wave: Cast.Wave, before: PackedInt32Array, tier: int, pace: float) -> void:
 	var dying: Dictionary[int, bool] = {}
 	for cell in wave.killed:
@@ -169,9 +186,11 @@ func _play_wave(wave: Cast.Wave, before: PackedInt32Array, tier: int, pace: floa
 			_later(minf(pace * 0.9, body.place_of(cell).distance_to(centre) / Stage.EYE * REACH_STEP), _kill.bind(cell, tier))
 	for cell in wave.turned:
 		_later(pace * 0.5, _turn.bind(cell))
-	for heart in wave.hurt:
+	for i in wave.hurt.size():
+		var heart := wave.hurt[i]
+		body.hit(heart, wave.hits[i])
 		storm.wound(body.place_of(heart), false)
-		_cue(&"heart_struck", _seen([body.place_of(heart)]))
+		_cue(&"heart_struck", _seen([body.place_of(heart)]), wave.hits[i])
 	for heart in wave.slain:
 		storm.wound(body.place_of(heart), true)
 		_cue(&"heart_burst", _seen([body.place_of(heart)]))
@@ -227,9 +246,23 @@ func _finish(cast: Cast, tier: int) -> void:
 		_count.hide()
 		_title.hide()
 		_cue(&"total", [Vector2(Stage.WIDTH / 2, Stage.HEIGHT * 0.25)], cast.total())
-	await _wait(0.9 if tier >= GREAT else 0.5 if cast.fallen else 0.2)
+	fell.emit()
+	await _wait(maxf(_silence(cast, tier), body.settle_seconds))
 	while shaft.position.y > Stage.EYE * 0.3:
 		await _ticked
+
+
+## Seconds to see the end.
+func _silence(cast: Cast, tier: int) -> float:
+	if tier >= GREAT:
+		return 0.9
+	if _is_quick(cast):
+		return 0.0 if cast.is_stuck() else 0.1
+	return 0.5 if cast.fallen else 0.2
+
+
+func _is_quick(cast: Cast) -> bool:
+	return is_grand and cast.links() < TIERS[1]
 
 
 ## These come down, the lowest first. Of those far above the screen only some are shown.

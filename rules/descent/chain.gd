@@ -159,6 +159,7 @@ func strike_heart(heart: int, force: int) -> void:
 
 
 func _wound(heart: int, force: int, wave: Cast.Wave) -> void:
+	var hits := force
 	if body.sewn[heart]:      # the cage takes the first hit
 		body.sewn[heart] = 0
 		force -= 1
@@ -166,6 +167,7 @@ func _wound(heart: int, force: int, wave: Cast.Wave) -> void:
 	if force < body.life[heart]:
 		body.life[heart] -= force
 		wave.hurt.append(heart)
+		wave.hits.append(hits)
 		return
 	_empty([heart])
 	wave.slain.append(heart)
