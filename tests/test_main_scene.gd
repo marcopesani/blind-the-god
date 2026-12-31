@@ -11,20 +11,71 @@ func before_each() -> void:
 				DirAccess.remove_absolute(path + ending)
 
 
-# Given a player in the middle of a climb,
+# Given a player who is far in both games, on the lowest screen and on a tall one with a notch,
 # when the title opens,
-# then its title and its buttons are inside the safe area.
-func test_title_is_inside_the_safe_area() -> void:
+# then nothing lies on something else or outside the safe area, every text fits, and the painted eye can be seen.
+func test_title_has_room_for_everything() -> void:
+	for height in [1920, 2340]:
+		var title := await _open_title(388, 388, Vector2i(1080, height))
+		var safe_area: SafeArea = title.get_node("SafeArea")
+		safe_area.add_theme_constant_override(&"margin_top", 0 if height == 1920 else 160)
+		await wait_process_frames(2)
+		var places: Array[Rect2] = []
+		for part: String in ["Title", "Begin", "Descend", "StartAgain", "Settings"]:
+			var place: Rect2 = title.find_child(part).get_global_rect()
+			assert_true(safe_area.get_global_rect().encloses(place), part)
+			assert_false(place.has_point(title._eye_place()), part)
+			places.append(place)
+		for upper in range(1, 4):
+			assert_lte(places[upper - 1].end.y, places[upper].position.y)
+		for card: ModeCard in [title.find_child("Begin"), title.find_child("Descend")]:
+			for text: Label in card.find_children("*", "Label"):
+				assert_lte(text.get_minimum_size().x, text.size.x, text.text)
+				assert_lte(text.get_line_count(), text.get_visible_line_count(), text.text)
+
+
+# Given players with nothing saved, with one game saved, or with both,
+# when the title opens,
+# then each card says if its own game goes on, and only a climb that has begun can be restarted.
+func test_each_card_shows_its_own_progress() -> void:
+	for case: Array in [
+		[1, 1, "Start", "Start", false],
+		[5, 1, "Continue, night V", "Start", true],
+		[1, 27, "Start", "Continue, night XXVII", false],
+		[5, 27, "Continue, night V", "Continue, night XXVII", true],
+	]:
+		var title := await _open_title(case[0], case[1])
+		assert_eq([_action(title, "Begin"), _action(title, "Descend"), title.find_child("StartAgain").visible], case.slice(2))
+
+
+# Given a player who burned to ashes, and stands before the first night with a stigma,
+# when the title opens,
+# then the descent goes on, because it is not a new game.
+func test_the_descent_goes_on_after_the_ashes() -> void:
 	var title: Title = load("res://game/title/title.tscn").instantiate()
 	title.progress = Progress.new()
-	title.progress.run.night = 8
 	title.descent = Descent.new()
+	title.descent.stigmata = { &"inferno": 1 }
 	add_child_autofree(title)
-	await wait_process_frames(2)
-	var safe_area: SafeArea = title.get_node("SafeArea")
-	assert_eq(safe_area.size, title.get_viewport_rect().size)
-	for part in ["SafeArea/Title", "SafeArea/Buttons/Begin", "SafeArea/Buttons/Descend", "SafeArea/Buttons/StartAgain", "SafeArea/Buttons/Settings"]:
-		assert_true(safe_area.get_global_rect().encloses(title.get_node(part).get_global_rect()), part)
+	assert_eq(_action(title, "Descend"), "Continue, night I")
+
+
+# Given the title,
+# when a finger touches the picture or the words of a card, and not its light part,
+# then that game opens.
+func test_the_whole_card_can_be_touched() -> void:
+	for touch: Array in [["Begin", null], ["Descend", Title.DESCEND]]:
+		for part in ["%Picture", "%About", "%Action"]:
+			var title := await _open_title(1, 1)
+			watch_signals(title)
+			var place: Vector2 = title.find_child(touch[0]).get_node(part).get_global_rect().get_center()
+			for is_down in [true, false]:
+				var event := InputEventMouseButton.new()
+				event.button_index = MOUSE_BUTTON_LEFT
+				event.pressed = is_down
+				event.position = place
+				title.get_viewport().push_input(event)
+			assert_signal_emitted_with_parameters(title, "finished", [touch[1]])
 
 
 # Given the game has just started,
@@ -50,7 +101,7 @@ func test_a_night_goes_on_after_the_phone_closed_the_game() -> void:
 	main.notification(NOTIFICATION_APPLICATION_PAUSED)
 	main.queue_free()
 	var again := await _start_game()
-	assert_eq(_button(again, "Begin").text, "Climb on, night I")
+	assert_eq(_action(again, "Begin"), "Continue, night I")
 	_press(again, "Begin")
 	var restored := (await _wait_for_battle(again)).night
 	assert_eq(Table.rows(restored), Table.rows(night))
@@ -150,7 +201,7 @@ func test_the_descent_and_the_climb_are_apart() -> void:
 	main.notification(NOTIFICATION_APPLICATION_PAUSED)
 	main.queue_free()
 	var again := await _start_game()
-	assert_eq([_button(again, "Begin").text, _button(again, "Descend").text], ["Climb on, night V", "Descend, night I"])
+	assert_eq([_action(again, "Begin"), _action(again, "Descend")], ["Continue, night V", "Continue, night I"])
 	_press(again, "Descend")
 	var restored: DescentNight = (await _wait_for_battle(again)).night
 	assert_eq([restored.body.hue, restored.throws], [night.body.hue, 1])
@@ -250,6 +301,26 @@ func _go_down(main: Main) -> Battle:
 	await wait_until(func() -> bool: return main.find_child("Threshold", true, false) != null, 3)
 	_press(main, "Enter")
 	return await _wait_for_battle(main)
+
+
+## The title on a screen of its own, because the panel of the test runner takes the touches on the main one.
+func _open_title(climb: int, descent: int, screen := Vector2i(1080, 1920)) -> Title:
+	var title: Title = load("res://game/title/title.tscn").instantiate()
+	title.progress = Progress.new()
+	title.progress.run.night = climb
+	title.descent = Descent.new()
+	title.descent.number = descent
+	var phone := SubViewport.new()
+	phone.size = screen
+	phone.add_child(title)
+	add_child_autofree(phone)
+	await wait_process_frames(2)
+	return title
+
+
+## What the light part of a card on the title says.
+func _action(where: Node, card: String) -> String:
+	return where.find_child(card, true, false).get_node("%Action").text
 
 
 func _button(main: Main, button_name: String) -> Button:
