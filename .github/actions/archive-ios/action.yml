@@ -10,7 +10,7 @@ runs:
     - shell: bash
       run: |
         mkdir -p build/ios
-        godot --headless --export-release "iOS"
+        .github/godot_strict.sh --headless --export-release "iOS"
     # Signing here would create a new development certificate on each run.
     - shell: bash
       run: >

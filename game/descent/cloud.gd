@@ -63,11 +63,6 @@ func move(delta: float) -> void:
 	visible = _count > 0
 
 
-## How many can still start now.
-func get_room() -> int:
-	return capacity - _count
-
-
 ## Starts one. When there is no room, nothing happens.
 func emit(at: Vector2, speed: Vector2, seconds: float, size: float, colour := Color.WHITE) -> void:
 	if _count == capacity:
