@@ -164,6 +164,8 @@ func _arm(card: Card) -> void:
 
 
 func _disarm() -> void:
+	if not can_act():      # it flies already, and is paid for when it lands
+		return
 	night.armed = null
 	_refresh()
 	_say(coach())

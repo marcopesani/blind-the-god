@@ -34,6 +34,14 @@ class Flight:
 	var cell := NOWHERE
 
 
+## What happened when the wound closed.
+class Closing:
+	## For each row of the body, its number from before.
+	var rows := PackedInt32Array()
+	## What fell out, in the cells from before.
+	var fallen := PackedInt32Array()
+
+
 func _init(rows := 0) -> void:
 	resize(rows)
 
@@ -239,8 +247,10 @@ func is_past_wire() -> bool:
 	return lowest_row() + drop >= Board.LIMIT
 
 
+## Something new in an empty cell. A nail that is still in the wall there does not hold it.
 func put(cell: int, colour: int) -> void:
 	hue[cell] = colour
+	hook[cell] = 0
 
 
 func clear(cells: PackedInt32Array) -> void:
@@ -334,6 +344,8 @@ func flight(angle: float) -> Flight:
 		path.points.append(Vector2(x, y))
 		if wall >= reach:
 			var row_there := maxi(0, -drop - 2)
+			if hit == NOWHERE and row_there > 0:      # no roof there: it stops beside the nearest thing
+				hit = _nearest_alive(x, y)
 			var beds := around(hit) if hit >= 0 else PackedInt32Array(range(cell_at(row_there, 0), cell_at(row_there, width(row_there))))
 			path.cell = _nearest_empty(beds, x, y)
 			if path.cell >= 0:
@@ -341,6 +353,19 @@ func flight(angle: float) -> Flight:
 			return path
 		dx = -dx
 	return path
+
+
+func _nearest_alive(x: float, y: float) -> int:
+	var nearest := NOWHERE
+	var least := INF
+	for cell in hue.size():
+		if hue[cell] == NONE:
+			continue
+		var gap := (x_of(cell) - x) ** 2 + (y_of(cell) - y) ** 2
+		if gap < least:
+			nearest = cell
+			least = gap
+	return nearest
 
 
 func _nearest_empty(cells: PackedInt32Array, x: float, y: float) -> int:
@@ -389,33 +414,57 @@ func lowest(most: int) -> PackedInt32Array:
 	return found
 
 
-## The wound closes: rows with at most [param sparse] eyes and no heart fall out, and the rest moves together.
-func close_wound(sparse: int) -> void:
+## The wound closes: rows with at most [param sparse] eyes and no heart fall out, with all that only they held up,
+## and the rest moves together.
+func close_wound(sparse: int) -> Closing:
 	var before := copy()
+	var closing := Closing.new()
+	closing.rows = _rows_that_stay(sparse)
 	hue.clear()
 	sewn.clear()
 	life.clear()
 	hook.clear()
-	var kept := PackedInt32Array()
-	for number in before.rows():
-		var cells := before.row(number)
-		if cells.size() > sparse or HEART in Array(cells).map(func(cell: int) -> int: return before.hue[cell]):
-			kept.append(number)
-	resize(kept.size())
-	for number in kept.size():
-		for cell in before.row(kept[number]):
-			var is_heart := before.hue[cell] == HEART
-			var bed := cell_at(number, mini(column_of(cell), width(number) - 1))
-			if hue[bed] == HEART or hue[bed] != NONE and not is_heart:      # a row can become one cell shorter
-				if not is_heart:
-					continue
-				bed -= 1
-			hue[bed] = before.hue[cell]
-			sewn[bed] = before.sewn[cell]
-			life[bed] = before.life[cell]
-			hook[bed] = before.hook[cell]
+	for number in closing.rows:
+		var from := cell_at(number, 0)
+		hue.append_array(before.hue.slice(from, from + COLS))
+		sewn.append_array(before.sewn.slice(from, from + COLS))
+		life.append_array(before.life.slice(from, from + COLS))
+		hook.append_array(before.hook.slice(from, from + COLS))
+	resize(closing.rows.size())
 	clear(loose())
 	clear(lonely_hearts())
+	for number in before.rows():
+		var now := closing.rows.find(number)
+		for cell in before.row(number):
+			if now < 0 or is_empty(cell_at(now, column_of(cell))):
+				closing.fallen.append(cell)
+	return closing
+
+
+## Between two rows that stay, only an even number of rows falls out. An odd row lies half an eye to the side,
+## so after an odd number the eyes would have to move sideways, away from the ones that they touch.
+func _rows_that_stay(sparse: int) -> PackedInt32Array:
+	var staying := PackedInt32Array()
+	var gap := PackedInt32Array()
+	for number in lowest_row() + 1:
+		var cells := row(number)
+		if cells.size() <= sparse and not Array(cells).any(func(cell: int) -> bool: return hue[cell] == HEART):
+			gap.append(number)
+			continue
+		if gap.size() % 2:
+			staying.append(_fullest_even(gap))
+		staying.append(number)
+		gap.clear()
+	return staying
+
+
+## The row with the most eyes among the first, the third, the fifth and so on.
+func _fullest_even(numbers: PackedInt32Array) -> int:
+	var fullest := numbers[0]
+	for i in range(2, numbers.size(), 2):
+		if row(numbers[i]).size() > row(fullest).size():
+			fullest = numbers[i]
+	return fullest
 
 
 ## Hearts with nothing around them.

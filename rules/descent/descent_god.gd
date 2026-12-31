@@ -64,7 +64,6 @@ static func _grow(night: DescentNight, chance: Dice, most: int) -> PackedInt32Ar
 				if body.is_empty(cell) and Body.row_of(cell) + body.drop < Board.LIMIT - 2:
 					free[cell] = true
 		for cell: int in free.keys().slice(0, most):
-			body.hook[cell] = 0
 			body.put(cell, chance.below(night.chamber.hues))
 			grown.append(cell)
 	return grown

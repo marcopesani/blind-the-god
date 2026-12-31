@@ -122,6 +122,21 @@ func test_the_screen_follows_the_turn_of_the_god() -> void:
 	assert_almost_eq(mass.position.y, night.board.drop * Board.ROW_HEIGHT * Stage.EYE, 0.5)
 
 
+# Given an aimed card that flies,
+# when the player pulls the same card back into the hand,
+# then it is too late: it is paid for when it lands.
+func test_a_card_that_flies_cannot_be_taken_back() -> void:
+	var night := Table.night(["rrr"])
+	var card := Table.give(night, &"nail")
+	night.blood = card.cost
+	await _open(night)
+	_drag(_on_card(card), _on_stage(Vector2(450, 700)))
+	_drag(_on_card(card), _on_card(card) - Vector2(0, Battle.TAP * 1.5))
+	await _until_landed()
+	assert_eq(night.blood, 0)
+	assert_does_not_have(night.deck.hand, card)
+
+
 # Given a rite that makes cards cheaper and one that adds a candle,
 # when an aimed card on the last candle lands,
 # then both send their light to what they changed.

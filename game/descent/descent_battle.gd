@@ -105,7 +105,10 @@ func _play_out(blow: Blow, card: Card) -> void:
 		cue.text = "%s %s" % [Content.eye(hue).title, Content.roman(blow.landing.grown[hue] + 1)]
 		cued.emit(cue)
 	var turn := blow.landing.turn
-	_body.show_body(blow.body, turn.grown if turn else PackedInt32Array())
+	var closing := blow.landing.closing
+	if closing:
+		_show.rain(closing.fallen)
+	_body.show_body(blow.body, turn.grown if turn else PackedInt32Array(), closing.rows if closing else PackedInt32Array())
 	if turn:
 		_show_turn(turn)
 

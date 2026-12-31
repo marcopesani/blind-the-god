@@ -5,6 +5,9 @@ extends Node2D
 ## in the rules a throw is over long before the eyes have died here.
 
 const SHEET := preload("res://game/art/body.webp")
+const NAIL := preload("res://game/art/nail_hot.webp")
+const NAIL_SIZE := Vector2(26, 98)
+const IRON := Color(0.5, 0.62, 0.95)
 const SHEET_COLUMNS := 8
 const CELL := 160.0
 ## Places in the sheet. The whole eyes are first, in the order of [Magic], and then the scar and the heart like in [Body].
@@ -32,6 +35,9 @@ var focus: Vector2
 var _body := Body.new()
 ## These shiver, because something is about to happen to them.
 var _afraid: Dictionary[int, bool] = {}
+## For each row, how far below its place it starts to slide, and how much of that way is left, from 1 to 0.
+var _ways := PackedFloat32Array()
+var _slide := 0.0
 ## Seconds since these cells grew.
 var _newborn: Dictionary[int, float] = {}
 var _age := 0.0
@@ -55,21 +61,26 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
-## Shows this body, and slides there from where the old one ended. [param grown] are cells that were empty until now.
-func show_body(body: Body, grown: PackedInt32Array = []) -> void:
-	var end := _body.lowest_row() + _body.drop
+## Shows this body, and every row slides there from where it was. [param grown] are cells that were empty until now.
+## When the wound has closed, [param rows] holds the old number of each row.
+func show_body(body: Body, grown: PackedInt32Array = [], rows: PackedInt32Array = []) -> void:
+	var down := _body.drop - body.drop
 	var is_first := _body.count() == 0
 	_body = body.copy()
 	_newborn.clear()
 	for cell in grown:
 		_newborn[cell] = 0.0
-	var depth := _body.drop * Board.ROW_HEIGHT * Stage.EYE
-	position.y = depth
+	position.y = _body.drop * Board.ROW_HEIGHT * Stage.EYE
+	_ways.resize(_body.rows())
+	var closed := 0
+	for row in _ways.size():
+		if row < rows.size():
+			closed = rows[row] - row
+		_ways[row] = clampf(down + closed, -LONGEST_SLIDE, LONGEST_SLIDE) * Board.ROW_HEIGHT * Stage.EYE
 	if is_first or _body.count() == 0:
 		return
-	var way := clampf(end - _body.lowest_row() - _body.drop, -LONGEST_SLIDE, LONGEST_SLIDE) * Board.ROW_HEIGHT * Stage.EYE
-	create_tween().tween_property(self, ^"position:y", depth, SLIDE_SECONDS).from(depth + way) \
-			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_slide = 1
+	create_tween().tween_property(self, ^"_slide", 0.0, SLIDE_SECONDS).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
 ## Where this cell is, in the units of the parent.
@@ -118,11 +129,15 @@ func _draw() -> void:
 	for cell in cells:
 		if _body.hue[cell] == Body.HEART:
 			_draw_heart(cell)
+	for cell in cells:
+		if _body.hook[cell]:
+			_draw_nail(cell)
 
 
 func _cells_in_sight() -> PackedInt32Array:
 	var sight := get_global_transform_with_canvas().affine_inverse() * get_viewport_rect()
 	var row_height := Board.ROW_HEIGHT * Stage.EYE
+	sight = sight.grow(LONGEST_SLIDE * row_height * _slide)
 	var first := clampi(floori(sight.position.y / row_height) - 1, 0, _body.rows())
 	var last := clampi(ceili(sight.end.y / row_height) + 1, first, _body.rows())
 	var cells := PackedInt32Array()
@@ -162,6 +177,14 @@ func _draw_heart(cell: int) -> void:
 		_draw_piece(DROP, pip, 25, Color("#ff3a28") if i < _body.life[cell] else Color("#b9b3a2"))
 
 
+## It goes through the outer edge of the eye into the wall.
+func _draw_nail(cell: int) -> void:
+	var side := -1 if Body.column_of(cell) == 0 else 1
+	draw_set_transform(_spot(cell) + Vector2(side * EyeView.RADIUS * 0.45, 0), side * PI / 2)
+	draw_texture_rect(NAIL, Rect2(-NAIL_SIZE.x / 2, -NAIL_SIZE.y, NAIL_SIZE.x, NAIL_SIZE.y), false, IRON)
+	draw_set_transform(Vector2.ZERO)
+
+
 func _draw_piece(piece: int, at: Vector2, width: float, colour := Color.WHITE) -> void:
 	@warning_ignore("integer_division")
 	var corner := Vector2(piece % SHEET_COLUMNS, piece / SHEET_COLUMNS) * CELL
@@ -173,5 +196,6 @@ func _size_of(cell: int) -> float:
 	return ease(_newborn[cell] / BIRTH_SECONDS, 0.4) if _newborn.has(cell) else 1.0
 
 
-static func _spot(cell: int) -> Vector2:
-	return Vector2(Body.x_of(cell), Body.row_of(cell) * Board.ROW_HEIGHT + 0.5) * Stage.EYE
+func _spot(cell: int) -> Vector2:
+	var row := Body.row_of(cell)
+	return Vector2(Body.x_of(cell), row * Board.ROW_HEIGHT + 0.5) * Stage.EYE + Vector2(0, _ways[row] * _slide)

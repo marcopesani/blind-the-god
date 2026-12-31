@@ -76,6 +76,9 @@ extend it, and their scenes inherit `battle_base.tscn`.
 - **`BodyView`** draws the rows that can be seen, all from `body.webp`, in one piece of work for the phone.
 - **`Storm`** holds one **`Cloud`** for each kind of particle. A cloud is one mesh with many copies: the script only
   says where each one starts, and `cloud.gdshader` moves it. `capacity` is the most that can live at the same time.
+- **The wound closes** after a throw that kills many: `Body.close_wound` lets the thin rows fall out and says which rows
+  moved where, so the show can drop the same eyes and slide every row from its old place. Rows move by an even number only,
+  because odd rows are shifted by half an eye.
 - While the player aims, `DescentNight.peek` works out the first magic only. How far the chain goes is a surprise.
 
 ## How to add
