@@ -3,11 +3,12 @@ extends Resource
 ## A small body and one throw that show what a mark does. The rules play it twice, with the mark and without.
 
 ## What the mark makes more of.
-enum Count { EYES, LINKS, WOUNDS, TURNED, CANDLES, BLOOD, RAGE }
+enum Count { EYES, LINKS, WOUNDS, TURNED, CANDLES, BLOOD, RAGE, STAINED }
 
 const COUNTED: Dictionary[Count, String] = {
 	Count.EYES: "Eyes that die", Count.LINKS: "Links in the chain", Count.WOUNDS: "Hits on hearts", Count.TURNED: "Eyes that rot",
 	Count.CANDLES: "Candles that burn", Count.BLOOD: "Blood that you win", Count.RAGE: "Rage, of 50",
+	Count.STAINED: "Eyes that change colour",
 }
 ## The eyes in [member rows], in the order of [Magic]. A capital is sewn. H is a heart, S a scar, and a dot is empty.
 const LETTERS := "rybwgv"

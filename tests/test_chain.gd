@@ -56,12 +56,29 @@ func test_the_last_heart_wins_the_night() -> void:
 
 # Given an eye that finds no group,
 # when it lands,
-# then it stays, a neighbour takes its colour, a candle goes out, and the next chain can be longer.
+# then it stays, no other eye changes, a candle goes out, and the next chain can be longer.
 func test_a_throw_without_a_group_helps_the_next_one() -> void:
 	var night := Table.descent(["Hvvvvvvvv", "gvvvvvvv"])
 	night.land(Table.cast_at(night, 0, 2))
-	assert_eq(Table.body_rows(night.body), ["Hvvvvvvvv", "rvvvvvvv", "r........"] as Array[String])
+	assert_eq(Table.body_rows(night.body), ["Hvvvvvvvv", "gvvvvvvv", "r........"] as Array[String])
 	assert_eq([night.candles, night.charge], [Vigil.CANDLES - 1, 1])
+
+
+# Given the relic that stains, and an eye that touches a sewn eye, a heart and a scar,
+# when it finds no group,
+# then only the eye opens and takes its colour.
+func test_a_stain_spreads_to_the_eyes_that_it_touches() -> void:
+	var night := Table.descent(["vvvvvvvvv", "SGHvvvvv"], Magic.FIRE, 0, Table.marks([&"stain"]))
+	night.land(Table.cast_at(night, 1, 2))
+	assert_eq(Table.body_rows(night.body), ["vvvvvvvvv", "SrHvvvvv", ".r......."] as Array[String])
+
+
+# Given the relic that stains,
+# when an eye bursts with its group,
+# then the eyes around it keep their colour.
+func test_a_burst_stains_nothing() -> void:
+	var night := Table.descent(CORNER, Magic.FIRE, 0, Table.marks([&"stain"]))
+	assert_true(Table.cast_at(night, 2, 2).stained.is_empty())
 
 
 # Given two throws without a group,

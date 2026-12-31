@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="TabletFace" format=3]
+
+[ext_resource type="Texture2D" path="res://game/art/stain.webp" id="1_stain"]
+[ext_resource type="Script" path="res://content/tablet_face.gd" id="2_face"]
+[ext_resource type="Script" path="res://content/sample.gd" id="3_sample"]
+
+[sub_resource type="AtlasTexture" id="picture"]
+atlas = ExtResource("1_stain")
+region = Rect2(0, 0, 256, 256)
+filter_clip = true
+
+[sub_resource type="Resource" id="sample"]
+script = ExtResource("3_sample")
+counts = 7
+rows = PackedStringArray("vgyvgyHvg", "gyvbgvyg", "vgyvwgyvg", "yvgwgyvg", "gy.....yv")
+
+[resource]
+script = ExtResource("2_face")
+title = "Stain"
+details = "An eye that does not burst opens the eyes that it touches and gives them its colour."
+picture = SubResource("picture")
+sample = SubResource("sample")

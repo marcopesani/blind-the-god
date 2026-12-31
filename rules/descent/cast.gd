@@ -45,8 +45,8 @@ var most_links := NO_LIMIT
 var waves: Array[Wave] = []
 ## The body after all this. For a throw without a burst, with the new eye in it.
 var body: Body
-## A neighbour that takes the colour of an eye that did not burst.
-var tainted := Body.NOWHERE
+## Eyes that take the colour of an eye that did not burst.
+var stained := PackedInt32Array()
 ## Eyes and scars that magic or the first burst killed.
 var killed := 0
 var slain := PackedInt32Array()

@@ -74,8 +74,6 @@ static func _teach(marks: Marks, hue: int, level: int) -> void:
 ## Before it lands, because the body moves together then.
 func _note(cast: Cast) -> void:
 	casts.append(cast)
-	if cast.is_stuck():
-		return
 	var before := night.body
 	for cell in before.hue.size():
 		if cast.body.hue[cell] != before.hue[cell] and not before.is_empty(cell):
@@ -92,6 +90,7 @@ func _counted(what: Sample.Count, played: DescentNight) -> int:
 		Sample.Count.WOUNDS: return _sum(func(cast: Cast) -> int: return cast.wounds)
 		Sample.Count.TURNED: return _sum(func(cast: Cast) -> int:
 			return cast.waves.reduce(func(turned: int, wave: Cast.Wave) -> int: return turned + wave.turned.size(), 0))
+		Sample.Count.STAINED: return _sum(func(cast: Cast) -> int: return cast.stained.size())
 		Sample.Count.CANDLES: return candles
 		Sample.Count.BLOOD: return blood - night.blood
 	return mini(int(DescentNight.RAGE), int(played.rage))
