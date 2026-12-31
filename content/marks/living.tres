@@ -2,14 +2,25 @@
 
 [ext_resource type="Texture2D" path="res://game/art/marks.webp" id="1_marks"]
 [ext_resource type="Script" path="res://content/tablet_face.gd" id="2_face"]
+[ext_resource type="Script" path="res://content/sample.gd" id="3_sample"]
 
 [sub_resource type="AtlasTexture" id="picture"]
 atlas = ExtResource("1_marks")
 region = Rect2(512, 768, 256, 256)
 filter_clip = true
 
+[sub_resource type="Resource" id="sample"]
+script = ExtResource("3_sample")
+counts = 1
+rows = PackedStringArray("rrgrwgwww", "rrrrgggw", "grwwwwwrw", "grwrwrww", "ggwwrrrHw", "g.wgwwr.", "gr.g.wgw.")
+loaded = 4
+angle = 1.8418
+links = 1
+blood = 24
+
 [resource]
 script = ExtResource("2_face")
 title = "Living blood"
 details = "With 20 blood or more, chains are 2 links longer, but each burst drinks 8 blood."
 picture = SubResource("picture")
+sample = SubResource("sample")

@@ -15,6 +15,29 @@ fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1, 0.5)
 
+[sub_resource type="StyleBoxFlat" id="frame"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.09, 0.047, 0.039, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.36, 0.27, 0.19, 1)
+
+[sub_resource type="StyleBoxFlat" id="slab"]
+content_margin_left = 28.0
+content_margin_top = 10.0
+content_margin_right = 28.0
+content_margin_bottom = 14.0
+bg_color = Color(0.09, 0.047, 0.039, 0.85)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
 [node name="Choice" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -69,10 +92,77 @@ layout_mode = 2
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="Choices" type="VBoxContainer" parent="SafeArea/Edge/Column"]
+[node name="Window" type="PanelContainer" parent="SafeArea/Edge/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("frame")
+
+[node name="Words" type="PanelContainer" parent="SafeArea/Edge/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/panel = SubResource("slab")
+
+[node name="Lines" type="VBoxContainer" parent="SafeArea/Edge/Column/Words"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Names" type="HBoxContainer" parent="SafeArea/Edge/Column/Words/Lines"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="SafeArea/Edge/Column/Words/Lines/Names"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"HeadingLabel"
+theme_override_font_sizes/font_size = 62
+
+[node name="Tag" type="Label" parent="SafeArea/Edge/Column/Words/Lines/Names"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.72, 0.36, 1)
+theme_override_font_sizes/font_size = 38
+
+[node name="Details" type="Label" parent="SafeArea/Edge/Column/Words/Lines"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 128)
+layout_mode = 2
+theme_override_constants/line_spacing = -4
+theme_override_font_sizes/font_size = 44
+autowrap_mode = 3
+
+[node name="Numbers" type="HBoxContainer" parent="SafeArea/Edge/Column/Words/Lines"]
+layout_mode = 2
+theme_override_constants/separation = 26
+
+[node name="Counted" type="Label" parent="SafeArea/Edge/Column/Words/Lines/Numbers"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.725, 0.663, 0.549, 1)
+theme_override_font_sizes/font_size = 40
+
+[node name="Without" type="Label" parent="SafeArea/Edge/Column/Words/Lines/Numbers"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+
+[node name="With" type="Label" parent="SafeArea/Edge/Column/Words/Lines/Numbers"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.851, 0.541, 1)
+theme_override_font_sizes/font_size = 40
+
+[node name="Note" type="Label" parent="SafeArea/Edge/Column/Words/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.725, 0.663, 0.549, 1)
+theme_override_font_sizes/font_size = 34
+
+[node name="Choices" type="BoxContainer" parent="SafeArea/Edge/Column"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 20
+alignment = 1
 
 [node name="Powers" type="HBoxContainer" parent="SafeArea/Edge/Column"]
 unique_name_in_owner = true

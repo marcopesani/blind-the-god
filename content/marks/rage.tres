@@ -2,14 +2,24 @@
 
 [ext_resource type="Texture2D" path="res://game/art/marks.webp" id="1_marks"]
 [ext_resource type="Script" path="res://content/tablet_face.gd" id="2_face"]
+[ext_resource type="Script" path="res://content/sample.gd" id="3_sample"]
 
 [sub_resource type="AtlasTexture" id="picture"]
 atlas = ExtResource("1_marks")
 region = Rect2(512, 1280, 256, 256)
 filter_clip = true
 
+[sub_resource type="Resource" id="sample"]
+script = ExtResource("3_sample")
+counts = 6
+note = "At 50, the next chain is 3 links longer and lights more easily."
+rows = PackedStringArray("rrrywyyyy", "wrryyyww", "wvyvrrvwv", "yyvHyvwr", "rrwvvywrv", "r.wwyvr.", "rr.ww..rr")
+angle = 2.4679
+rage = 40
+
 [resource]
 script = ExtResource("2_face")
 title = "Wrath"
 details = "Rage fills a quarter faster."
 picture = SubResource("picture")
+sample = SubResource("sample")

@@ -13,3 +13,6 @@ script = ExtResource("2_face")
 title = "Bone needle"
 details = "All cards cost 1 blood less."
 picture = SubResource("picture")
+counted = "Blood for a nail"
+before = 8
+after = 7

@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/descent/tile.gd" id="1_tile"]
+
+[node name="Tile" type="Button"]
+custom_minimum_size = Vector2(228, 290)
+mouse_filter = 1
+theme_type_variation = &"PlainButton"
+script = ExtResource("1_tile")
+
+[node name="Slab" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Glow" type="Panel" parent="Slab"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_right = 228.0
+offset_bottom = 228.0
+mouse_filter = 2
+theme_type_variation = &"CardGlow"
+
+[node name="Picture" type="TextureRect" parent="Slab"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 7.0
+offset_top = 7.0
+offset_right = 221.0
+offset_bottom = 221.0
+mouse_filter = 2
+expand_mode = 1
+
+[node name="Title" type="Label" parent="Slab"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = -10.0
+offset_top = 232.0
+offset_right = 238.0
+offset_bottom = 288.0
+theme_type_variation = &"OutlinedLabel"
+theme_override_font_sizes/font_size = 42
+horizontal_alignment = 1

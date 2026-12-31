@@ -2,14 +2,22 @@
 
 [ext_resource type="Texture2D" path="res://game/art/marks.webp" id="1_marks"]
 [ext_resource type="Script" path="res://content/tablet_face.gd" id="2_face"]
+[ext_resource type="Script" path="res://content/sample.gd" id="3_sample"]
 
 [sub_resource type="AtlasTexture" id="picture"]
 atlas = ExtResource("1_marks")
 region = Rect2(1792, 256, 256, 256)
 filter_clip = true
 
+[sub_resource type="Resource" id="sample"]
+script = ExtResource("3_sample")
+rows = PackedStringArray("vbbbggggg", "vbvggHwv", "vvvvggwwv", "wvvw..gg", "vwww...vg", "..w....v", "..wv...bg")
+loaded = 4
+angle = 1.4262
+
 [resource]
 script = ExtResource("2_face")
 title = "Black plague"
 details = "Eyes that become rot kill the eyes below them."
 picture = SubResource("picture")
+sample = SubResource("sample")

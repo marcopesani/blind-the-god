@@ -2,14 +2,24 @@
 
 [ext_resource type="Texture2D" path="res://game/art/marks.webp" id="1_marks"]
 [ext_resource type="Script" path="res://content/tablet_face.gd" id="2_face"]
+[ext_resource type="Script" path="res://content/sample.gd" id="3_sample"]
 
 [sub_resource type="AtlasTexture" id="picture"]
 atlas = ExtResource("1_marks")
 region = Rect2(256, 768, 256, 256)
 filter_clip = true
 
+[sub_resource type="Resource" id="sample"]
+script = ExtResource("3_sample")
+counts = 1
+rows = PackedStringArray("bbrrrrrrb", "bbbbrrrr", "bbbbrrrgg", "bggbrrgg", "bggggrrHg", "gggrgb.g", "bbgrr.bgg")
+angle = 1.7517
+links = 1
+candles = 1
+
 [resource]
 script = ExtResource("2_face")
 title = "Last breath"
 details = "With one candle left, chains are 4 links longer."
 picture = SubResource("picture")
+sample = SubResource("sample")

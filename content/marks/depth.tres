@@ -2,14 +2,24 @@
 
 [ext_resource type="Texture2D" path="res://game/art/marks.webp" id="1_marks"]
 [ext_resource type="Script" path="res://content/tablet_face.gd" id="2_face"]
+[ext_resource type="Script" path="res://content/sample.gd" id="3_sample"]
 
 [sub_resource type="AtlasTexture" id="picture"]
 atlas = ExtResource("1_marks")
 region = Rect2(512, 512, 256, 256)
 filter_clip = true
 
+[sub_resource type="Resource" id="sample"]
+script = ExtResource("3_sample")
+counts = 1
+rows = PackedStringArray("bbbbbggbb", "bbbbbbbb", "byyHgggbg", "byyb...g", "ybbyb..gy", "..y....g", ".......gg")
+loaded = 4
+angle = 1.3195
+links = 1
+
 [resource]
 script = ExtResource("2_face")
 title = "Deep sight"
 details = "An eye that lands 3 rows or more above the lowest one makes the chain 2 links longer."
 picture = SubResource("picture")
+sample = SubResource("sample")

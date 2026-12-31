@@ -13,3 +13,6 @@ script = ExtResource("2_face")
 title = "New candle"
 details = "One candle more, so one throw more before the god moves."
 picture = SubResource("picture")
+counted = "Throws before the god moves"
+before = 5
+after = 6
