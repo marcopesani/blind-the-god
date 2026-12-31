@@ -2,14 +2,23 @@
 
 [ext_resource type="Texture2D" path="res://game/art/marks.webp" id="1_marks"]
 [ext_resource type="Script" path="res://content/tablet_face.gd" id="2_face"]
+[ext_resource type="Script" path="res://content/sample.gd" id="3_sample"]
 
 [sub_resource type="AtlasTexture" id="picture"]
 atlas = ExtResource("1_marks")
 region = Rect2(0, 512, 256, 256)
 filter_clip = true
 
+[sub_resource type="Resource" id="sample"]
+script = ExtResource("3_sample")
+counts = 2
+rows = PackedStringArray("vyyyyHyyv", "..yyw...", ".yyywgg..", "y.gwyg.g", "y.ywwvgv.", "y...ggy.", ".vv..v...")
+loaded = 3
+angle = 1.9277
+
 [resource]
 script = ExtResource("2_face")
 title = "Avalanche"
 details = "For every 12 eyes that fall, the lowest heart takes 1 hit."
 picture = SubResource("picture")
+sample = SubResource("sample")

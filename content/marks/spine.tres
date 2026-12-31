@@ -2,14 +2,24 @@
 
 [ext_resource type="Texture2D" path="res://game/art/marks.webp" id="1_marks"]
 [ext_resource type="Script" path="res://content/tablet_face.gd" id="2_face"]
+[ext_resource type="Script" path="res://content/sample.gd" id="3_sample"]
 
 [sub_resource type="AtlasTexture" id="picture"]
 atlas = ExtResource("1_marks")
 region = Rect2(768, 1024, 256, 256)
 filter_clip = true
 
+[sub_resource type="Resource" id="sample"]
+script = ExtResource("3_sample")
+counts = 1
+rows = PackedStringArray("wwwrggggw", "wwwwwggg", "wwwwggggg", "wgwwwgrr", "rwHwwwrrr", "..w.rr.r", "w.wwrrrgw")
+angle = 0.704
+links = 1
+nailed = PackedInt32Array(18, 26, 36, 44, 54, 62)
+
 [resource]
 script = ExtResource("2_face")
 title = "Spine"
 details = "Every dead eye that was nailed to a wall makes the chain 1 link longer."
 picture = SubResource("picture")
+sample = SubResource("sample")

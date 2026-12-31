@@ -2,14 +2,24 @@
 
 [ext_resource type="Texture2D" path="res://game/art/marks.webp" id="1_marks"]
 [ext_resource type="Script" path="res://content/tablet_face.gd" id="2_face"]
+[ext_resource type="Script" path="res://content/sample.gd" id="3_sample"]
 
 [sub_resource type="AtlasTexture" id="picture"]
 atlas = ExtResource("1_marks")
 region = Rect2(0, 1024, 256, 256)
 filter_clip = true
 
+[sub_resource type="Resource" id="sample"]
+script = ExtResource("3_sample")
+counts = 1
+rows = PackedStringArray("ggyyyyyyy", "bbbbygbb", "bbbybbbbb", "ggggbbyb", "ggHygybbg", ".g.ggg.g", "..ggggy..")
+loaded = 4
+angle = 0.5571
+links = 1
+
 [resource]
 script = ExtResource("2_face")
 title = "Ricochet"
 details = "A throw that bounced off a wall makes the chain 2 links longer."
 picture = SubResource("picture")
+sample = SubResource("sample")

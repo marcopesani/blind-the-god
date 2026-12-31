@@ -2,14 +2,22 @@
 
 [ext_resource type="Texture2D" path="res://game/art/marks.webp" id="1_marks"]
 [ext_resource type="Script" path="res://content/tablet_face.gd" id="2_face"]
+[ext_resource type="Script" path="res://content/sample.gd" id="3_sample"]
 
 [sub_resource type="AtlasTexture" id="picture"]
 atlas = ExtResource("1_marks")
 region = Rect2(1280, 256, 256, 256)
 filter_clip = true
 
+[sub_resource type="Resource" id="sample"]
+script = ExtResource("3_sample")
+rows = PackedStringArray("vbwwwwwvv", "vvybbwvb", "vvvwvwvbb", "bbvbwvvw", "bbbbbbbvw", "bybbbwww", "vHyybbywy", "wbvvbyyw", "ww.v..y.w", "w..v..y.")
+loaded = 5
+angle = 1.8672
+
 [resource]
 script = ExtResource("2_face")
 title = "Eclipse"
 details = "Void also swallows the row of the highest heart, up to 30 rows away."
 picture = SubResource("picture")
+sample = SubResource("sample")

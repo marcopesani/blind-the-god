@@ -2,14 +2,23 @@
 
 [ext_resource type="Texture2D" path="res://game/art/marks.webp" id="1_marks"]
 [ext_resource type="Script" path="res://content/tablet_face.gd" id="2_face"]
+[ext_resource type="Script" path="res://content/sample.gd" id="3_sample"]
 
 [sub_resource type="AtlasTexture" id="picture"]
 atlas = ExtResource("1_marks")
 region = Rect2(1280, 1024, 256, 256)
 filter_clip = true
 
+[sub_resource type="Resource" id="sample"]
+script = ExtResource("3_sample")
+counts = 1
+rows = PackedStringArray("ggvvvvvvv", "rrrvvvvv", "grrvvvHrv", "ggvvvggg", "ggggggvvg", "gg..gr.v", "g.ggr.r..")
+angle = 0.8294
+links = 3
+
 [resource]
 script = ExtResource("2_face")
 title = "Echo"
 details = "A chain that ends starts again once."
 picture = SubResource("picture")
+sample = SubResource("sample")

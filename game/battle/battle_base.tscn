@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://game/battle/wire.gd" id="wire"]
 [ext_resource type="Script" path="res://game/battle/altar.gd" id="altar"]
 [ext_resource type="Script" path="res://game/battle/candles.gd" id="candles"]
+[ext_resource type="PackedScene" path="res://game/battle/embers.tscn" id="embers"]
 [ext_resource type="Script" path="res://game/battle/claws.gd" id="claws"]
 [ext_resource type="Script" path="res://game/battle/flask.gd" id="flask"]
 [ext_resource type="Script" path="res://game/battle/thrown.gd" id="thrown"]
@@ -19,8 +20,6 @@
 [ext_resource type="Texture2D" path="res://game/art/lidfull.webp" id="back"]
 [ext_resource type="Texture2D" path="res://game/art/sigil.webp" id="sigil"]
 [ext_resource type="Texture2D" path="res://game/battle/glow.tres" id="glow"]
-[ext_resource type="Texture2D" path="res://game/effects/looks/drop.tres" id="drop"]
-[ext_resource type="Gradient" path="res://game/effects/looks/fade.tres" id="fade"]
 
 [sub_resource type="CanvasItemMaterial" id="light"]
 blend_mode = 1
@@ -54,23 +53,7 @@ script = ExtResource("altar")
 script = ExtResource("candles")
 embers = NodePath("Embers")
 
-[node name="Embers" type="CPUParticles2D" parent="Stage/Candles"]
-position = Vector2(0, -40)
-material = SubResource("light")
-amount = 14
-texture = ExtResource("drop")
-lifetime = 2.6
-lifetime_randomness = 0.4
-emission_shape = 4
-direction = Vector2(0, -1)
-spread = 25.0
-gravity = Vector2(0, -36)
-initial_velocity_min = 70.0
-initial_velocity_max = 160.0
-scale_amount_min = 0.15
-scale_amount_max = 0.3
-color = Color(1, 0.616, 0.271, 1)
-color_ramp = ExtResource("fade")
+[node name="Embers" parent="Stage/Candles" instance=ExtResource("embers")]
 
 [node name="Claws" type="Node2D" parent="Stage"]
 script = ExtResource("claws")

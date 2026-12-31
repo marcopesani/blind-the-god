@@ -2,14 +2,22 @@
 
 [ext_resource type="Texture2D" path="res://game/art/marks.webp" id="1_marks"]
 [ext_resource type="Script" path="res://content/tablet_face.gd" id="2_face"]
+[ext_resource type="Script" path="res://content/sample.gd" id="3_sample"]
 
 [sub_resource type="AtlasTexture" id="picture"]
 atlas = ExtResource("1_marks")
 region = Rect2(768, 512, 256, 256)
 filter_clip = true
 
+[sub_resource type="Resource" id="sample"]
+script = ExtResource("3_sample")
+rows = PackedStringArray("vygyyyvgg", "yrggyyyv", "rryHvyygr", "rvvggyyy", "yrryggyyy", "vggrgy.y", ".y.vrg.y.")
+angle = 1.8589
+dyed = PackedInt32Array(3, 5, 12, 22, 25, 28, 31, 33, 39, 46, 50, 52, 55)
+
 [resource]
 script = ExtResource("2_face")
 title = "Dye"
 details = "One eye in five is born with the colour of your strongest magic."
 picture = SubResource("picture")
+sample = SubResource("sample")

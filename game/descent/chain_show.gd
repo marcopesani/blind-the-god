@@ -39,6 +39,8 @@ const REACH_STEP := 0.026
 @export var omen: Omen
 ## Holds the body and the storm. It moves down when the show climbs up.
 @export var shaft: Node2D
+## Off where the whole body can be seen at once.
+@export var climbs := true
 
 var _is_playing := false
 var _speed := 1.0
@@ -137,7 +139,7 @@ func _rise(tier: int) -> void:
 
 
 func _follow(wave: Cast.Wave) -> void:
-	if wave.bursts.is_empty():
+	if wave.bursts.is_empty() or not climbs:
 		return
 	var sight := get_global_transform_with_canvas().affine_inverse() * get_viewport_rect()
 	_climb = maxf(0, sight.position.y + sight.size.y * EYE_LEVEL - body.place_of(wave.bursts[0].cells[0]).y)

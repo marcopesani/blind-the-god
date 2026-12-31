@@ -1,0 +1,124 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/descent/vision.gd" id="vision"]
+[ext_resource type="Script" path="res://game/battle/stage.gd" id="stage"]
+[ext_resource type="Script" path="res://game/battle/altar.gd" id="altar"]
+[ext_resource type="Script" path="res://game/battle/candles.gd" id="candles"]
+[ext_resource type="Script" path="res://game/battle/claws.gd" id="claws"]
+[ext_resource type="Script" path="res://game/battle/flask.gd" id="flask"]
+[ext_resource type="Script" path="res://game/battle/thrown.gd" id="thrown"]
+[ext_resource type="Script" path="res://game/descent/omen.gd" id="omen"]
+[ext_resource type="Script" path="res://game/descent/chain_show.gd" id="chain_show"]
+[ext_resource type="Script" path="res://game/descent/trial_guide.gd" id="guide"]
+[ext_resource type="PackedScene" path="res://game/descent/shaft.tscn" id="shaft"]
+[ext_resource type="PackedScene" path="res://game/battle/embers.tscn" id="embers"]
+[ext_resource type="Texture2D" path="res://game/art/nave1.webp" id="nave"]
+[ext_resource type="Texture2D" path="res://game/art/sigil.webp" id="sigil"]
+[ext_resource type="Material" path="res://game/effects/looks/light.tres" id="light"]
+
+[node name="Vision" type="SubViewportContainer"]
+custom_minimum_size = Vector2(0, 480)
+size_flags_vertical = 3
+mouse_filter = 2
+stretch = true
+script = ExtResource("vision")
+
+[node name="View" type="SubViewport" parent="."]
+handle_input_locally = false
+gui_disable_input = true
+
+[node name="Room" type="TextureRect" parent="View"]
+modulate = Color(0.55, 0.52, 0.52, 1)
+z_index = -30
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+texture = ExtResource("nave")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Stage" type="Node2D" parent="View"]
+script = ExtResource("stage")
+
+[node name="Omen" type="Node2D" parent="View/Stage"]
+z_index = -11
+script = ExtResource("omen")
+
+[node name="Sigil" type="Sprite2D" parent="View/Stage/Omen"]
+material = ExtResource("light")
+texture = ExtResource("sigil")
+
+[node name="Shaft" parent="View/Stage" instance=ExtResource("shaft")]
+
+[node name="Altar" type="Node2D" parent="View/Stage"]
+script = ExtResource("altar")
+
+[node name="Candles" type="Node2D" parent="View/Stage" node_paths=PackedStringArray("embers")]
+script = ExtResource("candles")
+embers = NodePath("Embers")
+
+[node name="Embers" parent="View/Stage/Candles" instance=ExtResource("embers")]
+
+[node name="Claws" type="Node2D" parent="View/Stage"]
+script = ExtResource("claws")
+
+[node name="Sigil" type="Sprite2D" parent="View/Stage/Claws"]
+visible = false
+show_behind_parent = true
+material = ExtResource("light")
+scale = Vector2(0.68, 0.68)
+texture = ExtResource("sigil")
+
+[node name="Flask" type="Node2D" parent="View/Stage"]
+script = ExtResource("flask")
+
+[node name="Number" type="Label" parent="View/Stage/Flask"]
+offset_left = -63.0
+offset_top = -36.0
+offset_right = 63.0
+offset_bottom = 44.0
+theme_type_variation = &"StageLabel"
+theme_override_font_sizes/font_size = 66
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Thrown" type="Node2D" parent="View/Stage"]
+script = ExtResource("thrown")
+
+[node name="Guide" type="Node2D" parent="View/Stage"]
+z_index = 12
+script = ExtResource("guide")
+
+[node name="Show" type="Node2D" parent="View/Stage" node_paths=PackedStringArray("body", "storm", "omen", "shaft")]
+z_index = 25
+script = ExtResource("chain_show")
+body = NodePath("../Shaft/Body")
+storm = NodePath("../Shaft/Storm")
+omen = NodePath("../Omen")
+shaft = NodePath("../Shaft")
+climbs = false
+
+[node name="Count" type="Label" parent="View/Stage/Show"]
+visible = false
+offset_left = 150.0
+offset_top = 480.0
+offset_right = 750.0
+offset_bottom = 740.0
+pivot_offset = Vector2(300, 130)
+theme_type_variation = &"StageLabel"
+theme_override_font_sizes/font_size = 200
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Title" type="Label" parent="View/Stage/Show"]
+visible = false
+offset_left = 50.0
+offset_top = 710.0
+offset_right = 850.0
+offset_bottom = 870.0
+pivot_offset = Vector2(400, 80)
+theme_type_variation = &"StageLabel"
+theme_override_font_sizes/font_size = 130
+horizontal_alignment = 1
+vertical_alignment = 1
