@@ -9,6 +9,9 @@ const MISSILE_SPEED := 36.0
 const PAUSE := 0.75
 const TRAIL := preload("res://game/effects/trail.tscn")
 
+## How many times faster it flies than in the battle.
+@export var haste := 1.0
+
 var _is_flying := false
 
 
@@ -28,7 +31,7 @@ func fly(points: PackedVector2Array, hue: int, card: Card) -> void:
 	else:
 		_dress(points[1] - points[0], hue, face)
 	for i in range(1, points.size()):
-		var seconds := points[i - 1].distance_to(points[i]) / speed
+		var seconds := points[i - 1].distance_to(points[i]) / speed / haste
 		tween.tween_property(self, ^"position", Stage.at(points[i]), seconds)
 	await tween.finished
 	for part in get_children():

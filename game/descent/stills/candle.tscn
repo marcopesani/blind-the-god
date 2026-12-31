@@ -1,12 +1,15 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/descent/stills/candle_still.gd" id="still"]
+[ext_resource type="Script" path="res://game/battle/candles.gd" id="candles"]
 [ext_resource type="PackedScene" path="res://game/battle/embers.tscn" id="embers"]
 
-[node name="Candle" type="Node2D" node_paths=PackedStringArray("embers")]
-position = Vector2(-30, -4060)
-scale = Vector2(4, 4)
+[node name="Candle" type="Node2D"]
 script = ExtResource("still")
+
+[node name="Candles" type="Node2D" parent="." node_paths=PackedStringArray("embers")]
+show_behind_parent = true
+script = ExtResource("candles")
 embers = NodePath("Embers")
 
-[node name="Embers" parent="." instance=ExtResource("embers")]
+[node name="Embers" parent="Candles" instance=ExtResource("embers")]

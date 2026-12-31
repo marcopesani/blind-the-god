@@ -1,6 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/descent/stills/needle_still.gd" id="still"]
+[ext_resource type="PackedScene" path="res://game/card/card_view.tscn" id="card"]
 
 [node name="Needle" type="Node2D"]
 script = ExtResource("still")
+
+[node name="Card" parent="." instance=ExtResource("card")]
+show_behind_parent = true

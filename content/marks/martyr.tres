@@ -11,9 +11,12 @@ filter_clip = true
 
 [sub_resource type="Resource" id="sample"]
 script = ExtResource("3_sample")
-rows = PackedStringArray("rbwvvvvww", "bbwvvrrw", "bvvvvHrrw", "vvvvwrrb", "vvvvvrwwv", "vv.vvwvv", "..vv.w.r.")
+rows = PackedStringArray(
+"rrrrr",
+"rrHrr",
+"rrrrr",
+".rww*")
 loaded = 3
-angle = 1.0667
 links = 1
 heart_life = 1
 

@@ -39,8 +39,10 @@ const REACH_STEP := 0.026
 @export var omen: Omen
 ## Holds the body and the storm. It moves down when the show climbs up.
 @export var shaft: Node2D
-## Off where the whole body can be seen at once.
-@export var climbs := true
+## Off in a small window: no counting, no darkness, and no way up.
+@export var is_grand := true
+## How many times faster it goes than in the battle.
+@export var haste := 1.0
 
 var _is_playing := false
 var _speed := 1.0
@@ -93,7 +95,7 @@ func _process(delta: float) -> void:
 ## Returns when the last eye has fallen and the player sees the wire again.
 func play(cast: Cast) -> void:
 	_is_playing = true
-	_speed = 1
+	_speed = haste
 	_due = _clock
 	if cast.cell != Body.NOWHERE:
 		body.put(cast.cell, cast.hue)
@@ -107,7 +109,7 @@ func play(cast: Cast) -> void:
 	var fastest := minf(FASTEST, MOST_SECONDS / cast.waves.size()) if cast.waves else FASTEST
 	for wave in cast.waves:
 		links += int(not wave.bursts.is_empty())
-		var is_higher := tier < TIERS.size() - 1 and links >= TIERS[tier + 1]
+		var is_higher := is_grand and tier < TIERS.size() - 1 and links >= TIERS[tier + 1]
 		if is_higher:
 			tier += 1
 			_rise(tier)
@@ -139,14 +141,14 @@ func _rise(tier: int) -> void:
 
 
 func _follow(wave: Cast.Wave) -> void:
-	if wave.bursts.is_empty() or not climbs:
+	if wave.bursts.is_empty() or not is_grand:
 		return
 	var sight := get_global_transform_with_canvas().affine_inverse() * get_viewport_rect()
 	_climb = maxf(0, sight.position.y + sight.size.y * EYE_LEVEL - body.place_of(wave.bursts[0].cells[0]).y)
 
 
 func _show_count(links: int, hue: int) -> void:
-	_count.visible = links > 1
+	_count.visible = is_grand and links > 1
 	_count.text = str(links)
 	_count.modulate = Content.eye(hue).light.lerp(Color.WHITE, 0.45)
 	_pop = 1
@@ -219,8 +221,9 @@ func _finish(cast: Cast, tier: int) -> void:
 		await _wait(0.06)
 	_climb = 0
 	rain(cast.fallen + cast.slain)
-	omen.rest()
-	if cast.links() > 1:
+	if is_grand:
+		omen.rest()
+	if is_grand and cast.links() > 1:
 		_count.hide()
 		_title.hide()
 		_cue(&"total", [Vector2(Stage.WIDTH / 2, Stage.HEIGHT * 0.25)], cast.total())

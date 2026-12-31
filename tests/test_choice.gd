@@ -61,7 +61,7 @@ func test_another_mark_can_be_touched_during_a_chain() -> void:
 	assert_eq(choice.get_node("%Window").get_child_count(), 1)
 	assert_eq(_vision(choice).mark.name, &"web")
 	assert_eq([choice.get_node("%Title").text, choice.get_node("%Without").text, choice.get_node("%With").text],
-			["Web", "8 without it", "22 with it"])
+			["Web", "5 without it", "15 with it"])
 	Effects.calm = calm
 
 

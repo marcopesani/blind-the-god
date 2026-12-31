@@ -63,10 +63,11 @@ The descent is a second way to play. Its rules are in `rules/descent/`, next to 
 
 - **`Choice`** shows any step of `Descent.steps`, and one button to take the chosen option. Marks are `Tile`s below a
   `Vision`. Doors and offers are a list of `Tablet`s, which are tiles with more words.
-- **`Vision`** shows what a mark does. Each mark has a `Sample`: a small body and one throw. A `Trial` plays it with the
-  real rules, once with the mark and once without, always at its first level. The window shows the first of the two with
-  the parts of the battle. Gold rings are around what only the mark reaches. Without shakes and flashes, only the rings
-  are shown. It makes no sound.
+- **`Vision`** is a close view of what a mark does. Each mark has a `Sample`: a few eyes and one throw. A `Trial` plays it
+  with the real rules, always at the first level of the mark. The window shows the throw without the mark, then with it,
+  again and again. Gold is only for what the mark looks at and what it changes. A `Ledger` below the eyes has what cannot
+  be seen on them: candles, blood, rage, the links of the chain. Without shakes and flashes, only the results are shown.
+  It makes no sound. [previews.md](previews.md) tells how to write or change a preview.
 - **`Threshold`** comes before each night, also when a lost night starts again. It shows what is special about the
   night, and all the power that the player has.
 - A `TabletFace` in `content/` holds the picture and the words of a tablet. The pictures are in `marks.webp`.
@@ -94,7 +95,7 @@ heart. A tap on the god's next move explains it in the hint.
 |---|---|
 | Card | `rules/cards/<name>.gd` (cost, kind, what it does) and `content/cards/<name>.tres`, with a `sample` burst or `counted` numbers for the figure on the reward screen |
 | Colour | `rules/magics/<name>.gd`, `content/eyes/<name>.tres`, its name in `Magic.NAMES`, and the nights that have it in `Layout.hues_of` |
-| Mark of the descent | `rules/marks/<name>.gd`: its kind, and what it gives or which hook of `Mark` it overrides. And `content/marks/<name>.tres`, with a `sample` throw, or with `counted` words and a scene in `game/descent/stills/` if no throw can show it |
+| Mark of the descent | `rules/marks/<name>.gd`: its kind, and what it gives or which hook of `Mark` it overrides. And `content/marks/<name>.tres`, with a `sample` throw for its [preview](previews.md), or with `counted` words and a `Still` in `game/descent/stills/` if no throw can show it |
 | Night, door or rule of the descent | `rules/descent/chamber.gd` and `content/tablets/<name>.tres` |
 | Step between two nights of the descent | A constant in `Descent`, where `_win` adds it, and one case each in `choose` and `_open_step`, and its heading in `Choice` |
 | Move of the god | One case in `God.act`, the nights that have it in `God.moves_of`, and `content/moves/<name>.tres` |

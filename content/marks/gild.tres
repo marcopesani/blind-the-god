@@ -13,9 +13,11 @@ filter_clip = true
 script = ExtResource("3_sample")
 counts = 1
 note = "The first throw of the night."
-rows = PackedStringArray("ggygrrrrr", "gggrryyg", "grggggggg", "rrggyggg", "rryHgggrg", "rgrgygrr", "yygrgygr.")
-angle = 2.1508
-links = 1
+rows = PackedStringArray(
+".yyyyyv",
+".rrrv.r",
+".rrrvr*",
+"....v")
 
 [resource]
 script = ExtResource("2_face")

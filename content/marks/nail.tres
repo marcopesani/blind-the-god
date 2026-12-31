@@ -11,9 +11,13 @@ filter_clip = true
 
 [sub_resource type="Resource" id="sample"]
 script = ExtResource("3_sample")
-rows = PackedStringArray("vvvvbbyyv", "vHyybvww", "wvyyyvvyw", "vvyybvvb", "vvwyvbwvb", "b.vwv.vv", "bbb.bbvvy")
-loaded = 3
-angle = 1.1833
+rows = PackedStringArray(
+"..rybg",
+"..gvry",
+"..ybgv",
+"..vryb",
+"..bgvr",
+"...*")
 card = &"nail"
 
 [resource]

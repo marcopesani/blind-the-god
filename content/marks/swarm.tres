@@ -11,9 +11,11 @@ filter_clip = true
 
 [sub_resource type="Resource" id="sample"]
 script = ExtResource("3_sample")
-rows = PackedStringArray("brrrbybvv", "yyrbbbvv", "bbrvHbbvv", "byrrbvby", "bbrrbbyvv", ".ybrrrv.", "by.bv.y..")
-loaded = 2
-angle = 2.4036
+rows = PackedStringArray(
+"..rybgv",
+"..bgvr",
+"..vrybg",
+"..ybgv")
 card = &"swarm"
 
 [resource]
