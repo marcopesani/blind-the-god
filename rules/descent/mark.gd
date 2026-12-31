@@ -43,6 +43,8 @@ enum Gift {
 	## Every throw goes off a second time as in a mirror.
 	TWIN,
 	EXPLODING_HEARTS,
+	## Groups around a thrown eye that does not burst take its colour.
+	STAIN,
 }
 
 const FOLDER := "res://rules/marks/"

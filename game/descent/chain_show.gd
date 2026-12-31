@@ -97,9 +97,9 @@ func play(cast: Cast) -> void:
 	_due = _clock
 	if cast.cell != Body.NOWHERE:
 		body.put(cast.cell, cast.hue)
-	if cast.tainted != Body.NOWHERE:
-		body.put(cast.tainted, cast.hue)
-		storm.breathe(body.place_of(cast.tainted), cast.hue)
+	for cell in cast.stained:
+		body.put(cell, cast.hue)
+		storm.breathe(body.place_of(cell), cast.hue)
 	var tier := 0
 	var links := 0
 	var before := PackedInt32Array()
