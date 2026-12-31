@@ -1,6 +1,6 @@
 class_name Title
 extends Screen
-## The first screen: climb or descend, or start the climb again.
+## The first screen: one card for each way to play, and what is rarely needed around them.
 
 ## The result when the player gives up the climb.
 const START_AGAIN := &"start_again"
@@ -22,16 +22,17 @@ var _finger := Vector2.INF
 
 @onready var _background: TextureRect = $Background
 @onready var _living: ShaderMaterial = _background.material
-@onready var _start_again: Button = $SafeArea/Buttons/StartAgain
+@onready var _view: Control = $SafeArea/Column/View
+@onready var _start_again: Button = $SafeArea/Column/StartAgain
 
 
 func _ready() -> void:
-	var has_begun := progress.run.night > 1 or progress.night != null
-	if has_begun:
-		$SafeArea/Buttons/Begin.text = "Climb on, night " + Content.roman(progress.run.night)
-	if descent.number > 1 or descent.night:
-		$SafeArea/Buttons/Descend.text = "Descend, night " + Content.roman(descent.number)
-	_start_again.visible = has_begun
+	var climbs := progress.run.night > 1 or progress.night != null
+	# Who burned to ashes stands before the first night again, but with stigmata.
+	var descends := descent.number > 1 or descent.night != null or not descent.stigmata.is_empty()
+	$SafeArea/Column/Begin.night = progress.run.night if climbs else 0
+	$SafeArea/Column/Descend.night = descent.number if descends else 0
+	_start_again.visible = climbs
 	_living.set_shader_parameter(&"eye", EYE)
 	mood_changed.emit(&"calm")
 
@@ -48,11 +49,19 @@ func _process(delta: float) -> void:
 	_living.set_shader_parameter(&"gaze", _gaze)
 
 
-## Where the painted eye is on the screen. The picture covers the screen and keeps its middle there.
-func _eye_place() -> Vector2:
+## The picture covers the screen. It goes up until its eye is in the free place between the title and the cards,
+## and the dark below it has the same colour as the empty screen.
+func _place_eye() -> void:
 	var picture := _background.texture.get_size()
 	var cover := size / picture
-	return size / 2 + (EYE - Vector2.ONE / 2) * picture * maxf(cover.x, cover.y)
+	_background.size = picture * maxf(cover.x, cover.y)
+	var free := _view.get_global_rect().get_center().y
+	_background.position = Vector2((size.x - _background.size.x) / 2, minf(0, free - EYE.y * _background.size.y))
+
+
+## Where the painted eye is on the screen.
+func _eye_place() -> Vector2:
+	return _background.position + EYE * _background.size
 
 
 func _on_begin_pressed() -> void:
@@ -65,10 +74,10 @@ func _on_descend_pressed() -> void:
 
 ## The first tap only asks, because the cards are lost.
 func _on_start_again_pressed() -> void:
-	const QUESTION := "Lose all your cards? Tap again"
-	if _start_again.text == QUESTION:
+	var question := "Lose night %s and all your cards? Tap again" % Content.roman(progress.run.night)
+	if _start_again.text == question:
 		finished.emit(START_AGAIN)
-	_start_again.text = QUESTION
+	_start_again.text = question
 
 
 func _on_settings_pressed() -> void:

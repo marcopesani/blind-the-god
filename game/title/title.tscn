@@ -5,9 +5,23 @@
 [ext_resource type="Texture2D" path="res://game/title/background.webp" id="3_background"]
 [ext_resource type="Texture2D" path="res://game/title/title.webp" id="4_title"]
 [ext_resource type="Shader" path="res://game/title/background.gdshader" id="5_shader"]
+[ext_resource type="PackedScene" path="res://game/title/mode_card.tscn" id="6_card"]
+[ext_resource type="Texture2D" path="res://game/title/climb.webp" id="7_climb"]
+[ext_resource type="Texture2D" path="res://game/title/descent.webp" id="8_descent"]
+[ext_resource type="Texture2D" path="res://game/title/gear.svg" id="9_gear"]
 
 [sub_resource type="ShaderMaterial" id="living"]
 shader = ExtResource("5_shader")
+
+[sub_resource type="Gradient" id="dusk"]
+offsets = PackedFloat32Array(0, 0.85)
+colors = PackedColorArray(0.054902, 0.0666667, 0.0509804, 0, 0.054902, 0.0666667, 0.0509804, 1)
+
+[sub_resource type="GradientTexture2D" id="dusk_texture"]
+gradient = SubResource("dusk")
+width = 4
+height = 256
+fill_to = Vector2(0, 1)
 
 [node name="Title" type="Control"]
 layout_mode = 3
@@ -20,15 +34,20 @@ script = ExtResource("1_title")
 
 [node name="Background" type="TextureRect" parent="."]
 material = SubResource("living")
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+layout_mode = 0
+offset_right = 1080.0
+offset_bottom = 1920.0
 texture = ExtResource("3_background")
 expand_mode = 1
-stretch_mode = 6
+
+[node name="Dusk" type="TextureRect" parent="Background"]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.68
+anchor_right = 1.0
+anchor_bottom = 1.0
+texture = SubResource("dusk_texture")
+expand_mode = 1
 
 [node name="SafeArea" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -39,48 +58,69 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("2_safe")
 
-[node name="Title" type="TextureRect" parent="SafeArea"]
-custom_minimum_size = Vector2(0, 720)
+[node name="Column" type="VBoxContainer" parent="SafeArea"]
 layout_mode = 2
-size_flags_vertical = 0
+theme_override_constants/separation = 20
+
+[node name="Title" type="TextureRect" parent="SafeArea/Column"]
+custom_minimum_size = Vector2(0, 460)
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.3
 texture = ExtResource("4_title")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Buttons" type="VBoxContainer" parent="SafeArea"]
-custom_minimum_size = Vector2(760, 0)
+[node name="View" type="Control" parent="SafeArea/Column"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Begin" parent="SafeArea/Column" instance=ExtResource("6_card")]
 layout_mode = 2
 size_flags_horizontal = 4
-size_flags_vertical = 8
-theme_override_constants/separation = 4
+title = "The Climb"
+kind = "Deck building"
+about = "Build a deck of cards. Win a new card every night."
+picture = ExtResource("7_climb")
 
-[node name="Begin" type="Button" parent="SafeArea/Buttons"]
-custom_minimum_size = Vector2(0, 170)
+[node name="Descend" parent="SafeArea/Column" instance=ExtResource("6_card")]
 layout_mode = 2
-text = "Climb"
+size_flags_horizontal = 4
+title = "The Descent"
+kind = "Roguelike"
+about = "Keep your powers after a defeat. Set off huge chains."
+picture = ExtResource("8_descent")
 
-[node name="Descend" type="Button" parent="SafeArea/Buttons"]
-custom_minimum_size = Vector2(0, 170)
+[node name="StartAgain" type="Button" parent="SafeArea/Column"]
+custom_minimum_size = Vector2(760, 110)
 layout_mode = 2
-text = "Descend"
-
-[node name="StartAgain" type="Button" parent="SafeArea/Buttons"]
-custom_minimum_size = Vector2(0, 110)
-layout_mode = 2
+size_flags_horizontal = 4
 theme_type_variation = &"PlainButton"
-text = "Start the climb again"
+theme_override_font_sizes/font_size = 52
+text = "Restart the Climb"
 
-[node name="Settings" type="Button" parent="SafeArea/Buttons"]
-custom_minimum_size = Vector2(0, 110)
-layout_mode = 2
-theme_type_variation = &"PlainButton"
-text = "Settings"
-
-[node name="Space" type="Control" parent="SafeArea/Buttons"]
-custom_minimum_size = Vector2(0, 40)
+[node name="Space" type="Control" parent="SafeArea/Column"]
+custom_minimum_size = Vector2(0, 4)
 layout_mode = 2
 
-[connection signal="pressed" from="SafeArea/Buttons/Begin" to="." method="_on_begin_pressed"]
-[connection signal="pressed" from="SafeArea/Buttons/Descend" to="." method="_on_descend_pressed"]
-[connection signal="pressed" from="SafeArea/Buttons/StartAgain" to="." method="_on_start_again_pressed"]
-[connection signal="pressed" from="SafeArea/Buttons/Settings" to="." method="_on_settings_pressed"]
+[node name="Corner" type="MarginContainer" parent="SafeArea"]
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 0
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 36
+
+[node name="Settings" type="Button" parent="SafeArea/Corner"]
+custom_minimum_size = Vector2(130, 130)
+layout_mode = 2
+theme_type_variation = &"RoundButton"
+icon = ExtResource("9_gear")
+icon_alignment = 1
+expand_icon = true
+
+[connection signal="pressed" from="SafeArea/Column/Begin" to="." method="_on_begin_pressed"]
+[connection signal="pressed" from="SafeArea/Column/Descend" to="." method="_on_descend_pressed"]
+[connection signal="pressed" from="SafeArea/Column/StartAgain" to="." method="_on_start_again_pressed"]
+[connection signal="pressed" from="SafeArea/Corner/Settings" to="." method="_on_settings_pressed"]
+[connection signal="item_rect_changed" from="SafeArea/Column/View" to="." method="_place_eye"]
