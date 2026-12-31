@@ -13,10 +13,12 @@ filter_clip = true
 script = ExtResource("3_sample")
 counts = 1
 note = "One heart is dead already."
-rows = PackedStringArray("gggwwwwwy", "ggwwwwwy", "gwwgwwwyg", "wygwHwwy", "wggwgwwgy", ".wyy.wgg", "...ggwggg")
-loaded = 4
-angle = 1.8838
-links = 1
+rows = PackedStringArray(
+"...rrry",
+"..vrbbr",
+"..yr*rv",
+"..r..br")
+loaded = 2
 dead_hearts = 1
 
 [resource]

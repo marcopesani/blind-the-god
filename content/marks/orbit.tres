@@ -11,9 +11,19 @@ filter_clip = true
 
 [sub_resource type="Resource" id="sample"]
 script = ExtResource("3_sample")
-rows = PackedStringArray("gygwvvwgv", "ywgvvvwv", "ywwwwvwww", "wwwvgvwv", "wyggvvHwv", "gvvyvvww", "gyvvvyvwy", "yvvyvvvv", "gywgvvvvv", "vv..wv..", "gyvv.w...")
+rows = PackedStringArray(
+"...www",
+"...www",
+"...www",
+"...www",
+"...www",
+"...wHw",
+"...www",
+"...www",
+"...www",
+"...www",
+"...vv*")
 loaded = 5
-angle = 1.5278
 
 [resource]
 script = ExtResource("2_face")

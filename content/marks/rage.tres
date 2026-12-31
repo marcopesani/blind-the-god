@@ -13,9 +13,15 @@ filter_clip = true
 script = ExtResource("3_sample")
 counts = 6
 note = "At 50, the next chain is 3 links longer and lights more easily."
-rows = PackedStringArray("rrrywyyyy", "wrryyyww", "wvyvrrvwv", "yyvHyvwr", "rrwvvywrv", "r.wwyvr.", "rr.ww..rr")
-angle = 2.4679
-rage = 40
+rows = PackedStringArray(
+"wwwww",
+".vv*",
+"www",
+"www",
+"www",
+"www")
+loaded = 5
+rage = 33
 
 [resource]
 script = ExtResource("2_face")

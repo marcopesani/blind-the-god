@@ -13,10 +13,13 @@ filter_clip = true
 script = ExtResource("3_sample")
 counts = 1
 note = "Your last throw dropped 20 eyes."
-rows = PackedStringArray("bbbgggggg", "bbrrgbgr", "gbbrHgbrr", "bbbrbgrr", "brrbbbbbr", "rrbbb.bb", ".rggrbbbb")
-loaded = 4
-angle = 1.9704
-links = 1
+rows = PackedStringArray(
+"..vvvvv",
+".vrrvrv",
+"..rrbr",
+".rrb*r",
+"..rr")
+loaded = 2
 last_falls = 20
 
 [resource]
