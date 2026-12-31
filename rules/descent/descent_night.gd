@@ -58,8 +58,8 @@ class Landing:
 	var turn: DescentGod.Move = null
 	## Magics that reached a new level.
 	var grown: Dictionary[int, int] = {}
-	## Rows closed up, so everything has another place.
-	var has_closed := false
+	## Rows fell out and the rest moved together, or null.
+	var closing: Body.Closing = null
 
 
 ## [param chance] decides the order of the cards and all that the god does. With [param wounded], the body of
@@ -219,8 +219,9 @@ func land(cast: Cast) -> Landing:
 	for mark in marks.owned():
 		mark.on_landed(self, cast)
 	if body.hearts() and cast.total() >= WOUND:
-		body.close_wound(SPARSE)
-		landing.has_closed = true
+		var hearts := body.hearts().size()
+		landing.closing = body.close_wound(SPARSE)
+		bleed((hearts - body.hearts().size()) * HEART_BLOOD)
 	if body.hearts().is_empty():
 		outcome = Outcome.CLEARED
 		return landing
@@ -256,7 +257,7 @@ func _stick(cast: Cast) -> void:
 	cast.body.put(cast.cell, cast.hue)
 	for cell in body.around(cast.cell):
 		if body.is_eye(cell) and body.hue[cell] != cast.hue:
-			cast.body.put(cell, cast.hue)
+			cast.body.hue[cell] = cast.hue
 			cast.body.sewn[cell] = 0
 			cast.tainted = cell
 			return

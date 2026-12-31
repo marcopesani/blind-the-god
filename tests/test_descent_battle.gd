@@ -36,6 +36,26 @@ func test_the_show_ends_with_the_body_of_the_rules() -> void:
 	assert_gt(longest, 5)
 
 
+# Given a wound that closes after a great throw,
+# when the new body is shown,
+# then every row starts at the place where it was, and what fell out comes down where it hung.
+func test_a_closing_wound_moves_every_row_from_its_place() -> void:
+	var night := Table.descent(["Hvvvvvvvv", "gggggggg", "r........", "r.......", "bbbbbbbbb", "yyyyyyyy"])
+	await _open(night)
+	var body: BodyView = _battle.get_node("Stage/Shaft/Body")
+	var show: ChainShow = _battle.get_node("Stage/Show")
+	var before := body.places_of([Body.cell_at(1, 3), Body.cell_at(4, 3)])
+	var closing := night.body.close_wound(DescentNight.SPARSE)
+	show.rain(closing.fallen)
+	assert_eq(body.alive().size(), night.body.count())
+	body.show_body(night.body, [], closing.rows)
+	assert_almost_eq(body.place_of(Body.cell_at(1, 3)), before[0], Vector2.ONE)
+	assert_almost_eq(body.place_of(Body.cell_at(2, 3)), before[1], Vector2.ONE)
+	await wait_seconds(BodyView.SLIDE_SECONDS + 0.2)
+	assert_almost_eq(body.place_of(Body.cell_at(2, 3)) - body.place_of(Body.cell_at(1, 3)),
+			Vector2(-0.5, Board.ROW_HEIGHT) * Stage.EYE, Vector2.ONE)
+
+
 # Given a later night in which the player has a golden eye, and then a rage too,
 # when the player looks at the hint,
 # then it says what the next throw can do. The rage comes first.
