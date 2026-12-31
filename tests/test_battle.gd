@@ -180,6 +180,20 @@ func test_a_won_night_ends_the_screen() -> void:
 	assert_eq(_results.size(), 1)
 
 
+# Given a later night with two candles left,
+# when a throw puts one of them out,
+# then the hint warns of what comes after the next throw.
+func test_the_last_candle_warns_of_the_move() -> void:
+	var night := Table.night(["rrr", "...H"])
+	night.number = 9
+	night.intent = &"sew"
+	night.candles = 2
+	await _open(night)
+	_battle.throw_at(PI / 2)
+	await _until_landed()
+	assert_eq((_battle.get_node("Hint") as Label).text, "After this throw it sews five eyes shut.")
+
+
 # Given a night that is not over,
 # when the player pauses and leaves,
 # then the game waits, and then the screen is over with a night that can go on.

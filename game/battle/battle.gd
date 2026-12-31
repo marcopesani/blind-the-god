@@ -6,8 +6,8 @@ extends Screen
 ## The rules changed something, so there is something new to save.
 signal night_changed
 
-## Height that the score and the god's next move need.
-const TOP_BAR := 160.0
+## Height that the header needs.
+const TOP_BAR := 186.0
 ## A touch that moves less than this is a tap.
 const TAP := 40.0
 
@@ -258,7 +258,15 @@ func coach() -> String:
 		return "Tap the small eye to swap."
 	if night.number == 2 and _throws == 1:
 		return "Drag a card onto the flask to burn it for blood."
+	if night.candles == 1:
+		return _warning()
 	return ""
+
+
+## What the god will do, and when.
+func _warning() -> String:
+	var when := "After this throw" if night.candles == 1 else "After %d throws" % night.candles
+	return "%s %s." % [when, Content.move(night.next_move()).warning]
 
 #endregion
 #region Pause
@@ -271,6 +279,10 @@ func _open_pause() -> void:
 ## The player leaves. The night has no outcome, so it can go on later.
 func _on_pause_left() -> void:
 	finished.emit(null)
+
+
+func _on_threat_pressed() -> void:
+	_say(_warning())
 
 
 func _on_pause_settings_wanted() -> void:
