@@ -35,7 +35,7 @@ The other fields say what else the mark needs. Leave out what does not matter: w
 
 | Field | Meaning |
 | --- | --- |
-| `counts` | What the mark makes more of: eyes, links, hits on hearts, rotten eyes, candles, blood, rage or kept links. It picks the numbers in the words, and what stands after the arrow below the eyes |
+| `counts` | What the mark makes more of: eyes, links, hits on hearts, rotten eyes, candles, blood, rage, coloured eyes or kept links. It picks the numbers in the words, and what stands after the arrow below the eyes |
 | `note` | What must be true, if the picture cannot show it |
 | `loaded`, `card`, `off_wall` | The thrown eye, or a card in its place, or a throw that must bounce off a wall |
 | `links` | How many times the chain can go on without the mark |

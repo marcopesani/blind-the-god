@@ -105,7 +105,7 @@ func test_a_heart_that_falls_with_the_wound_gives_blood() -> void:
 # when a new eye stays there and loses its neighbour,
 # then it falls like any other. An eye that only changes its colour stays nailed.
 func test_an_old_nail_holds_no_new_eye() -> void:
-	var night := Table.descent(["Hvvvvvvvv", "gvvvvvvv", "g........"])
+	var night := Table.descent(["Hvvvvvvvv", "gvvvvvvv", "g........"], Magic.FIRE, 9, Table.marks([&"stain"]))
 	var corner := Body.cell_at(2, 0)
 	night.body.hook[corner] = 1
 	night.body.hook[Body.cell_at(3, 0)] = 1

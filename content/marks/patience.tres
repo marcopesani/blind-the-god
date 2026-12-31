@@ -11,7 +11,7 @@ filter_clip = true
 
 [sub_resource type="Resource" id="sample"]
 script = ExtResource("3_sample")
-counts = 7
+counts = 8
 note = "The sixth throw in a row without a burst."
 rows = PackedStringArray(
 "..SSSSS",

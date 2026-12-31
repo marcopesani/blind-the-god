@@ -4,11 +4,12 @@ extends Resource
 ## without, and a [Vision] shows both. How to write one is in docs/previews.md.
 
 ## What the mark makes more of.
-enum Count { EYES, LINKS, WOUNDS, TURNED, CANDLES, BLOOD, RAGE, CHARGE }
+enum Count { EYES, LINKS, WOUNDS, TURNED, CANDLES, BLOOD, RAGE, STAINED, CHARGE }
 
 const COUNTED: Dictionary[Count, String] = {
 	Count.EYES: "Eyes that die", Count.LINKS: "Links in the chain", Count.WOUNDS: "Hits on hearts", Count.TURNED: "Eyes that rot",
 	Count.CANDLES: "Candles that burn", Count.BLOOD: "Blood that you win", Count.RAGE: "Rage, of 50",
+	Count.STAINED: "Eyes that change colour",
 	Count.CHARGE: "Links kept for the next chain",
 }
 ## The eyes in [member rows], in the order of [Magic]. A capital is sewn.

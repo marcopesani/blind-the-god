@@ -249,18 +249,20 @@ func _reward(cast: Cast) -> void:
 		last_falls = cast.fallen.size()
 
 
-## The eye stays on the body, and one neighbour catches its colour.
+## The eye stays on the body. With a relic, the groups around it catch its colour.
 func _stick(cast: Cast) -> void:
 	cast.body = body.copy()
 	if cast.cell == Body.NOWHERE:
 		return
 	cast.body.put(cast.cell, cast.hue)
-	for cell in body.around(cast.cell):
-		if body.is_eye(cell) and body.hue[cell] != cast.hue:
-			cast.body.hue[cell] = cast.hue
-			cast.body.sewn[cell] = 0
-			cast.tainted = cell
-			return
+	if not marks.sum(Mark.Gift.STAIN):
+		return
+	for beside in body.around(cast.cell):
+		if body.is_eye(beside) and beside not in cast.stained:
+			for cell in body.group(beside, body.hue[beside], true):
+				cast.body.hue[cell] = cast.hue
+				cast.body.sewn[cell] = 0
+				cast.stained.append(cell)
 
 
 func _group_of(cell: int, colour: int) -> PackedInt32Array:

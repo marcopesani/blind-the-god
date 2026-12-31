@@ -36,6 +36,20 @@ func test_the_show_ends_with_the_body_of_the_rules() -> void:
 	assert_gt(longest, 5)
 
 
+# Given the relic that stains,
+# when an eye that did not burst is shown,
+# then the eyes around it have its colour on the screen too.
+func test_the_show_stains_the_eyes_of_the_rules() -> void:
+	var night := Table.descent(["Hvvvvvvvv", "gvgvvvvv"], Magic.FIRE, 0, Table.marks([&"stain"]))
+	await _open(night)
+	var cast := Table.cast_at(night, 1, 2)
+	var show: ChainShow = _battle.get_node("Stage/Show")
+	var body: BodyView = _battle.get_node("Stage/Shaft/Body")
+	show.play(cast)
+	await wait_until(func() -> bool: return not show.is_playing(), FAR)
+	assert_eq([body.hue_of(Body.cell_at(1, 0)), body.hue_of(Body.cell_at(1, 1))], [Magic.FIRE as int, Magic.FIRE as int])
+
+
 # Given a wound that closes after a great throw,
 # when the new body is shown,
 # then every row starts at the place where it was, and what fell out comes down where it hung.
